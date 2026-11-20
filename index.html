@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172725" />
+    <meta name="description" content="Prototipo giocabile per due persone: quattro in fila, terreni e deck building." />
+    <title>Quattro Terre — prototipo v0.8</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE v0.6 · MAZZO v1.5</small><h1>Quattro Terre</h1></div></div>
+        <nav class="top-actions" aria-label="Azioni generali">
+          <button id="rulesButton" class="subtle-button" type="button">Regole</button>
+          <button id="newButton" class="subtle-button" type="button">Nuova partita</button>
+        </nav>
+      </header>
+
+      <main class="main-grid">
+        <section class="board-panel" aria-labelledby="boardTitle">
+          <div class="board-heading">
+            <div><div class="eyebrow">LA PLANCIA</div><h2 id="boardTitle">Cinque per cinque</h2></div>
+            <div class="board-stat"><strong>14</strong><span>linee possibili</span></div>
+          </div>
+          <div class="board-wrap">
+            <div class="col-labels" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+            <div class="board-body"><div class="row-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div id="board" class="board" aria-label="Plancia di gioco"></div></div>
+          </div>
+          <div class="legend" aria-label="Legenda">
+            <span><i class="swatch mountain"></i>1 Montagna</span><span><i class="swatch hill"></i>2 Collina</span><span><i class="swatch forest"></i>3 Foresta</span><span><i class="swatch field"></i>4 Campo</span><span><i class="swatch lake"></i>Lago</span>
+            <span id="pieceLegend" class="piece-legend"></span>
+          </div>
+          <p class="board-note">Bordo colorato: casella controllata. Bordo tratteggiato: casella contesa. Il numero indica quante file di quattro la attraversano.</p>
+        </section>
+
+        <section class="play-panel" aria-label="Turno e carte">
+          <div id="turnPanel" class="turn-panel"></div>
+          <div class="hand-header"><div><div class="eyebrow">LA TUA MANO</div><h2>Carte disponibili</h2></div><div id="deckInfo" class="deck-info"></div></div>
+          <div id="hand" class="hand"></div>
+          <div id="selectionSummary" class="selection-summary"></div>
+          <div id="effectChoices"></div>
+          <div id="actionBar" class="action-bar"></div>
+          <div class="market-header"><div><div class="eyebrow">IL MERCATO</div><h2>Carte da acquistare</h2></div><span id="marketInfo"></span></div>
+          <div id="market" class="market"></div>
+        </section>
+      </main>
+      <section class="bottom-grid">
+        <div class="score-panel"><div class="eyebrow">CONTROLLO E RISERVE</div><div id="score" class="score"></div></div>
+        <div class="objectives-panel"><div class="eyebrow">OBIETTIVI SCOPERTI</div><ul id="objectives" class="objectives"></ul></div>
+        <div class="log-panel"><div class="eyebrow">ULTIME MOSSE</div><ol id="log"></ol></div>
+      </section>
+    </div>
+
+    <div id="setupModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+      <div class="overlay-card setup-card"><div class="eyebrow">NUOVA PARTITA</div><h2 id="setupTitle">Scegli come giocare</h2><p>Il mercato e i mazzi iniziali sono uguali in entrambe le modalità. Il primo giocatore parte con 4 carte e 1 oro, il secondo con 5 carte e 2 oro.</p>
+        <div class="mode-options">
+          <button type="button" class="mode-button" data-mode="hotseat"><strong>Due giocatori</strong><span>Giocate a turno sullo stesso dispositivo.</span></button>
+          <button type="button" class="mode-button" data-mode="automa"><strong>Contro l’automa</strong><span>Giochi come Ocra; l’automa gestisce Indaco.</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="handoff" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="handoffTitle">
+      <div class="overlay-card handoff-card"><div class="handoff-icon">✦</div><div class="eyebrow">PASSA IL DISPOSITIVO</div><h2 id="handoffTitle"></h2><p>La mano resta coperta finché il prossimo giocatore non è pronto.</p><button id="revealButton" class="primary-button" type="button">Mostra la mia mano</button></div>
+    </div>
+    <div id="rulesModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLAMENTO DI PROVA v0.6</div><h2 id="rulesTitle">Come si gioca</h2>
+        <div class="rules-content">
+          <p><strong>Obiettivo.</strong> Vinci subito quando controlli quattro caselle in fila (orizzontale, verticale o diagonale), con qualsiasi pezzo. I laghi interrompono le file.</p>
+          <p><strong>Pezzi e controllo.</strong> Ognuno ha 15 coloni, 6 villaggi e 3 città. Coloni contro coloni: casella contesa, qualunque sia il numero. Un villaggio batte i coloni. Villaggio contro villaggio: contesa. La città dà il controllo per sempre: rimuove tutti gli altri pezzi e chiude la casella.</p>
+          <p><strong>Turno · 1. Azioni.</strong> Gioca quante carte Speciale vuoi, nell’ordine che vuoi, e fai al massimo uno schieramento. Per schierare scegli una casella e gioca carte con l’icona di quel terreno (o Jolly). Delle carte con due terreni conta quello della casella. Ogni icona fa un’azione sulla casella: piazza 1 colono; oppure converti 2 tuoi coloni in villaggio; oppure converti villaggio + 3 coloni in città. Vale anche per i coloni dei turni precedenti. Le icone non spese si perdono. Gli effetti delle carte usate si applicano dopo lo schieramento.</p>
+          <p><strong>2. Acquisti.</strong> Tutte le carte rimaste in mano si spendono per la parte sotto: monete, oppure l’effetto sotto per le poche carte che ne hanno uno. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Se non compri nulla, prendi 1 oro. Le monete avanzate si perdono, l’oro si conserva. Le carte comprate vanno in cima al mazzo; il mercato si rifornisce subito.</p>
+          <p><strong>3. Fine turno.</strong> Puoi reclamare un obiettivo soddisfatto (massimo uno per turno). Scarta tutto e pesca 5 carte.</p>
+          <p><strong>Effetti.</strong> Gli effetti delle carte Icone si applicano dopo lo schieramento, quelli delle Speciali quando le giochi. Sulla plancia valgono ovunque; le città sono immuni. Pesca X. Elimina X: togli dal gioco carte dalla mano o dagli scarti. Rimuovi X: togli coloni avversari. Assedio: un villaggio avversario torna colono. Muovi X: sposta tuoi coloni in caselle vicine dove hai già un pezzo. Rinforza X: aggiungi coloni dove hai già un pezzo. Oro X. Ricambio: scarta una carta dalla mano e pesca, oppure scarta una carta del mercato. Sabota X: metti X carte Sabotatore (carte vuote) negli scarti dell’avversario; si tolgono con Elimina. Fondazione: il villaggio non costa l’icona. Cartografo e Tributo come scritto sulla carta.</p>
+          <p><strong>Obiettivi.</strong> Tre scoperti, uno reclamabile per turno. L’oro arriva subito; icone Jolly, conversioni gratuite, carte gratis e eliminazioni valgono nel turno successivo. Nessun premio mette pezzi in caselle nuove.</p>
+          <p><strong>Fine per esaurimento.</strong> Se a fine turno un giocatore ha finito i coloni, o il mercato non si può più rifornire, vince chi controlla più caselle (poi più città, poi più villaggi).</p>
+          <p class="rules-foot">Compensazione da testare: il primo giocatore parte con 4 carte e 1 oro, il secondo con 5 carte e 2 oro. Le carte vengono da «Mazzo di prova v1.5.xlsx» tramite sync_cards.py.</p>
+        </div>
+      </div>
+    </div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
