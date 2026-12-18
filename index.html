@@ -4,14 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#172725" />
-    <meta name="description" content="Prototipo giocabile per due persone: quattro in fila, terreni e deck building." />
-    <title>Quattro Terre — prototipo v0.8</title>
+    <meta name="description" content="Prototipo giocabile per due persone: quattro in fila, pile di dischi e deck building." />
+    <title>Quattro Terre — prototipo regole 1.2</title>
+    <meta name="claude:search" content="Prototipo digitale giocabile di un gioco da tavolo per due: deck building e quattro in fila su una plancia 5×5 di terreni. Si giocano carte per impilare dischi sui territori, con guerra, mercato e carte speciali, contro un altro giocatore o un automa. Plancia di legno, carte illustrate con abitanti." />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE v0.6 · MAZZO v1.5</small><h1>Quattro Terre</h1></div></div>
+        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE 1.2 · MAZZO v1.5 CR2bis</small><h1>Quattro Terre</h1></div></div>
         <nav class="top-actions" aria-label="Azioni generali">
           <button id="rulesButton" class="subtle-button" type="button">Regole</button>
           <button id="newButton" class="subtle-button" type="button">Nuova partita</button>
@@ -22,17 +23,17 @@
         <section class="board-panel" aria-labelledby="boardTitle">
           <div class="board-heading">
             <div><div class="eyebrow">LA PLANCIA</div><h2 id="boardTitle">Cinque per cinque</h2></div>
-            <div class="board-stat"><strong>14</strong><span>linee possibili</span></div>
+            <div class="board-stat"><strong>15</strong><span>dischi a testa</span></div>
           </div>
           <div class="board-wrap">
             <div class="col-labels" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
             <div class="board-body"><div class="row-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div id="board" class="board" aria-label="Plancia di gioco"></div></div>
           </div>
           <div class="legend" aria-label="Legenda">
-            <span><i class="swatch mountain"></i>1 Montagna</span><span><i class="swatch hill"></i>2 Collina</span><span><i class="swatch forest"></i>3 Foresta</span><span><i class="swatch field"></i>4 Campo</span><span><i class="swatch lake"></i>Lago</span>
+            <span><i class="swatch mountain"></i>Montagna</span><span><i class="swatch hill"></i>Collina</span><span><i class="swatch forest"></i>Foresta</span><span><i class="swatch field"></i>Campo</span><span><i class="swatch lake"></i>Lago (3 Jolly)</span>
             <span id="pieceLegend" class="piece-legend"></span>
           </div>
-          <p class="board-note">Bordo colorato: casella controllata. Bordo tratteggiato: casella contesa. Il numero indica quante file di quattro la attraversano.</p>
+          <p class="board-note">Bordo colorato: territorio controllato (disco in cima). Il numero accanto alla pila è quanti dischi contiene.</p>
         </section>
 
         <section class="play-panel" aria-label="Turno e carte">
@@ -48,38 +49,52 @@
       </main>
       <section class="bottom-grid">
         <div class="score-panel"><div class="eyebrow">CONTROLLO E RISERVE</div><div id="score" class="score"></div></div>
-        <div class="objectives-panel"><div class="eyebrow">OBIETTIVI SCOPERTI</div><ul id="objectives" class="objectives"></ul></div>
+        <div class="objectives-panel"><div class="eyebrow">PLAYER AID · CONDIZIONI DI VITTORIA ALTERNATIVE</div><ul id="aid" class="objectives aid"></ul></div>
         <div class="log-panel"><div class="eyebrow">ULTIME MOSSE</div><ol id="log"></ol></div>
       </section>
     </div>
 
     <div id="setupModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-      <div class="overlay-card setup-card"><div class="eyebrow">NUOVA PARTITA</div><h2 id="setupTitle">Scegli come giocare</h2><p>Il mercato e i mazzi iniziali sono uguali in entrambe le modalità. Il primo giocatore parte con 4 carte e 1 oro, il secondo con 5 carte e 2 oro.</p>
+      <div class="overlay-card setup-card"><div class="eyebrow">NUOVA PARTITA</div><h2 id="setupTitle">Scegli come giocare</h2><p>I mazzi iniziali sono asimmetrici. Il primo giocatore ha il mazzo 1, pesca 4 carte e parte senza oro; il secondo ha il mazzo 2, pesca 5 carte e parte con 2 oro.</p>
         <div class="mode-options">
           <button type="button" class="mode-button" data-mode="hotseat"><strong>Due giocatori</strong><span>Giocate a turno sullo stesso dispositivo.</span></button>
           <button type="button" class="mode-button" data-mode="automa"><strong>Contro l’automa</strong><span>Giochi come Ocra; l’automa gestisce Indaco.</span></button>
+          <button type="button" class="mode-button hidden" id="p2pMode"><strong>Online con codice</strong><span>Ospiti un tavolo e mandi il codice; l’altro entra dalla sua app.</span></button>
+          <button type="button" class="mode-button hidden" id="onlineMode"><strong>Online</strong><span>Ognuno dal suo dispositivo: crea un tavolo o entra con un codice.</span></button>
         </div>
+        <div id="p2pPanel" class="online-panel hidden">
+          <div class="online-row"><button id="hostP2P" class="primary-button" type="button">Ospita un tavolo</button><span class="or">oppure</span><input id="p2pCode" maxlength="4" placeholder="Codice" aria-label="Codice del tavolo" autocomplete="off" /><button id="joinP2P" class="secondary-button" type="button">Entra</button></div>
+          <p id="p2pStatus" class="online-note"></p>
+          <p class="online-note">Chi ospita è Ocra e tiene il tavolo: deve lasciare aperta la pagina (se la ricarica, il tavolo riparte con lo stesso codice). Chi entra è Indaco. Serve internet e la stessa versione dell’app per entrambi.</p>
+        </div>
+        <div id="onlinePanel" class="online-panel hidden">
+          <div class="online-row"><button id="createTable" class="primary-button" type="button">Crea un tavolo</button><span class="or">oppure</span><input id="joinCode" maxlength="4" placeholder="Codice" aria-label="Codice del tavolo" autocomplete="off" /><button id="joinButton" class="secondary-button" type="button">Entra</button></div>
+          <ul id="tableList" class="table-list"></ul>
+          <p class="online-note">Chi crea il tavolo è Ocra, chi entra è Indaco; chi inizia si estrae a sorte. Per giocare serve accesso in modifica alla pagina: i colleghi come Contributor, gli esterni invitati come Editor.</p>
+        </div>
+        <p class="setup-note">La partita in corso viene sostituita. <button id="cancelSetup" class="secondary-button hidden" type="button">Annulla e torna alla partita</button></p>
       </div>
     </div>
     <div id="handoff" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="handoffTitle">
       <div class="overlay-card handoff-card"><div class="handoff-icon">✦</div><div class="eyebrow">PASSA IL DISPOSITIVO</div><h2 id="handoffTitle"></h2><p>La mano resta coperta finché il prossimo giocatore non è pronto.</p><button id="revealButton" class="primary-button" type="button">Mostra la mia mano</button></div>
     </div>
     <div id="rulesModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
-      <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLAMENTO DI PROVA v0.6</div><h2 id="rulesTitle">Come si gioca</h2>
+      <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLE 1.2</div><h2 id="rulesTitle">Come si gioca</h2>
         <div class="rules-content">
-          <p><strong>Obiettivo.</strong> Vinci subito quando controlli quattro caselle in fila (orizzontale, verticale o diagonale), con qualsiasi pezzo. I laghi interrompono le file.</p>
-          <p><strong>Pezzi e controllo.</strong> Ognuno ha 15 coloni, 6 villaggi e 3 città. Coloni contro coloni: casella contesa, qualunque sia il numero. Un villaggio batte i coloni. Villaggio contro villaggio: contesa. La città dà il controllo per sempre: rimuove tutti gli altri pezzi e chiude la casella.</p>
-          <p><strong>Turno · 1. Azioni.</strong> Gioca quante carte Speciale vuoi, nell’ordine che vuoi, e fai al massimo uno schieramento. Per schierare scegli una casella e gioca carte con l’icona di quel terreno (o Jolly). Delle carte con due terreni conta quello della casella. Ogni icona fa un’azione sulla casella: piazza 1 colono; oppure converti 2 tuoi coloni in villaggio; oppure converti villaggio + 3 coloni in città. Vale anche per i coloni dei turni precedenti. Le icone non spese si perdono. Gli effetti delle carte usate si applicano dopo lo schieramento.</p>
-          <p><strong>2. Acquisti.</strong> Tutte le carte rimaste in mano si spendono per la parte sotto: monete, oppure l’effetto sotto per le poche carte che ne hanno uno. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Se non compri nulla, prendi 1 oro. Le monete avanzate si perdono, l’oro si conserva. Le carte comprate vanno in cima al mazzo; il mercato si rifornisce subito.</p>
-          <p><strong>3. Fine turno.</strong> Puoi reclamare un obiettivo soddisfatto (massimo uno per turno). Scarta tutto e pesca 5 carte.</p>
-          <p><strong>Effetti.</strong> Gli effetti delle carte Icone si applicano dopo lo schieramento, quelli delle Speciali quando le giochi. Sulla plancia valgono ovunque; le città sono immuni. Pesca X. Elimina X: togli dal gioco carte dalla mano o dagli scarti. Rimuovi X: togli coloni avversari. Assedio: un villaggio avversario torna colono. Muovi X: sposta tuoi coloni in caselle vicine dove hai già un pezzo. Rinforza X: aggiungi coloni dove hai già un pezzo. Oro X. Ricambio: scarta una carta dalla mano e pesca, oppure scarta una carta del mercato. Sabota X: metti X carte Sabotatore (carte vuote) negli scarti dell’avversario; si tolgono con Elimina. Fondazione: il villaggio non costa l’icona. Cartografo e Tributo come scritto sulla carta.</p>
-          <p><strong>Obiettivi.</strong> Tre scoperti, uno reclamabile per turno. L’oro arriva subito; icone Jolly, conversioni gratuite, carte gratis e eliminazioni valgono nel turno successivo. Nessun premio mette pezzi in caselle nuove.</p>
-          <p><strong>Fine per esaurimento.</strong> Se a fine turno un giocatore ha finito i coloni, o il mercato non si può più rifornire, vince chi controlla più caselle (poi più città, poi più villaggi).</p>
-          <p class="rules-foot">Compensazione da testare: il primo giocatore parte con 4 carte e 1 oro, il secondo con 5 carte e 2 oro. Le carte vengono da «Mazzo di prova v1.5.xlsx» tramite sync_cards.py.</p>
+          <p><strong>Materiali.</strong> Ogni giocatore ha 15 dischi e un mazzo iniziale di 10 carte: mazzo 1 per il primo giocatore, mazzo 2 per il secondo. Il primo pesca 4 carte e parte senza oro; il secondo pesca 5 carte e parte con 2 oro. Mercato di 5 carte scoperte.</p>
+          <p><strong>Obiettivo.</strong> Vinci quando, alla fine del tuo turno, controlli 4 territori in fila (orizzontale, verticale o diagonale) oppure hai messo sulla plancia tutti i tuoi dischi. Controlli un territorio se il disco in cima alla pila è tuo.</p>
+          <p><strong>Turno · 1. Speciali e piazzamento.</strong> Gioca le carte Speciali che vuoi, prima o dopo il piazzamento. Per piazzare scegli un territorio e scarta carte con le icone di quel terreno (o Jolly). Ogni disco costa tante icone quanti saranno i dischi nella pila: il 1° costa 1, il 2° costa 2, il 3° costa 3… Puoi mettere più dischi nello stesso territorio se hai abbastanza icone (1+2 = 3 icone per i primi due). Nel lago puoi mettere 1 solo disco pagando 3 Jolly. Le icone non spese si perdono.</p>
+          <p><strong>Guerra.</strong> Se tra le carte pagate c’è una carta Guerra, puoi usare le icone per togliere il disco avversario in cima al territorio, pagando tante icone quanti sono i dischi della pila; il disco torna al proprietario. Poi, con le icone rimaste, puoi piazzare. Guerra imminente: uguale, ma quando la compri va negli scarti.</p>
+          <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno in cima al mazzo; Guerra imminente e Vittoria vanno negli scarti. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
+          <p><strong>3. Fine turno.</strong> Si controlla la vittoria, poi scarti tutto e peschi 5 carte (6 con Mano a 6).</p>
+          <p><strong>Speciali.</strong> Pesca/Oro per territorio: contano i territori che controlli. Jolly: in questo turno 1 icona di quel terreno vale come Jolly. Scambia: il disco in cima scende in seconda posizione; Ribalta: capovolgi una pila (con entrambe non piazzi in questo turno, quindi giocale prima). Abbatti: togli il disco in cima a una pila. Sposta: porta un tuo disco in cima a una pila in un territorio adiacente vuoto. Doppio piazzamento: piazzi in due territori con il vincolo della carta. Vittoria: in questo turno vinci anche con la condizione della carta. Sabota: Sabotatori (carte vuote) negli scarti o in cima al mazzo dell’avversario. Mano a 6 e Rendita restano da parte per sempre.</p>
+          <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.5 - CR2bis.xlsx» tramite sync_cards.py. Il lago occupato conta nelle file di quattro.</p>
         </div>
       </div>
     </div>
+    <div id="cardZoom" class="card-zoom hidden" aria-hidden="true"></div>
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="./app.js" defer></script>
   </body>
 </html>

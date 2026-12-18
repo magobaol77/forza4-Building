@@ -1,230 +1,195 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRID, LINES, CARDS, MARKET_KEYS, OBJECTIVES, START_ORO, lineCounts, newGame, controller, emptyCell, reserveLeft, deploy, buildAction, buildOptions, finishBuild, playSpecial, effectTargets, chooseTarget, skipEffect, toPurchase, spendCards, buy, finishPurchase, endTurn, claimableObjectives } from './engine.mjs';
+import { CARDS, STARTER_DECKS, LINES, START_ORO, newGame, topOf, reserveLeft, deploy, buildAction, buildOptions, finishBuild, playSpecial,
+  effectTargets, chooseTarget, toPurchase, buy, refreshMarket, finishPurchase, endTurn, winningShape, secondPlacementOk } from './engine.mjs';
 import { playAutoTurn, playAutomaTurn } from './ai.mjs';
 
-const keyFor = (name) => Object.keys(CARDS).find((key) => CARDS[key].name === name);
-const give = (game, ...names) => {
-  game.players[game.current].hand = names.map((name, index) => ({ id: 1000 + index, key: keyFor(name) }));
-  return names.map((_, index) => 1000 + index);
+const keyWith = (test) => Object.keys(CARDS).find((key) => test(CARDS[key]));
+const keyFor = (name) => keyWith((c) => c.name === name);
+const keyFx = (code) => keyWith((c) => c.effects.includes(code));
+let nextId = 5000;
+const give = (game, ...keys) => {
+  const cards = keys.map((key) => ({ id: nextId++, key }));
+  game.players[game.current].hand = cards;
+  return cards.map((c) => c.id);
 };
-const turn = (game, player) => { game.current = player; game.phase = 'actions'; game.deployed = false; game.pending = []; game.effect = null; };
-const cell = (col0 = 0, col1 = 0, vil0 = 0, vil1 = 0, city = null) => ({ col: [col0, col1], vil: [vil0, vil1], city });
+const icon = (terrain, n = 1) => keyWith((c) => c.type === 'Icone' && !c.effects.length && Object.keys(c.icons).length === 1 && c.icons[terrain] === n);
+const fresh = () => { const g = newGame(() => 0.1); g.current = 0; g.first = 0; return g; };
+const put = (game, index, ...owners) => { game.board[index].stack = owners; };
 
-test('mappa, mercato, mazzi iniziali e compensazione', () => {
-  assert.equal(LINES.length, 14);
-  assert.deepEqual(lineCounts(), GRID.flat());
-  const game = newGame(() => 0.4);
-  assert.equal(MARKET_KEYS.length, 37);
-  assert.equal(game.market.length + game.marketDeck.length, 43);
-  assert.equal(game.junkPile, 12);
-  assert.deepEqual(CARDS.s01.icons, { 1: 1 }); // Pastore: 1 sola Montagna
-  assert.equal(game.objectives.open.length, 3);
-  for (const [index, player] of game.players.entries()) {
+test('mazzi iniziali asimmetrici, oro e mano iniziale', () => {
+  const g = newGame(() => 0.4);
+  assert.equal(LINES.length, 28);
+  for (const [index, player] of g.players.entries()) {
+    const side = index === g.first ? 0 : 1;
+    assert.equal(player.deckSide, side);
     assert.equal(player.hand.length + player.deck.length, 10);
-    assert.equal(player.hand.length, index === game.first ? 4 : 5);
-    assert.equal(player.oro, index === game.first ? START_ORO[0] : START_ORO[1]);
+    assert.equal(player.hand.length, side === 0 ? 4 : 5);
+    assert.equal(player.oro, START_ORO[side]);
   }
+  assert.deepEqual(START_ORO, [0, 2]);
+  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('DRAW_HILL')));
+  assert.ok(STARTER_DECKS[1].some((k) => CARDS[k].effects.includes('ORO_FOREST')));
+  assert.ok(!g.market.concat(g.marketDeck).some((k) => CARDS[k].effects.some((e) => e.startsWith('DRAW_'))));
 });
 
-test('regole di controllo', () => {
-  assert.equal(controller(cell(1, 0)), 0);
-  assert.equal(controller(cell(4, 1)), null);
-  assert.equal(controller(cell(0, 3, 1, 0)), 0);
-  assert.equal(controller(cell(2, 0, 1, 1)), null);
-  assert.equal(controller(cell(0, 0, 0, 0, 1)), 1);
-  assert.equal(controller(emptyCell()), null);
+test('costo crescente: 1+2 per due dischi, poi 3 per il terzo', () => {
+  const g = fresh();
+  deploy(g, give(g, icon(2, 2), icon(2, 1)), 6); // B2 Collina, 3 icone
+  buildAction(g, 'place'); buildAction(g, 'place');
+  assert.deepEqual(g.board[6].stack, [0, 0]);
+  assert.equal(g.build.icons, 0);
+  assert.throws(() => buildAction(g, 'place'), /non è possibile/);
+  finishBuild(g);
+  assert.throws(() => deploy(g, give(g, icon(2, 1)), 6), /già piazzato/);
+  assert.equal(reserveLeft(g.board, 0), 13);
 });
 
-test('schieramento: coloni, villaggio e città con più turni', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  deploy(game, give(game, 'Boscaiolo', 'Taglialegna'), 5); // A2 Foresta, 3 icone
-  buildAction(game, 'col'); buildAction(game, 'col'); buildAction(game, 'vil');
-  assert.deepEqual(game.board[5], cell(0, 0, 1, 0));
-  assert.throws(() => buildAction(game, 'col'), /non è possibile/);
-  finishBuild(game);
-  game.board[5].col[1] = 3; // l’avversario contesta con coloni: il villaggio vince
-  assert.equal(controller(game.board[5]), 0);
-  turn(game, 0);
-  deploy(game, give(game, 'Boscaiolo', 'Boscaiolo'), 5); // 4 icone
-  buildAction(game, 'col'); buildAction(game, 'col'); buildAction(game, 'col');
-  assert.ok(buildOptions(game).find((o) => o.kind === 'city').enabled);
-  buildAction(game, 'city');
-  assert.deepEqual(game.board[5], cell(0, 0, 0, 0, 0));
-  assert.equal(reserveLeft(game.board, 1, 'col'), 15);
-  finishBuild(game);
-  turn(game, 1);
-  assert.throws(() => deploy(game, give(game, 'Taglialegna'), 5), /chiusa/);
+test('lago: un solo disco, 3 Jolly', () => {
+  const g = fresh();
+  const jolly = keyWith((c) => c.icons.J && !c.effects.length);
+  assert.throws(() => deploy(g, give(g, icon(2, 1)), 2), /Jolly/);
+  deploy(g, give(g, jolly, jolly, jolly), 2); // C1 lago
+  buildAction(g, 'place');
+  assert.deepEqual(g.board[2].stack, [0]);
+  assert.ok(!buildOptions(g).find((o) => o.kind === 'place').enabled);
 });
 
-test('carte a due terreni e Jolly valgono solo per la casella scelta', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  assert.throws(() => deploy(game, give(game, 'Vasaio'), 0), /icona Montagna/);
-  turn(game, 0); deploy(game, give(game, 'Viandante', 'Capraio'), 0);
-  assert.equal(game.build.icons, 2);
+test('Guerra: rimuovi il disco in cima pagando l’altezza, poi piazza', () => {
+  const g = fresh();
+  put(g, 6, 0, 1); // B2: sotto mio, sopra avversario
+  const war = keyWith((c) => c.effects.includes('GUERRA') && c.icons[2]);
+  deploy(g, give(g, war, icon(2, 2), icon(2, 2)), 6);
+  const icons = g.build.icons;
+  buildAction(g, 'remove');
+  assert.deepEqual(g.board[6].stack, [0]);
+  assert.equal(topOf(g.board[6]), 0);
+  assert.equal(g.build.icons, icons - 2);
+  buildAction(g, 'place');
+  assert.deepEqual(g.board[6].stack, [0, 0]);
+  assert.equal(reserveLeft(g.board, 1), 15);
 });
 
-test('fila di quattro con caselle contese non vince, poi vince', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  for (const i of [5, 6, 7]) game.board[i] = cell(1, 0);
-  game.board[8] = cell(1, 1);
-  deploy(game, give(game, 'Contadino'), 9);
-  buildAction(game, 'col');
-  assert.equal(game.winner, null);
-  game.board[8] = cell(2, 1);
-  finishBuild(game); turn(game, 0);
-  deploy(game, give(game, 'Contadino'), 8);
-  assert.equal(game.build.icons, 1);
-  buildAction(game, 'vil');
-  assert.equal(game.winner, 0);
-  assert.equal(game.phase, 'finished');
+test('acquisti: in cima al mazzo; Guerra imminente e Vittoria negli scarti; rinnovo del mercato', () => {
+  const g = fresh();
+  give(g); toPurchase(g);
+  g.coins = 99;
+  const normal = icon(3, 2);
+  const imm = keyFx('GUERRA_IMM');
+  const win = keyFx('WIN_EDGE');
+  g.market = [normal, imm, win, ...g.market.slice(3)];
+  buy(g, normal);
+  assert.equal(g.players[0].deck.at(-1).key, normal);
+  buy(g, imm); buy(g, win);
+  assert.deepEqual(g.players[0].discard.map((c) => c.key), [imm, win]);
+  const before = [...g.market];
+  refreshMarket(g);
+  assert.equal(g.market.length, 5);
+  assert.deepEqual(g.marketDiscard.slice(-5), before);
+  finishPurchase(g);
+  assert.equal(g.players[0].oro, 0);
 });
 
-test('effetti sulla plancia: Rimuovi, Assedio, Muovi', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.board[6] = cell(0, 2); game.board[24] = cell(0, 1);
-  deploy(game, give(game, 'Brigante'), 7);
-  buildAction(game, 'col'); finishBuild(game);
-  assert.equal(game.phase, 'effect');
-  assert.deepEqual(effectTargets(game), [6, 24]); // ovunque sulla plancia
-  chooseTarget(game, 24);
-  assert.equal(game.board[24].col[1], 0);
-  turn(game, 0);
-  game.board[8] = cell(0, 0, 0, 1);
-  deploy(game, give(game, 'Capitano di ventura'), 9);
-  buildAction(game, 'col'); finishBuild(game);
-  chooseTarget(game, 8);
-  assert.deepEqual(game.board[8], cell(0, 1, 0, 0));
-  turn(game, 0);
-  game.board[13] = cell(2, 0); game.board[19] = cell(1, 0);
-  deploy(game, give(game, 'Carrettiere'), 14); // E3 Collina: Muovi 2
-  buildAction(game, 'col'); finishBuild(game);
-  chooseTarget(game, 13); chooseTarget(game, 14);
-  chooseTarget(game, 13); chooseTarget(game, 14);
-  assert.equal(game.board[14].col[0], 3);
-  assert.equal(game.board[13].col[0], 0);
-  assert.equal(game.phase, 'actions');
+test('vittorie: quattro in fila, tris con carta Vittoria, catena tra bordi, dischi finiti', () => {
+  const g = fresh();
+  for (const i of [5, 6, 7, 8]) put(g, i, 0);
+  assert.ok(winningShape(g.board, 0));
+  put(g, 8, 1);
+  assert.equal(winningShape(g.board, 0), null);
+  assert.ok(winningShape(g.board, 0, ['WIN_HILL'])); // A2-B2-C2 contiene B2 Collina
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8]) put(g, i);
+  for (const i of [1, 6, 11, 16, 21]) put(g, i, 0); // colonna B, attraverso il lago B3
+  assert.ok(winningShape(g.board, 0, ['WIN_EDGE']));
+  const h = fresh();
+  h.board[0].stack = Array(15).fill(0);
+  assert.equal(winningShape(h.board, 0).reason, 'dischi finiti');
 });
 
-test('Speciali: Sabotaggio, Manovra con Ricambio, Insediamento, Tributo, Sfoltimento, Tesoriere', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.board[24] = cell(0, 1); game.board[0] = cell(1, 0); game.board[1] = cell(0, 0, 1, 0);
-  const ids = give(game, 'Bracconiere', 'Traghettatore', 'Levatrice', 'Esattore', 'Notaio', 'Cambiavalute', 'Contadino');
-  playSpecial(game, ids[0]); chooseTarget(game, 24);
-  assert.equal(game.board[24].col[1], 0);
-  playSpecial(game, ids[1]); chooseTarget(game, 0); chooseTarget(game, 1);
-  assert.equal(game.board[1].col[0], 1);
-  assert.equal(game.effect.kind, 'RICAMBIO');
-  const before = game.market[0];
-  chooseTarget(game, 'm0');
-  assert.ok(game.marketDiscard.includes(before));
-  assert.equal(game.market.length, 5);
-  playSpecial(game, ids[2]);
-  chooseTarget(game, 1); chooseTarget(game, 1);
-  assert.equal(game.board[1].col[0], 3);
-  playSpecial(game, ids[3]);
-  assert.equal(game.coins, 1);
-  playSpecial(game, ids[4]); chooseTarget(game, ids[6]);
-  assert.equal(game.players[0].trashed.length, 1);
-  const oro = game.players[0].oro;
-  playSpecial(game, ids[5]);
-  assert.equal(game.players[0].oro, oro + 2);
+test('la vittoria si controlla a fine turno', () => {
+  const g = fresh();
+  for (const i of [5, 6, 7]) put(g, i, 0);
+  deploy(g, give(g, icon(4, 1)), 8);
+  buildAction(g, 'place'); finishBuild(g);
+  assert.equal(g.winner, null);
+  toPurchase(g); finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, 0);
 });
 
-test('Ricambio sulla mano: scarta e pesca', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  const ids = give(game, 'Messaggero', 'Contadino');
-  playSpecial(game, ids[0]); // Pesca 1 poi Ricambio
-  assert.equal(game.players[0].hand.length, 2);
-  chooseTarget(game, ids[1]);
-  assert.equal(game.players[0].hand.length, 2);
-  assert.ok(game.players[0].discard.some((c) => c.id === ids[1]));
+test('doppio piazzamento: vincoli della carta', () => {
+  const g = fresh();
+  const ids = give(g, keyFx('PLACE_MONT'), icon(1, 1), icon(1, 1));
+  playSpecial(g, ids[0]);
+  deploy(g, [ids[1]], 0); buildAction(g, 'place'); finishBuild(g);
+  assert.ok(!secondPlacementOk(g, 6));
+  assert.ok(secondPlacementOk(g, 3));
+  deploy(g, [ids[2]], 3); buildAction(g, 'place'); finishBuild(g);
+  assert.equal(topOf(g.board[3]), 0);
+  const d = fresh();
+  const dd = give(d, keyFx('PLACE_DIFF'));
+  playSpecial(d, dd[0]);
+  for (const i of [5, 6, 7, 8]) put(d, i, 0);
+  d.phase = 'end';
+  endTurn(d);
+  assert.equal(d.winner, null);
 });
 
-test('l’oro si conserva e si spende dopo le monete', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.players[0].oro = 3;
-  const ids = give(game, 'Pastore');
-  toPurchase(game); spendCards(game, ids);
-  const key = game.market.find((k) => CARDS[k].cost === 3) || game.market[0];
-  game.market[0] = key; const cost = CARDS[key].cost;
-  buy(game, key);
-  assert.equal(game.coins, 0);
-  assert.equal(game.players[0].oro, 3 - Math.max(0, cost - 1));
-  finishPurchase(game); endTurn(game);
-  assert.equal(game.players[0].oro, 3 - Math.max(0, cost - 1));
+test('Scambia e Ribalta vietano il piazzamento; Abbatti e Sposta', () => {
+  const g = fresh();
+  put(g, 6, 0, 1);
+  const ids = give(g, keyFx('SCAMBIA'), keyFx('ABBATTI'), keyFx('SPOSTA'), icon(2, 1));
+  playSpecial(g, ids[0]);
+  chooseTarget(g, 6);
+  assert.deepEqual(g.board[6].stack, [1, 0]);
+  assert.throws(() => deploy(g, [ids[3]], 6), /non puoi piazzare/);
+  playSpecial(g, ids[1]);
+  chooseTarget(g, 6);
+  assert.deepEqual(g.board[6].stack, [1]);
+  put(g, 6, 0);
+  playSpecial(g, ids[2]);
+  chooseTarget(g, 6);
+  assert.ok(effectTargets(g).includes(1));
+  chooseTarget(g, 1);
+  assert.deepEqual(g.board[1].stack, [0]);
+  assert.deepEqual(g.board[6].stack, []);
+  const h = fresh();
+  const hid = give(h, icon(2, 1), keyFx('RIBALTA'));
+  deploy(h, [hid[0]], 6); buildAction(h, 'place'); finishBuild(h);
+  assert.throws(() => playSpecial(h, hid[1]), /già piazzato/);
 });
 
-test('acquisti multipli in cima al mazzo e mercato esaurito', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.players[0].oro = 0;
-  const ids = give(game, 'Mietitore', 'Cantastorie', 'Pastore');
-  toPurchase(game); spendCards(game, ids);
-  assert.equal(game.coins, 7);
-  const cheap = game.market.filter((key) => CARDS[key].cost <= 4).slice(0, 2);
-  for (const key of cheap) buy(game, key);
-  assert.equal(game.players[0].deck.at(-1).key, cheap.at(-1));
-  game.marketDeck = [];
-  const next = game.market.find((key) => CARDS[key].cost <= game.coins) || game.market[0];
-  game.coins = 99; buy(game, next);
-  assert.equal(game.marketExhausted, true);
-  finishPurchase(game); endTurn(game);
-  assert.equal(game.phase, 'finished');
-  assert.equal(game.endReason, 'mercato esaurito');
-});
-
-test('obiettivi: reclamo e premio nel turno successivo', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.objectives.open = [1, 4, 5];
-  for (const i of [5, 6, 0]) game.board[i] = cell(1, 0); // A2, B2 e A1: forma a L
-  game.phase = 'end';
-  assert.deepEqual(claimableObjectives(game), [1]);
-  endTurn(game, 1);
-  assert.equal(game.players[0].claimed[0], 1);
-  assert.equal(game.objectives.open.length, 3);
-  game.phase = 'purchase'; finishPurchase(game); endTurn(game);
-  assert.equal(game.current, 0);
-  assert.equal(game.players[0].bonus.jolly, 1);
-  deploy(game, [], 3);
-  assert.equal(game.build.icons, 1);
-  assert.equal(OBJECTIVES.length, 10);
+test('Speciali: pesca per territorio, Jolly, Sabota in cima, Mano a 6, Rendita', () => {
+  const g = fresh();
+  put(g, 6, 0); put(g, 10, 0); // due Colline
+  g.players[0].deck = Array.from({ length: 6 }, () => ({ id: nextId++, key: icon(1, 1) }));
+  const ids = give(g, keyFx('DRAW_HILL'), keyFx('JOLLY4'), keyFx('SABOTA_TOP2'), keyFx('MANO6'), keyFx('RENDITA'));
+  playSpecial(g, ids[0]);
+  assert.equal(g.players[0].hand.length, 6);
+  playSpecial(g, ids[1]);
+  assert.equal(g.t.conv[4], 1);
+  playSpecial(g, ids[2]);
+  assert.equal(CARDS[g.players[1].deck.at(-1).key].type, 'Sabotatore');
+  playSpecial(g, ids[3]); playSpecial(g, ids[4]);
+  assert.equal(g.players[0].aside.length, 2);
+  assert.equal(g.players[0].handSize, 6);
+  const field = give(g, icon(4, 1))[0];
+  deploy(g, [field], 0); // Campo usato come Jolly su una Montagna
+  assert.equal(g.build.icons, 1);
+  buildAction(g, 'place'); finishBuild(g);
+  toPurchase(g); finishPurchase(g); endTurn(g);
+  g.phase = 'end'; endTurn(g);
+  assert.equal(g.players[0].hand.length, 6);
+  assert.ok(g.log.some((l) => l.includes('rendita')));
 });
 
 test('partite automa contro automa arrivano alla fine senza errori', () => {
-  for (let g = 0; g < 15; g += 1) {
+  for (let i = 0; i < 20; i += 1) {
     const game = newGame(Math.random, 'hotseat');
     let steps = 0;
     while (game.winner === null && steps < 300) { playAutoTurn(game); steps += 1; }
     assert.notEqual(game.winner, null);
   }
   const game = newGame(() => 0.4, 'automa');
-  game.current = 1; turn(game, 1);
+  game.current = 1;
   playAutomaTurn(game);
   assert.ok(game.current === 0 || game.winner !== null);
-});
-
-test('acquisti: la mano si spende da sola, effetti sotto e oro se non compri', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  game.players[0].oro = 0;
-  game.board[3] = cell(1, 0);
-  give(game, 'Castagnaro', 'Contadino', 'Vignaiolo');
-  toPurchase(game);
-  assert.equal(game.players[0].hand.length, 0);
-  assert.equal(game.coins, 2);
-  assert.equal(game.phase, 'effect');
-  assert.equal(game.effect.kind, 'RINFORZA');
-  chooseTarget(game, 3);
-  assert.equal(game.board[3].col[0], 2);
-  assert.equal(game.phase, 'purchase');
-  finishPurchase(game);
-  assert.equal(game.players[0].oro, 1);
-});
-
-test('Sabota mette Sabotatori negli scarti dell’avversario', () => {
-  const game = newGame(() => 0.4); turn(game, 0);
-  const ids = give(game, 'Spia');
-  playSpecial(game, ids[0]);
-  const junk = game.players[1].discard.filter((c) => CARDS[c.key].type === 'Sabotatore');
-  assert.equal(junk.length, 2);
-  assert.equal(game.junkPile, 10);
 });
