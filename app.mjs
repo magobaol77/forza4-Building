@@ -1,21 +1,26 @@
-import { GRID, TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, terrainAt, isLake, coordOf, topOf, reserveLeft, controlledCount,
-  placeCost, canStack, newGame, playSpecial, canDeploy, secondPlacementOk, deploy, deployBudget, buildOptions, buildAction, finishBuild,
-  effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin, ownedWinCodes } from './engine.mjs';
+import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, terrainAt, isLake, coordOf, topOf, reserveLeft, controlledCount,
+  placeCost, newGame, useBoard, playSpecial, canDeploy, secondPlacementOk, deploy, deployBudget, buildOptions, buildAction, finishBuild,
+  effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
+  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
 import { cardFace, frameOf, discSvg } from './card-face.mjs';
 
-const storageKey = 'quattro-terre-prototipo-r12';
+const storageKey = 'quattro-terre-prototipo-r14';
 const $ = (selector) => document.querySelector(selector);
 let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 10 && saved.board?.length === 25) { state = saved; hasSavedGame = true; }
+  if (saved?.version === 14 && saved.board?.length === 25 && saved.grid) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
 let toastTimer;
 let botTimer;
+// Annulla: istantanee del turno in corso; si azzerano quando si pescano o si guardano carte, o cambia il turno.
+const history = [];
+let attackMode = false;
+let botShow = null;
 
 const isBotTurn = () => state.mode === 'automa' && state.current === 1 && state.winner === null;
 const player = () => state.players[state.current];
@@ -42,9 +47,23 @@ function notify(message) {
 }
 function act(fn) {
   if (isOnline() && isLocked() && state.winner === null) { notify('Non è il tuo turno.'); return; }
-  try { fn(); selected.clear(); save(); render(); if (isOnline()) pushOnline(); }
-  catch (error) { notify(error.message || 'Mossa non valida.'); }
+  const before = JSON.stringify(state);
+  const { secret, current } = state;
+  try {
+    fn();
+    if (state.secret === secret && state.current === current && state.winner === null) history.push(before);
+    else history.length = 0;
+    selected.clear(); attackMode = false; save(); render(); if (isOnline()) pushOnline();
+  } catch (error) { notify(error.message || 'Mossa non valida.'); }
 }
+function undo() {
+  if (!history.length || isLocked()) return;
+  state = useBoard(JSON.parse(history.pop()));
+  selected.clear(); attackMode = false;
+  save(); render();
+  if (isOnline()) pushOnline();
+}
+const resetHistory = () => { history.length = 0; };
 
 // ---------- Carte
 function cardMarkup(item, { selectable = true } = {}) {
@@ -52,6 +71,12 @@ function cardMarkup(item, { selectable = true } = {}) {
   return `<button type="button" class="tcard f${frameOf(item.key)} ${active ? 'selected' : ''}" data-card-id="${item.id}" aria-pressed="${active}" ${selectable ? '' : 'aria-disabled="true"'}>${cardFace(item.key)}</button>`;
 }
 const selectedCards = () => player().hand.filter((item) => selected.has(item.id));
+const selectedSwordIds = () => {
+  const sel = selectedCards();
+  return sel.every((c) => swordsOf(c.key) && !isPermanent(c.key)) ? sel.map((c) => c.id) : null;
+};
+const attackSwords = () => { const ids = selectedSwordIds(); if (!ids) return 0; try { return attackBudget(state, ids).swords; } catch { return 0; } };
+const currentAttackTargets = () => (attackMode && !isLocked() ? attackTargets(state, attackSwords()) : []);
 
 // ---------- Plancia
 function stackMarkup(cell) {
@@ -61,27 +86,25 @@ function stackMarkup(cell) {
   return `<span class="pile">${shown.map((p, i) => discSvg(p, i === shown.length - 1 ? 'top' : '')).join('')}</span>${cell.stack.length > 1 || hidden ? `<b class="pile-count">${cell.stack.length}</b>` : ''}`;
 }
 function deployPreview(index) {
-  if (isLocked() || !canDeploy(state) || !selected.size) return false;
+  if (attackMode || isLocked() || !canDeploy(state) || !selected.size) return false;
+  if (isLake(index) && !state.t.lakeIcons) return false;
   if (!secondPlacementOk(state, index)) return false;
-  try {
-    const b = deployBudget(state, [...selected], index);
-    const cell = state.board[index];
-    const canPlace = canStack(state.board, index) && b.icons >= placeCost(state.board, index);
-    const canWar = b.war && cell.stack.length && topOf(cell) !== state.current && b.icons >= cell.stack.length;
-    return canPlace || canWar;
-  } catch { return false; }
+  try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
 function renderBoard() {
-  const targets = state.phase === 'effect' && !isLocked() ? effectTargets(state) : [];
+  const cardEffect = ['ELIMINA', 'SCRUTA'].includes(state.effect?.kind);
+  const targets = state.phase === 'effect' && !isLocked() && !cardEffect ? effectTargets(state) : [];
+  const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
-  $('#board').innerHTML = GRID.flatMap((row, r) => row.map((terrain, c) => {
-    const index = r * 5 + c;
+  $('#board').classList.toggle('attack-mode', attackMode);
+  $('#board').innerHTML = state.grid.map((terrain, index) => {
     const info = TERRAINS[terrain];
     const cell = state.board[index];
     const owner = topOf(cell);
     const classes = ['cell', info.className,
       deployPreview(index) ? 'can-place' : '',
       targets.includes(index) ? 'targetable' : '',
+      attackable.includes(index) ? 'attackable' : '',
       pickedFrom === index ? 'building' : '',
       state.build?.cell === index ? 'building' : '',
       state.winningLine?.includes(index) ? 'winning' : '',
@@ -89,10 +112,10 @@ function renderBoard() {
     const status = owner === null ? 'libero' : `controllo di ${state.players[owner].name}, pila di ${cell.stack.length}`;
     return `<button type="button" class="${classes}" data-cell="${index}" aria-label="${coordOf(index)}, ${info.name}, ${status}">
       ${terrain ? '' : '<span class="terrain-num">≈</span>'}<span class="terrain-name">${info.name}</span>
-      ${terrain ? '' : '<span class="lake-jolly" title="Nel lago: 1 solo disco, paga 3 Jolly">★★★</span>'}
+      ${terrain ? '' : '<span class="lake-jolly" title="Nel lago si piazza solo con il Pescatore">Pescatore</span>'}
       <span class="pieces">${stackMarkup(cell)}</span>
     </button>`;
-  })).join('');
+  }).join('');
 }
 
 // ---------- Turno
@@ -103,10 +126,11 @@ function renderTurn() {
   const color = won ? state.winner : state.current;
   $('#turnPanel').className = `turn-panel ${color === 0 ? 'ochre' : 'indigo'}`;
   const title = !won ? `Turno di ${p.name}${who(state.current)}` : `${state.players[state.winner].name}${who(state.winner)} ha vinto!`;
-  const coins = `${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
+  const swords = state.t.permSwords && !won ? `<span class="sword-pill" title="Spade dei permanenti in questo turno">⚔ ${state.t.permSwords}</span>` : '';
+  const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
   $('#turnPanel').innerHTML = `<div class="turn-player"><span class="player-dot ${color === 1 ? 'indigo' : ''}"></span>${title}</div><div class="turn-step">${coins}Round ${state.turn} · ${PHASES[state.phase]}</div>`;
   const v = viewer();
-  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}Mazzo ${v.deckSide + 1} · ${v.deck.length} nel mazzo · ${v.discard.length} negli scarti${v.trashed.length ? ` · ${v.trashed.length} eliminate` : ''}${v.aside.length ? ` · ${v.aside.length} da parte` : ''}`;
+  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}Mazzo ${v.deckSide + 1} · ${v.deck.length} nel mazzo · ${v.discard.length} negli scarti${v.trashed.length ? ` · ${v.trashed.length} eliminate` : ''}`;
 }
 function renderHand() {
   if (isOnline()) {
@@ -115,7 +139,12 @@ function renderHand() {
     $('#hand').innerHTML = hand.length ? hand.map((item) => cardMarkup(item, { selectable })).join('') : '<p class="action-hint">Nessuna carta in mano.</p>';
     return;
   }
-  if (isBotTurn()) { $('#hand').innerHTML = `<p class="action-hint">L’automa ha ${player().hand.length} carte in mano.</p>`; return; }
+  if (isBotTurn()) {
+    $('#hand').innerHTML = botShow
+      ? `<div class="bot-play"><span class="bot-label">L’automa ${esc(botShow.label)}</span><span class="bot-cards">${botShow.keys.map((key) => `<span class="tcard f${frameOf(key)}" data-zoom-key="${key}">${cardFace(key)}</span>`).join('')}</span></div>`
+      : '<p class="action-hint">L’automa sta pensando…</p>';
+    return;
+  }
   const selectable = state.phase === 'actions';
   const hand = player().hand;
   $('#hand').innerHTML = hand.length ? hand.map((item) => cardMarkup(item, { selectable })).join('') : '<p class="action-hint">Nessuna carta in mano.</p>';
@@ -128,6 +157,7 @@ function turnFlags() {
   if (t.placeLimit > 1) parts.push(`doppio piazzamento (${t.placements.length}/2)`);
   if (t.noPlace) parts.push('niente piazzamento in questo turno');
   if (t.winMods.length) parts.push(`vittoria anche con: ${t.winMods.map((c) => WIN_TEXT[c].toLowerCase()).join('; ')}`);
+  if (t.lakeIcons) parts.push('puoi piazzare su un lago con 3 icone identiche');
   if (t.skipWin) parts.push('non puoi vincere a fine turno');
   return parts.length ? ` <strong class="bonus">${parts.join(' · ')}.</strong>` : '';
 }
@@ -151,28 +181,39 @@ function renderActions() {
     bar.innerHTML = `<span class="action-hint">Tavolo ${esc(online.code)} · tu sei ${viewer().name}</span>`;
     return;
   }
-  if (isBotTurn()) { summary.textContent = 'L’automa sta scegliendo la mossa.'; bar.innerHTML = '<span class="action-hint">Attendi il tuo turno…</span>'; return; }
+  if (isBotTurn()) { summary.textContent = 'Turno dell’automa: le sue giocate compaiono qui sopra, una alla volta.'; bar.innerHTML = '<span class="action-hint">Attendi il tuo turno…</span>'; return; }
   const sel = selectedCards();
   if (state.phase === 'actions') {
-    const special = sel.length === 1 && CARDS[sel[0].key].type === 'Speciale' ? sel[0] : null;
+    const special = sel.length === 1 && isPlayable(sel[0].key) ? sel[0] : null;
+    const swordIds = selectedSwordIds();
+    const swords = attackSwords();
     const canPlace = canDeploy(state);
     let hint;
-    if (!canPlace) hint = state.t.noPlace ? 'In questo turno non puoi piazzare. Puoi ancora giocare Speciali, poi passa agli acquisti.' : 'Hai piazzato. Puoi ancora giocare Speciali, poi passa agli acquisti.';
-    else if (special) hint = 'Gioca la Speciale selezionata, oppure deselezionala e scegli carte icona.';
-    else if (sel.length) hint = 'Clicca un territorio evidenziato per pagare con queste carte.';
-    else hint = 'Seleziona carte icona e clicca un territorio, oppure seleziona una Speciale per giocarla.';
+    if (attackMode) hint = swords ? `Attacco con <strong>${swords}</strong> ${swords === 1 ? 'spada' : 'spade'}: clicca un disco avversario in cima a una pila alta al massimo ${swords}, oppure un suo Permanente con al massimo ${swords} ${swords === 1 ? 'scudo' : 'scudi'}.` : 'Seleziona le carte con le spade.';
+    else if (special) hint = isPermanent(special.key) ? 'Metti a tavola il Permanente selezionato: il suo effetto vale subito e a ogni tuo turno.' : 'Gioca la Speciale selezionata, oppure deselezionala e scegli carte icona o spade.';
+    else if (sel.length && swordIds && !canPlace) hint = 'Premi «Attacca» per usare queste spade.';
+    else if (sel.length) hint = `Clicca un territorio evidenziato per piazzare con queste carte${swordIds ? ', oppure premi «Attacca» per usarle come spade' : ''}.`;
+    else if (!canPlace) hint = state.t.noPlace ? 'In questo turno non puoi piazzare. Puoi ancora giocare Speciali, poi passa agli acquisti.' : 'Hai piazzato. Puoi ancora giocare Speciali, poi passa agli acquisti.';
+    else hint = 'Seleziona carte icona e clicca un territorio, oppure seleziona una Speciale da giocare.';
     summary.innerHTML = hint + turnFlags();
-    bar.innerHTML = `${special ? `<button class="primary-button" type="button" data-action="play-special">Gioca ${CARDS[special.key].name}</button>` : ''}
+    const attackButton = canAttack(state) && !attackMode && swords
+      ? `<button class="secondary-button" type="button" data-action="attack-mode">⚔ Attacca<small>${swords} ${swords === 1 ? 'spada' : 'spade'}</small></button>` : '';
+    bar.innerHTML = attackMode
+      ? '<button class="secondary-button" type="button" data-action="cancel-attack">Annulla l’attacco</button>'
+      : `${special ? `<button class="primary-button" type="button" data-action="play-special">${isPermanent(special.key) ? 'Metti a tavola' : 'Gioca'} ${CARDS[special.key].name}</button>` : ''}${attackButton}
       <button class="secondary-button" type="button" data-action="to-purchase">Passa agli acquisti</button>
-      <span class="action-hint">Costo di un disco = numero di dischi nella pila dopo averlo messo (1°: 1 icona, 2°: 2, 3°: 3…). Lago: 1 disco, 3 Jolly.</span>`;
+      <span class="action-hint">Disco = tante icone quanti dischi nella pila dopo averlo messo (1°: 1, 2°: 2…). Lago: 1 disco, con il Pescatore oppure con 3 icone identiche dopo pescatore2.</span>`;
   } else if (state.phase === 'build') {
     const b = state.build;
-    summary.innerHTML = `Territorio <strong>${coordOf(b.cell)}</strong> (${TERRAINS[terrainAt(b.cell)].name}): <strong>${b.icons}</strong> ${b.icons === 1 ? 'icona' : 'icone'} da spendere${b.war ? ' · <strong class="bonus">Guerra attiva</strong>' : ''}. ${b.war && !b.removed && !b.placed ? 'Con la Guerra rimuovi prima, poi piazzi.' : ''}`;
+    summary.innerHTML = `Territorio <strong>${coordOf(b.cell)}</strong> (${TERRAINS[terrainAt(b.cell)].name}): <strong>${b.icons}</strong> ${b.icons === 1 ? 'icona' : 'icone'} da spendere.`;
     bar.innerHTML = buildOptions(state).map((o) => `<button class="secondary-button build-button" type="button" data-build="${o.kind}" ${o.enabled ? '' : 'disabled'}>${o.label}<small>${o.cost}</small></button>`).join('')
       + '<button class="primary-button" type="button" data-action="finish-build">Termina piazzamento</button>';
   } else if (state.phase === 'effect') {
     const e = state.effect;
     const prompts = {
+      LAGO: 'Scegli un lago libero dove mettere il tuo disco.',
+      RINFORZA: `Scegli un territorio che controlli: ci metti ${e.n} dischi in cima.`,
+      SPOSTA_OPP: e.from === undefined ? 'Scegli una pila con un disco avversario in cima.' : 'Scegli il territorio vicino dove spostarlo (anche sopra altri dischi).',
       SCAMBIA: 'Scegli una pila di almeno 2 dischi: il disco in cima scende in seconda posizione.',
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
@@ -187,10 +228,10 @@ function renderActions() {
       const pool = e.kind === 'SCRUTA' ? e.cards : [...p.hand, ...p.discard];
       const fromDiscard = new Set(p.discard.map((item) => item.id));
       const where = (item) => (e.kind === 'SCRUTA' ? CARDS[item.key].type : fromDiscard.has(item.id) ? 'scarti' : 'mano');
-      extra.innerHTML = `<div class="choice-row">${pool.map((item) => `<button type="button" class="choice-card" data-choice="${item.id}"><strong>${CARDS[item.key].name}</strong><span>${where(item)}</span></button>`).join('')}</div>`;
+      extra.innerHTML = `<div class="choice-row">${pool.map((item) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(item.key)}" data-choice="${item.id}" data-zoom-key="${item.key}" title="${esc(CARDS[item.key].name)}">${cardFace(item.key)}</button><span class="choice-where">${where(item)}</span></span>`).join('')}</div>`;
     }
   } else if (state.phase === 'purchase') {
-    summary.innerHTML = `Le carte rimaste in mano sono state spese: hai <strong>${state.coins}</strong> monete e <strong>${player().oro}</strong> oro. Compra quante carte vuoi: si usano prima le monete, poi l’oro. Le carte comprate vanno in cima al mazzo (Guerra imminente e Vittoria negli scarti). ${state.boughtThisTurn ? '' : 'Se non compri nulla prendi 1 oro.'}`;
+    summary.innerHTML = `Le carte rimaste in mano sono state spese: hai <strong>${state.coins}</strong> monete e <strong>${player().oro}</strong> oro. Compra quante carte vuoi: si usano prima le monete, poi l’oro. Le carte comprate vanno in cima al mazzo. ${state.boughtThisTurn ? '' : 'Se non compri nulla prendi 1 oro.'}`;
     bar.innerHTML = `<button class="secondary-button" type="button" data-action="refresh-market" ${state.coins + player().oro >= REFRESH_COST ? '' : 'disabled'}>Rinnova il mercato<small>${REFRESH_COST} oro</small></button>
       <button class="primary-button" type="button" data-action="finish-purchase">Concludi acquisti</button>`;
   } else if (state.phase === 'end') {
@@ -204,23 +245,56 @@ function renderActions() {
   }
 }
 function renderMarket() {
-  $('#market').innerHTML = state.market.map((key, i) => {
+  $('#market').innerHTML = [...state.market].sort((a, b) => CARDS[a].cost - CARDS[b].cost).map((key, i) => {
     const affordable = !isLocked() && canBuy(state, key);
     return `<button type="button" class="tcard market f${frameOf(key)} ${affordable ? 'affordable' : ''}" data-market="${key}" data-slot="${i}" ${affordable ? '' : 'aria-disabled="true"'}>${cardFace(key)}</button>`;
   }).join('');
   $('#marketInfo').textContent = `${state.marketDeck.length} carte nel mazzo mercato · ${state.marketDiscard.length} scartate`;
 }
+const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>';
+// ---------- A tavola: i permanenti di ogni giocatore, sotto la plancia
+function permSummary(p) {
+  const swords = p.table.reduce((s, c) => s + (CARDS[c.key].swords || 0), 0);
+  const parts = [];
+  if (swords) parts.push(`⚔ ${swords} ${swords === 1 ? 'spada' : 'spade'} a turno`);
+  const draw = p.table.filter((c) => CARDS[c.key].effects.some((e) => e.startsWith('PESCA'))).length;
+  if (draw) parts.push(`+${draw} ${draw === 1 ? 'carta' : 'carte'} a turno`);
+  const oro = p.table.filter((c) => CARDS[c.key].effects.some((e) => e.startsWith('ORO'))).length;
+  if (oro) parts.push(`+${oro} oro a turno`);
+  const wins = tableWinCodes(p).map((c) => WIN_TEXT[c].toLowerCase());
+  if (wins.length) parts.push(`vince anche con: ${wins.join(', ')}`);
+  return parts.join(' · ');
+}
+function renderTables(attackable) {
+  $('#tables').innerHTML = state.players.map((p, index) => {
+    const cards = p.table.map((c) => {
+      const t = `p${c.id}`;
+      const hit = attackable.includes(t);
+      return `<span class="tcard mini-perm f${frameOf(c.key)} ${hit ? 'targetable' : ''}" data-zoom-key="${c.key}" ${hit ? `data-perm-target="${t}" role="button" tabindex="0" title="Abbatti ${esc(CARDS[c.key].name)}"` : ''}>${cardFace(c.key)}</span>`;
+    }).join('');
+    return `<div class="table-side ${index ? 'indigo' : 'ochre'}"><div class="table-head"><span class="player-dot ${index ? 'indigo' : ''}"></span><strong>${p.name}${who(index)}</strong><span class="table-sum">${p.table.length ? permSummary(p) : 'nessun permanente'}</span></div>${cards ? `<div class="table-cards">${cards}</div>` : ''}</div>`;
+  }).join('');
+}
+const AID_CODES = WIN_CODES.filter((code) => Object.values(CARDS).some((c) => c.supply && c.effects.includes(code)));
 function renderScore() {
+  const attackable = currentAttackTargets();
   $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)} <span class="deck-tag">mazzo ${p.deckSide + 1}</span></div>
     <span>${discSvg(index, 'mini')} ${reserveLeft(state.board, index)}/${DISCS} dischi in riserva · ⬢ ${p.oro} oro</span>
-    ${p.handSize > 5 || p.income ? `<span class="bonus">${p.handSize > 5 ? `mano da ${p.handSize}` : ''}${p.handSize > 5 && p.income ? ' · ' : ''}${p.income ? `rendita ${p.income} oro` : ''}</span>` : ''}</div></div>`).join('');
-  $('#aid').innerHTML = WIN_CODES.map((code) => {
+    ${p.table.length ? `<span>${p.table.length} ${p.table.length === 1 ? 'permanente' : 'permanenti'} a tavola</span>` : ''}</div></div>`).join('');
+  renderTables(attackable);
+  $('#aid').innerHTML = AID_CODES.map((code) => {
     const owners = state.players.map((p, i) => (ownedWinCodes(p).includes(code) ? i : null)).filter((i) => i !== null);
-    return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${WIN_TEXT[code]}</strong><em>${code === 'WIN_EDGE' ? 'Catena di territori tuoi, adiacenti in orizzontale o verticale, da un bordo al bordo opposto.' : `3 territori tuoi in fila (orizzontale, verticale o diagonale), almeno uno ${code === 'WIN_MONT' ? 'Montagna' : 'Collina'}.`}</em></span></li>`;
-  }).join('') + '<li class="aid-note">Il disco indica chi possiede la carta. Vale solo nel turno in cui la giochi.</li>';
+    const card = Object.values(CARDS).find((c) => c.supply && c.effects.includes(code));
+    return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${esc(card.name)} · ${WIN_TEXT[code]}</strong><em>${WIN_LONG[code]}</em></span></li>`;
+  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale solo nel turno in cui la giochi; la Reggia solo se a fine turno hai almeno 7 oro.</li>';
   $('#log').innerHTML = state.log.slice(0, 10).map((entry) => `<li>${entry}</li>`).join('');
 }
-function render() { $('#cardZoom')?.classList.add('hidden'); renderBoard(); renderTurn(); renderHand(); renderActions(); renderMarket(); renderScore(); }
+function render() {
+  $('#cardZoom')?.classList.add('hidden');
+  const u = $('#undoButton');
+  if (u) u.disabled = !history.length || isLocked() || state.winner !== null;
+  renderBoard(); renderTurn(); renderHand(); renderActions(); renderMarket(); renderScore();
+}
 
 // ---------- Flusso
 function showHandoff() {
@@ -228,13 +302,32 @@ function showHandoff() {
   $('#handoffTitle').textContent = `Tocca a ${player().name}`;
   $('#handoff').classList.remove('hidden');
 }
+// Turno dell'automa: si calcola tutto su una copia e poi si mostra una giocata alla volta.
 function runAutoma() {
   clearTimeout(botTimer);
+  resetHistory();
+  botShow = null;
   render();
-  botTimer = setTimeout(() => {
-    if (!isBotTurn()) return;
-    act(() => playAutomaTurn(state));
-  }, 700);
+  const work = JSON.parse(JSON.stringify(state));
+  const frames = [];
+  try { playAutomaTurn(work, (snap, label, keys) => frames.push({ snap, label, keys })); }
+  catch (error) { notify(error.message); return; }
+  let i = 0;
+  const next = () => {
+    if (i < frames.length) {
+      const f = frames[i++];
+      state = useBoard(f.snap);
+      botShow = { label: f.label, keys: f.keys };
+      render();
+      botTimer = setTimeout(next, 1400);
+      return;
+    }
+    botShow = null;
+    state = useBoard(work);
+    save(); render();
+    afterTurn();
+  };
+  botTimer = setTimeout(next, 500);
 }
 function afterTurn() {
   if (state.winner !== null || isOnline()) return;
@@ -245,7 +338,7 @@ function startGame(mode) {
   clearTimeout(botTimer);
   leaveOnline();
   state = newGame(Math.random, mode);
-  selected.clear();
+  selected.clear(); resetHistory(); attackMode = false; botShow = null;
   $('#setupModal').classList.add('hidden');
   $('#handoff').classList.add('hidden');
   hasSavedGame = true;
@@ -263,7 +356,10 @@ function resetGame() {
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
   if (event.target.closest('[data-action="new-game"]')) { resetGame(); return; }
+  if (event.target.closest('#undoButton')) { undo(); return; }
   if (isLocked()) return;
+  const permTarget = event.target.closest('[data-perm-target]');
+  if (permTarget && attackMode) { const ids = selectedSwordIds() || []; act(() => attack(state, ids, permTarget.dataset.permTarget)); return; }
   const cardButton = event.target.closest('[data-card-id]');
   if (cardButton && cardButton.getAttribute('aria-disabled') !== 'true') {
     const id = Number(cardButton.dataset.cardId);
@@ -276,7 +372,8 @@ document.addEventListener('click', (event) => {
   const cell = event.target.closest('[data-cell]');
   if (cell) {
     const index = Number(cell.dataset.cell);
-    if (state.phase === 'actions') act(() => deploy(state, [...selected], index));
+    if (state.phase === 'actions' && attackMode) { const ids = selectedSwordIds() || []; act(() => attack(state, ids, index)); }
+    else if (state.phase === 'actions') act(() => deploy(state, [...selected], index));
     else if (state.phase === 'effect') act(() => chooseTarget(state, index));
     return;
   }
@@ -286,6 +383,8 @@ document.addEventListener('click', (event) => {
   if (market && market.getAttribute('aria-disabled') !== 'true') { act(() => buy(state, market.dataset.market)); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'play-special') act(() => playSpecial(state, selectedCards()[0].id));
+  if (action === 'attack-mode') { attackMode = true; render(); }
+  if (action === 'cancel-attack') { attackMode = false; render(); }
   if (action === 'to-purchase') act(() => toPurchase(state));
   if (action === 'finish-build') act(() => finishBuild(state));
   if (action === 'skip-effect') act(() => skipEffect(state));
@@ -296,6 +395,7 @@ document.addEventListener('click', (event) => {
 });
 // ---------- Zoom: passando sopra una carta (mano o mercato) appare ingrandita accanto
 function cardKeyOf(node) {
+  if (node.dataset.zoomKey) return node.dataset.zoomKey;
   if (node.dataset.market) return node.dataset.market;
   const id = Number(node.dataset.cardId);
   return viewer().hand.find((item) => item.id === id)?.key;
@@ -315,7 +415,7 @@ function showZoom(node) {
   zoom.style.left = `${left}px`; zoom.style.top = `${top}px`;
 }
 document.addEventListener('mouseover', (event) => {
-  const node = event.target.closest('[data-card-id],[data-market]');
+  const node = event.target.closest('[data-card-id],[data-market],[data-zoom-key]');
   if (node) showZoom(node); else $('#cardZoom').classList.add('hidden');
 });
 document.addEventListener('scroll', () => $('#cardZoom').classList.add('hidden'), true);
@@ -337,8 +437,8 @@ function applyRemote(msg) {
   if (msg?.type !== 'state' || typeof msg.rev !== 'number') return;
   if (msg.rev <= online.rev && state.mode === 'online') return;
   online.rev = msg.rev;
-  state = JSON.parse(JSON.stringify(msg.state));
-  selected.clear();
+  state = useBoard(JSON.parse(JSON.stringify(msg.state)));
+  selected.clear(); resetHistory(); attackMode = false;
   saveP2P();
   render();
 }
@@ -371,7 +471,8 @@ function hostP2P(resume = null) {
   leaveOnline();
   const code = resume?.code || Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   Object.assign(online, { transport: 'p2p', code, seat: 0, ready: false, rev: resume?.rev || 1 });
-  state = resume?.state || newGame(Math.random, 'online');
+  state = useBoard(resume?.state || newGame(Math.random, 'online'));
+  resetHistory();
   saveP2P();
   const peer = newPeer(PEER_PREFIX + code);
   online.peer = peer;
@@ -398,7 +499,8 @@ function joinP2P(raw, resume = null) {
   if (!/^[A-Z]{4}$/.test(code)) throw new Error('Il codice del tavolo ha 4 lettere.');
   leaveOnline();
   Object.assign(online, { transport: 'p2p', code, seat: 1, ready: false, rev: resume?.rev || 0 });
-  if (resume?.state) state = resume.state; else state = { ...newGame(Math.random, 'online') };
+  state = useBoard(resume?.state || newGame(Math.random, 'online'));
+  resetHistory();
   const peer = newPeer();
   online.peer = peer;
   p2pStatus(`Mi collego al tavolo ${code}…`);
@@ -476,8 +578,8 @@ function onTable(snap) {
   online.ready = !!(online.seats[0] && online.seats[1]);
   if (data.rev > online.rev || state.mode !== 'online') {
     online.rev = data.rev;
-    state = JSON.parse(JSON.stringify(data.state));
-    selected.clear();
+    state = useBoard(JSON.parse(JSON.stringify(data.state)));
+    selected.clear(); resetHistory(); attackMode = false;
   }
   loadNames(online.seats);
   render();
@@ -575,7 +677,10 @@ $('#rulesButton').addEventListener('click', () => $('#rulesModal').classList.rem
 $('#closeRules').addEventListener('click', () => $('#rulesModal').classList.add('hidden'));
 $('#rulesModal').addEventListener('click', (event) => { if (event.target.id === 'rulesModal') $('#rulesModal').classList.add('hidden'); });
 $('#revealButton').addEventListener('click', () => $('#handoff').classList.add('hidden'));
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') $('#rulesModal').classList.add('hidden'); });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') { $('#rulesModal').classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.target.closest('input')) { event.preventDefault(); undo(); }
+});
 $('#pieceLegend').innerHTML = `<span>${discSvg(0, 'mini')}${discSvg(1, 'mini')} disco: controlla chi sta in cima</span>`;
 let savedOnline = null;
 let savedP2P = null;

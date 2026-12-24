@@ -1,14 +1,14 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.5 CR2bis, regole 1.2).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.10, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
 Il file deve essere stato salvato da Excel o LibreOffice, così le formule hanno un valore.
 Le colonne si leggono per nome d'intestazione: si possono aggiungere colonne senza rompere nulla.
 
-Mazzi iniziali (asimmetrici):
-  - foglio «Mazzo iniziale»: la prima tabella è il mazzo del primo giocatore, la seconda del secondo;
-  - le carte del Mercato con effetto «Speciale Iniz A…» vanno nel mazzo del primo giocatore,
-    quelle «Speciale Iniz B…» nel mazzo del secondo, e non entrano nel mercato.
+- Foglio «Mazzo iniziale»: la prima tabella è il mazzo del primo giocatore, la seconda del secondo.
+- Foglio «Mercato»: le righe con 0 copie restano fuori.
+- Colonne numeriche: Spade, Pesca, Oro, Elimina, Sabota, Sabota in cima. Permanente (sì) e Scudi.
+- «Effetto speciale»: il testo si traduce in un codice del motore (tabella SPECIAL qui sotto).
 """
 import json
 import re
@@ -28,40 +28,40 @@ def latest_deck():
 source = Path(sys.argv[1]) if len(sys.argv) > 1 else latest_deck()
 book = openpyxl.load_workbook(source, data_only=True)
 
-# Codici del foglio → parole chiave del motore.
-CODES = {
-    'speciale iniz a1': 'DRAW_HILL', 'speciale iniz a2': 'DRAW_EDGE', 'speciale iniz a3': 'DRAW_MOUNT',
-    'speciale iniz b1': 'ORO_HILL', 'speciale iniz b2': 'ORO_FOREST',
-    'pesca1': 'PESCA1', 'pesca2': 'PESCA2', 'pesca3': 'PESCA3', 'pesca1-3': 'SCRUTA',
-    'guerra': 'GUERRA', 'guerra imminente': 'GUERRA_IMM', 'upcoming war': 'GUERRA_IMM',
-    'oro 1': 'ORO1', 'oro 2': 'ORO2', 'oro 3': 'ORO3',
-    'rimuovi1': 'ELIMINA1', 'rimuovi2': 'ELIMINA2',
-    'jolly grano': 'JOLLY4', 'jolly foresta': 'JOLLY3', 'jolly collina': 'JOLLY2', 'jolly montagna': 'JOLLY1',
-    'muovi 1': 'SCAMBIA', 'muovi 2': 'SPOSTA', 'flip': 'RIBALTA', 'remove': 'ABBATTI',
-    'win 1': 'WIN_MONT', 'win 2': 'WIN_HILL', 'win 3': 'WIN_EDGE',
-    'sabotatore 1': 'SABOTA1', 'sabotatore 2': 'SABOTA2', 'sabotatore 1+': 'SABOTA_TOP1', 'sabotatore 2+': 'SABOTA_TOP2',
-    'place 1': 'PLACE_MONT', 'place 2': 'PLACE_HILL', 'place 3': 'PLACE_EDGE', 'place 4': 'PLACE_DIFF',
-    'mano a 6': 'MANO6', 'rendita 1 oro': 'RENDITA',
-}
-NAMES = {
-    'DRAW': 'Pesca', 'ORO_': 'Oro', 'PESCA': 'Pesca', 'SCRUTA': 'Scruta', 'GUERRA_IMM': 'Guerra imminente', 'GUERRA': 'Guerra',
-    'ORO': 'Oro', 'ELIMINA': 'Elimina', 'JOLLY': 'Jolly', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
-    'ABBATTI': 'Abbatti', 'WIN': 'Vittoria', 'SABOTA_TOP': 'Sabota', 'SABOTA': 'Sabota', 'PLACE': 'Doppio piazzamento',
-    'MANO6': 'Mano a 6', 'RENDITA': 'Rendita',
-}
-def norm(code):
-    if not code:
-        return None
-    key = re.sub(r'\s+', ' ', str(code).strip().lower())
-    if key not in CODES:
-        sys.exit(f'Codice effetto sconosciuto nel foglio: «{code}». Aggiungilo a CODES in sync_cards.py.')
-    return CODES[key]
-def display_name(code):
-    for prefix, name in NAMES.items():
-        if code.startswith(prefix):
-            n = re.search(r'(\d)$', code)
-            return f'{name} {n.group(1)}' if n and prefix in ('PESCA', 'ORO', 'ELIMINA', 'SABOTA', 'SABOTA_TOP') else name
-    return code
+# Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
+SPECIAL = [
+    ('pesca 1 carta per ogni collina', 'DRAW_HILL'),
+    ('sul bordo', 'DRAW_EDGE'),
+    ('adiacente a un lago', 'DRAW_LAKE'),
+    ('pesca 1 carta per ogni montagna', 'DRAW_MOUNT'),
+    ('oro per ogni collina', 'ORO_HILL'),
+    ('oro per ogni foresta', 'ORO_FOREST'),
+    ('guarda le prime 3', 'SCRUTA'),
+    ('3 icone identiche', 'LAGO_ICONS'),
+    ('sul lago', 'LAGO'),
+    ('montagna come jolly', 'JOLLY1'), ('collina come jolly', 'JOLLY2'), ('foresta come jolly', 'JOLLY3'),
+    ('grano come jolly', 'JOLLY4'), ('campo come jolly', 'JOLLY4'),
+    ('seconda posizione', 'SCAMBIA'),
+    ('disco avversario', 'SPOSTA_OPP'),
+    ('sposta 1 tuo disco', 'SPOSTA'),
+    ('ribalta', 'RIBALTA'),
+    ('rimuovi 1 disco in cima', 'ABBATTI'),
+    ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
+    ('7 ori', 'WIN_TRIS7'),
+    ('vincere con un tris', 'WIN_TRIS'),
+    ('agli angoli', 'WIN_CORNERS'), ('3 angoli', 'WIN_CORNERS'),
+    ('connesse', 'WIN_CONN4'),
+    ('stessa tipologia', 'WIN_SAME3'),
+    ('siano montagne', 'PLACE_MONT'), ('siano colline', 'PLACE_HILL'),
+    ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'),
+]
+NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
+NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
+         'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro',
+         'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
+         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria',
+         'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento'}
+
 def clean(text):
     return re.sub(r'\s+', ' ', str(text or '')).strip()
 def num(value):
@@ -69,13 +69,19 @@ def num(value):
         return int(float(value))
     except (TypeError, ValueError):
         return 0
+def special_code(text, card):
+    low = clean(text).lower()
+    for phrase, code in SPECIAL:
+        if phrase in low:
+            return code
+    sys.exit(f'Effetto speciale non riconosciuto per «{card}»: «{text}». Aggiungilo a SPECIAL in sync_cards.py.')
 
 def tables(sheet):
-    """Tutte le tabelle di un foglio: righe dopo un'intestazione che inizia con «Carta» o «Codice»."""
+    """Tutte le tabelle di un foglio: righe dopo un'intestazione che inizia con «Carta»."""
     ws = book[sheet]
     r = 1
     while r <= ws.max_row:
-        if ws.cell(r, 1).value in ('Carta', 'Codice'):
+        if ws.cell(r, 1).value == 'Carta':
             heads = [ws.cell(r, c).value for c in range(1, ws.max_column + 1)]
             rows = []
             r += 1
@@ -87,44 +93,56 @@ def tables(sheet):
 
 def icons(row):
     keys = {'Montagna': '1', 'Collina': '2', 'Foresta': '3', 'Campo': '4', 'Jolly': 'J'}
-    return {k: num(row[h]) for h, k in keys.items() if num(row.get(h))}
+    return {k: num(row.get(h)) for h, k in keys.items() if num(row.get(h))}
 
 effects = {}
-for row in next(tables('Effetti')):
-    code = norm(row['Codice'])
-    value = row.get('Valore (punti)')
-    effects[code] = {'name': display_name(code), 'text': clean(row['Testo sulla carta']),
-                     'value': value if isinstance(value, (int, float)) else None}
-
-market, starter = {}, {}
-decks = [[], []]
-for row in next(tables('Mercato')):
-    codes = [norm(e) for e in (row.get('Effetto 1'), row.get('Effetto 2')) if e]
-    card = {
-        'name': clean(row['Carta']), 'type': row['Tipo'], 'icons': icons(row), 'coins': num(row['Monete']),
-        'cost': num(row['Costo']), 'supply': num(row['Copie']) or 1,
-        'effects': codes, 'bottom': [norm(e) for e in [row.get('Effetto sotto')] if e],
+def card_from(row, starter=False):
+    name = clean(row['Carta'])
+    codes = [f'{code}{num(row.get(col))}' for col, code in NUMERIC if num(row.get(col))]
+    if row.get('Effetto speciale'):
+        codes.append(special_code(row['Effetto speciale'], name))
+    for code in codes:
+        base = re.sub(r'\d+$', '', code)
+        n = re.search(r'(\d+)$', code)
+        label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
+        effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SABOTA', 'SABOTA_TOP') else label})
+    ic = icons(row)
+    swords = num(row.get('Spade'))
+    permanent = clean(row.get('Permanente')).lower() in ('sì', 'si', 'x', 'yes')
+    kind = clean(row.get('Tipo')) or ('Icone' if ic else 'Speciale')
+    if not ic and not swords and not permanent:
+        kind = 'Speciale'
+    text = clean(row.get('Testo carta')) or clean(row.get('Effetto speciale'))
+    value = row.get('Valore carta')
+    return {
+        'name': name, 'type': kind, 'icons': ic, 'swords': swords, 'coins': num(row.get('Monete')),
+        'cost': 0 if starter else num(row.get('Costo')), 'supply': num(row.get('Copie')),
+        'effects': codes, 'permanent': permanent, 'shields': num(row.get('Scudi')) if permanent else 0,
+        'text': text, 'value': round(value, 2) if isinstance(value, (int, float)) else None,
     }
-    if codes and (codes[0].startswith('DRAW_') or codes[0] in ('ORO_HILL', 'ORO_FOREST')):
-        side = 0 if codes[0].startswith('DRAW_') else 1
-        key = f"s{'ab'[side]}{len(decks[side]) + 1:02d}"
-        starter[key] = {**card, 'cost': 0}
-        decks[side].append(key)
-    else:
-        market[f'm{len(market) + 1:02d}'] = card
 
+starter, decks = {}, [[], []]
 for side, rows in enumerate(list(tables('Mazzo iniziale'))[:2]):
     for row in rows:
+        card = card_from(row, starter=True)
+        if not card['supply']:
+            continue
         key = f"s{'ab'[side]}{len(decks[side]) + 1:02d}"
-        starter[key] = {'name': clean(row['Carta']), 'type': 'Icone', 'icons': icons(row), 'coins': num(row['Monete']),
-                        'cost': 0, 'supply': num(row['Copie']) or 1, 'effects': [], 'bottom': []}
+        starter[key] = card
         decks[side].append(key)
+
+market = {}
+for row in next(tables('Mercato')):
+    if not row.get('Carta') or not num(row.get('Copie')):
+        continue
+    market[f'm{len(market) + 1:02d}'] = card_from(row)
 
 junk = {}
 if 'Sabotatori' in book.sheetnames:
     for i, row in enumerate(next(tables('Sabotatori')), 1):
-        junk[f'x{i:02d}'] = {'name': row['Carta'], 'type': 'Sabotatore', 'icons': {}, 'coins': num(row['Monete']),
-                             'cost': 0, 'supply': num(row['Copie']), 'effects': [], 'bottom': []}
+        junk[f'x{i:02d}'] = {'name': row['Carta'], 'type': 'Sabotatore', 'icons': {}, 'swords': 0, 'coins': num(row.get('Monete')),
+                             'cost': 0, 'supply': num(row.get('Copie')), 'effects': [], 'permanent': False, 'shields': 0,
+                             'text': 'Non fa nulla: occupa un posto nella mano.', 'value': -1}
 
 out = root / 'cards-data.mjs'
 with out.open('w', encoding='utf-8') as fh:
@@ -136,5 +154,5 @@ with out.open('w', encoding='utf-8') as fh:
     fh.write('export const JUNK_CARDS = ' + json.dumps(junk, ensure_ascii=False, indent=1) + ';\n')
     fh.write('export const EFFECTS = ' + json.dumps(effects, ensure_ascii=False, indent=1) + ';\n')
 count = lambda keys: sum(starter[k]['supply'] for k in keys)
-print(f'{source.name}: {len(market)} carte mercato ({sum(c["supply"] for c in market.values())} copie), '
-      f'mazzi iniziali da {count(decks[0])} e {count(decks[1])} carte, {len(junk)} sabotatori, {len(effects)} effetti')
+print(f'{source.name}: {len(market)} carte mercato ({sum(c["supply"] for c in market.values())} copie, '
+      f'{sum(1 for c in market.values() if c["permanent"])} permanenti), mazzi iniziali da {count(decks[0])} e {count(decks[1])} carte')
