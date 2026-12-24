@@ -7,8 +7,8 @@ const PAL = {
 };
 
 const BG = {
-  1: '<rect width="200" height="170" fill="#f1ece0"/><path d="M0 110 34 56l24 30 30-50 40 58 22-20 50 48v48H0z" fill="#d6ccb1"/><path d="m88 36-11 17 7 4 4-6 6 5 6-4z" fill="#fff"/><path d="M0 170v-50l34-22 28 20 36-30 46 40 26-16 30 26v32z" fill="#bcae8f"/>',
-  2: '<rect width="200" height="170" fill="#f3ead9"/><circle cx="168" cy="34" r="13" fill="#f3d98a"/><path d="M0 104c36-28 72-28 106-8s62 10 94-6v80H0z" fill="#dcc59c"/><path d="M0 170v-44c44-24 84-22 120-6s56 6 80-4v54z" fill="#c4a676"/>',
+  1: '<rect width="200" height="170" fill="#e3e5e8"/><path d="M0 110 34 56l24 30 30-50 40 58 22-20 50 48v48H0z" fill="#a4a8ad"/><path d="m88 36-11 17 7 4 4-6 6 5 6-4z" fill="#fff"/><path d="M0 170v-50l34-22 28 20 36-30 46 40 26-16 30 26v32z" fill="#7f8388"/>',
+  2: '<rect width="200" height="170" fill="#f1e3cf"/><circle cx="168" cy="34" r="13" fill="#f3d98a"/><path d="M0 104c36-28 72-28 106-8s62 10 94-6v80H0z" fill="#c99a67"/><path d="M0 170v-44c44-24 84-22 120-6s56 6 80-4v54z" fill="#a2713f"/>',
   3: '<rect width="200" height="170" fill="#e7eedb"/><path d="m24 52-15 30h9l-12 22h36L30 82h9zM176 44l-17 34h10l-14 26h42l-14-26h10zM58 70l-11 22h7l-9 16h26l-9-16h7zM150 74l-10 20h6l-8 14h24l-8-14h6z" fill="#7da35c"/><path d="M0 170v-58c50-14 140-14 200 0v58z" fill="#a8c385"/>',
   4: '<rect width="200" height="170" fill="#f8eccb"/><circle cx="34" cy="36" r="15" fill="#f2c55e"/><path d="M0 92h200v78H0z" fill="#eec457"/><g fill="#c99a2a"><path d="M14 92v-14M40 92v-16M170 92v-15M190 92v-13" stroke="#c99a2a" stroke-width="1.5"/><ellipse cx="14" cy="76" rx="2.2" ry="4"/><ellipse cx="40" cy="73" rx="2.2" ry="4"/><ellipse cx="170" cy="75" rx="2.2" ry="4"/><ellipse cx="190" cy="77" rx="2.2" ry="4"/></g><path d="M0 108 200 102M0 128 200 116M0 150 200 132" stroke="#c99a2a" stroke-width="2" fill="none"/>',
   J: '<rect width="200" height="170" fill="#f4ecd6"/><circle cx="160" cy="36" r="13" fill="#f2c55e"/><path d="M0 170v-62c36-18 64-18 100 0s64 18 100 0v62z" fill="#dccd9f"/><path d="M40 170c8-24 24-44 46-56" stroke="#b39a5f" stroke-width="5" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>',

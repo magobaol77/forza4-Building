@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#172725" />
     <meta name="description" content="Prototipo giocabile per due persone: quattro in fila, pile di dischi e deck building." />
-    <title>Quattro Terre — prototipo regole 1.2</title>
+    <title>Quattro Terre — prototipo regole 1.3</title>
     <meta name="claude:search" content="Prototipo digitale giocabile di un gioco da tavolo per due: deck building e quattro in fila su una plancia 5×5 di terreni. Si giocano carte per impilare dischi sui territori, con guerra, mercato e carte speciali, contro un altro giocatore o un automa. Plancia di legno, carte illustrate con abitanti." />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE 1.2 · MAZZO v1.5 CR2bis</small><h1>Quattro Terre</h1></div></div>
+        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE 1.3 · MAZZO v1.10</small><h1>Quattro Terre</h1></div></div>
         <nav class="top-actions" aria-label="Azioni generali">
+          <button id="undoButton" class="subtle-button undo-button" type="button" title="Annulla l’ultima azione del turno (Ctrl+Z)" disabled>↶ Annulla</button>
           <button id="rulesButton" class="subtle-button" type="button">Regole</button>
           <button id="newButton" class="subtle-button" type="button">Nuova partita</button>
         </nav>
@@ -30,10 +31,11 @@
             <div class="board-body"><div class="row-labels" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div id="board" class="board" aria-label="Plancia di gioco"></div></div>
           </div>
           <div class="legend" aria-label="Legenda">
-            <span><i class="swatch mountain"></i>Montagna</span><span><i class="swatch hill"></i>Collina</span><span><i class="swatch forest"></i>Foresta</span><span><i class="swatch field"></i>Campo</span><span><i class="swatch lake"></i>Lago (3 Jolly)</span>
+            <span><i class="swatch mountain"></i>Montagna</span><span><i class="swatch hill"></i>Collina</span><span><i class="swatch forest"></i>Foresta</span><span><i class="swatch field"></i>Campo</span><span><i class="swatch lake"></i>Lago (Pescatore)</span>
             <span id="pieceLegend" class="piece-legend"></span>
           </div>
-          <p class="board-note">Bordo colorato: territorio controllato (disco in cima). Il numero accanto alla pila è quanti dischi contiene.</p>
+          <div class="tables-block"><div class="eyebrow">A TAVOLA · PERMANENTI DEI GIOCATORI</div><div id="tables" class="tables"></div></div>
+          <p class="board-note">Le tessere si mescolano a ogni partita. Bordo colorato: territorio controllato (disco in cima). Il numero accanto alla pila è quanti dischi contiene.</p>
         </section>
 
         <section class="play-panel" aria-label="Turno e carte">
@@ -49,13 +51,13 @@
       </main>
       <section class="bottom-grid">
         <div class="score-panel"><div class="eyebrow">CONTROLLO E RISERVE</div><div id="score" class="score"></div></div>
-        <div class="objectives-panel"><div class="eyebrow">PLAYER AID · CONDIZIONI DI VITTORIA ALTERNATIVE</div><ul id="aid" class="objectives aid"></ul></div>
+        <div class="objectives-panel"><div class="eyebrow">PLAYER AID · CARTE VITTORIA</div><ul id="aid" class="objectives aid"></ul></div>
         <div class="log-panel"><div class="eyebrow">ULTIME MOSSE</div><ol id="log"></ol></div>
       </section>
     </div>
 
     <div id="setupModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-      <div class="overlay-card setup-card"><div class="eyebrow">NUOVA PARTITA</div><h2 id="setupTitle">Scegli come giocare</h2><p>I mazzi iniziali sono asimmetrici. Il primo giocatore ha il mazzo 1, pesca 4 carte e parte senza oro; il secondo ha il mazzo 2, pesca 5 carte e parte con 2 oro.</p>
+      <div class="overlay-card setup-card"><div class="eyebrow">NUOVA PARTITA</div><h2 id="setupTitle">Scegli come giocare</h2><p>I mazzi iniziali sono asimmetrici. Il primo giocatore ha il mazzo 1, pesca 4 carte e parte senza oro; il secondo ha il mazzo 2, pesca 5 carte e parte con 2 oro. La plancia si mescola a ogni partita.</p>
         <div class="mode-options">
           <button type="button" class="mode-button" data-mode="hotseat"><strong>Due giocatori</strong><span>Giocate a turno sullo stesso dispositivo.</span></button>
           <button type="button" class="mode-button" data-mode="automa"><strong>Contro l’automa</strong><span>Giochi come Ocra; l’automa gestisce Indaco.</span></button>
@@ -79,16 +81,19 @@
       <div class="overlay-card handoff-card"><div class="handoff-icon">✦</div><div class="eyebrow">PASSA IL DISPOSITIVO</div><h2 id="handoffTitle"></h2><p>La mano resta coperta finché il prossimo giocatore non è pronto.</p><button id="revealButton" class="primary-button" type="button">Mostra la mia mano</button></div>
     </div>
     <div id="rulesModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
-      <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLE 1.2</div><h2 id="rulesTitle">Come si gioca</h2>
+      <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLE 1.3</div><h2 id="rulesTitle">Come si gioca</h2>
         <div class="rules-content">
-          <p><strong>Materiali.</strong> Ogni giocatore ha 15 dischi e un mazzo iniziale di 10 carte: mazzo 1 per il primo giocatore, mazzo 2 per il secondo. Il primo pesca 4 carte e parte senza oro; il secondo pesca 5 carte e parte con 2 oro. Mercato di 5 carte scoperte.</p>
-          <p><strong>Obiettivo.</strong> Vinci quando, alla fine del tuo turno, controlli 4 territori in fila (orizzontale, verticale o diagonale) oppure hai messo sulla plancia tutti i tuoi dischi. Controlli un territorio se il disco in cima alla pila è tuo.</p>
-          <p><strong>Turno · 1. Speciali e piazzamento.</strong> Gioca le carte Speciali che vuoi, prima o dopo il piazzamento. Per piazzare scegli un territorio e scarta carte con le icone di quel terreno (o Jolly). Ogni disco costa tante icone quanti saranno i dischi nella pila: il 1° costa 1, il 2° costa 2, il 3° costa 3… Puoi mettere più dischi nello stesso territorio se hai abbastanza icone (1+2 = 3 icone per i primi due). Nel lago puoi mettere 1 solo disco pagando 3 Jolly. Le icone non spese si perdono.</p>
-          <p><strong>Guerra.</strong> Se tra le carte pagate c’è una carta Guerra, puoi usare le icone per togliere il disco avversario in cima al territorio, pagando tante icone quanti sono i dischi della pila; il disco torna al proprietario. Poi, con le icone rimaste, puoi piazzare. Guerra imminente: uguale, ma quando la compri va negli scarti.</p>
-          <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno in cima al mazzo; Guerra imminente e Vittoria vanno negli scarti. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
-          <p><strong>3. Fine turno.</strong> Si controlla la vittoria, poi scarti tutto e peschi 5 carte (6 con Mano a 6).</p>
-          <p><strong>Speciali.</strong> Pesca/Oro per territorio: contano i territori che controlli. Jolly: in questo turno 1 icona di quel terreno vale come Jolly. Scambia: il disco in cima scende in seconda posizione; Ribalta: capovolgi una pila (con entrambe non piazzi in questo turno, quindi giocale prima). Abbatti: togli il disco in cima a una pila. Sposta: porta un tuo disco in cima a una pila in un territorio adiacente vuoto. Doppio piazzamento: piazzi in due territori con il vincolo della carta. Vittoria: in questo turno vinci anche con la condizione della carta. Sabota: Sabotatori (carte vuote) negli scarti o in cima al mazzo dell’avversario. Mano a 6 e Rendita restano da parte per sempre.</p>
-          <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.5 - CR2bis.xlsx» tramite sync_cards.py. Il lago occupato conta nelle file di quattro.</p>
+          <p><strong>Materiali.</strong> Ogni giocatore ha 15 dischi e un mazzo iniziale di 10 carte: mazzo 1 per il primo giocatore, mazzo 2 per il secondo. Il primo pesca 4 carte e parte senza oro; il secondo pesca 5 carte e parte con 2 oro. Plancia 5×5 di tessere mescolate a ogni partita: 4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi. Mercato di 5 carte scoperte, in ordine di costo.</p>
+          <p><strong>Obiettivo.</strong> Vinci quando, alla fine del tuo turno, controlli 4 territori in fila (orizzontale, verticale o diagonale) oppure hai messo sulla plancia tutti i tuoi dischi. Controlli un territorio se il disco in cima alla pila è tuo. Un lago vuoto interrompe le file; un lago con un disco conta.</p>
+          <p><strong>Turno · 1. Azioni.</strong> In qualsiasi ordine: gioca le Speciali che vuoi e fai un piazzamento.</p>
+          <p><strong>Piazzamento.</strong> Scegli un territorio e scarta carte con le icone di quel terreno (o Jolly). Ogni disco costa tante icone quanti saranno i dischi nella pila: il 1° costa 1, il 2° costa 2, il 3° costa 3… Puoi mettere più dischi nello stesso territorio se hai abbastanza icone. Le icone non spese si perdono. Nel lago va 1 solo disco: con il Pescatore, oppure con 3 icone identiche dopo aver giocato pescatore2.</p>
+          <p><strong>Permanenti.</strong> Biblioteca e Tesoreria si mettono a tavola e restano sempre in gioco: danno il loro effetto subito e poi all’inizio di ogni tuo turno.</p>
+          <p><strong>Carte Vittoria.</strong> Reggia, Torri di confine e Mura valgono nel turno in cui le giochi: vinci a fine turno anche con un tris (Reggia, solo se hai almeno 7 oro), con 3 angoli (Torri) o con 4 territori collegati in orizzontale o verticale (Mura). Il player aid mostra chi le possiede.</p>
+          <p><strong>Effetti sulla plancia.</strong> Sobillatore: togli il disco in cima a una pila. Mulattiere: sposta un tuo disco in cima a una pila in un territorio vicino vuoto. Esattore: sposta un disco avversario in cima a una pila in un territorio vicino, anche sopra altri dischi. Tuttofare: metti 2 (o 3) dischi della tua riserva in cima a un territorio che controlli, oltre al piazzamento normale.</p>
+          <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno in cima al mazzo. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
+          <p><strong>3. Fine turno.</strong> Si controlla la vittoria, poi scarti tutto e peschi 5 carte.</p>
+          <p><strong>Annulla.</strong> Il tasto ↶ (o Ctrl+Z) torna indietro di un’azione nel tuo turno. Non funziona dopo aver pescato o guardato carte.</p>
+          <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.10.xlsx» tramite sync_cards.py.</p>
         </div>
       </div>
     </div>

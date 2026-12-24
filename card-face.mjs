@@ -18,9 +18,12 @@ const FX_ICONS = {
   WIN: 'M3 18h18M4 18 3 7l5 4 4-7 4 7 5-4-1 11',
   PLACE: 'M3 16h7v4H3zM14 16h7v4h-7zM6.5 13V5M17.5 13V5M4 8l2.5-3L9 8M15 8l2.5-3L20 8',
   MANO: 'M4 7h6v12H4zM9 5h6v12H9zM14 7h6v12h-6z',
+  LAGO: 'M2 15c3-3 5 3 8 0s5 3 8 0 3-2 4-1M2 19c3-3 5 3 8 0s5 3 8 0 3-2 4-1M12 3v8m-3-3 3 3 3-3',
+  ELIMINA_: 'M6 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 9l6 6M13 9l-6 6',
+  SCUDO: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z',
   RENDITA: 'M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9zM12 8v8M8 12h8',
 };
-const FX_PREFIX = [['DRAW_', 'PESCA'], ['ORO_', 'ORO'], ['GUERRA', 'GUERRA'], ['WIN_', 'WIN'], ['PLACE_', 'PLACE'], ['SABOTA', 'SABOTA'], ['MANO', 'MANO'], ['JOLLY', 'JOLLY']];
+const FX_PREFIX = [['DRAW_', 'PESCA'], ['ORO_', 'ORO'], ['GUERRA', 'GUERRA'], ['SPADE', 'GUERRA'], ['WIN_', 'WIN'], ['PLACE_', 'PLACE'], ['SABOTA', 'SABOTA'], ['MANO', 'MANO'], ['JOLLY', 'JOLLY'], ['LAGO', 'LAGO']];
 const fxKind = (code) => (FX_PREFIX.find(([p]) => code.startsWith(p)) || [null, code.replace(/\d+$/, '')])[1];
 const fxIcon = (code) => `<svg class="fx" viewBox="0 0 24 24" aria-hidden="true"><path d="${FX_ICONS[fxKind(code)] || FX_ICONS.PESCA}"/></svg>`;
 
@@ -31,30 +34,43 @@ const ICON_PATHS = {
   3: 'M12 2 5 12h4l-4 6h6v4h2v-4h6l-4-6h4z',
   4: 'M11 22V11h2v11zM12 2c2.2 2.2 2.2 5.3 0 7.5-2.2-2.2-2.2-5.3 0-7.5zM7.2 6.2c2.6.9 3.8 4 3 6.6-2.6-.9-3.8-4-3-6.6zm9.6 0c.8 2.6-.4 5.7-3 6.6-.8-2.6.4-5.7 3-6.6z',
   J: 'm12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.6z',
+  S: 'M3 3h4l9 9-1.5 1.5L18 17l1.5-1.5L21 17l-4 4-1.5-1.5L17 18l-3.5-3.5L12 16 3 7zM21 3h-4l-5 5 2 2zM3 21l4-4-1.5-1.5L3 18z',
 };
 export function cardFace(key, { costLabel = null } = {}) {
   const data = CARDS[key];
   const groups = Object.entries(data.icons);
-  const tiles = groups.map(([t, n], gi) => `${gi ? '<span class="tc-sep">/</span>' : ''}` + Array.from({ length: n }, () =>
-    `<span class="tc-tile tt${t}"><svg viewBox="0 0 24 24" role="img" aria-label="${TERRAINS[t].name}"><path d="${ICON_PATHS[t]}"/></svg></span>`).join('')).join('');
+  const tile = (t, label) => `<span class="tc-tile tt${t}"><svg viewBox="0 0 24 24" role="img" aria-label="${label}"><path d="${ICON_PATHS[t]}"/></svg></span>`;
+  const iconTiles = groups.map(([t, n], gi) => `${gi ? '<span class="tc-sep">/</span>' : ''}` + Array.from({ length: n }, () => tile(t, TERRAINS[t].name)).join('')).join('');
+  const swordTiles = Array.from({ length: data.swords || 0 }, () => tile('S', 'Spada')).join('');
+  const tiles = iconTiles && swordTiles ? `${iconTiles}<span class="tc-sep" title="oppure">o</span>${swordTiles}` : iconTiles + swordTiles;
+  const shield = data.permanent && data.shields ? `<span class="tc-shield" title="Permanente: si abbatte con ${data.shields} ${data.shields === 1 ? 'spada' : 'spade'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FX_ICONS.SCUDO}"/></svg><b>${data.shields}</b></span>` : '';
   const starter = key.startsWith('s') || key.startsWith('x');
   const deck = key.startsWith('sa') ? '1' : key.startsWith('sb') ? '2' : '';
   const cost = starter ? `<span class="tc-cost starter" title="Carta del mazzo iniziale ${deck}" aria-label="Carta del mazzo iniziale ${deck}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="11" height="15" rx="2"/><rect x="4" y="6" width="11" height="15" rx="2"/></svg>${deck ? `<b class="deck-no">${deck}</b>` : ''}</span>`
     : `<span class="tc-cost" aria-label="Costo ${data.cost}">${costLabel ?? data.cost}</span>`;
   const art = data.type === 'Sabotatore' ? 'X' : groups.length ? groups[0][0] : 'S';
-  const effects = data.effects.map((code) => `<span class="tc-line">${fxIcon(code)}<b>${EFFECTS[code]?.name || code}</b> ${EFFECTS[code]?.text || ''}</span>`).join('');
+  const fxCode = data.effects[0] || (data.swords && !groups.length ? 'SPADE' : null);
+  const text = data.text && !(data.swords && !data.effects.length && !data.permanent) ? data.text : '';
+  const effects = text ? `<span class="tc-line">${fxCode ? fxIcon(fxCode) : ''}${text}</span>` : '';
   const bottom = (data.bottom || []).map((code) => `<span class="tc-bfx" title="${EFFECTS[code]?.text || ''}">${fxIcon(code)}${EFFECTS[code]?.name || code}</span>`).join('');
   const coinDiscs = Array.from({ length: data.coins }, () => '<span class="tc-coin"></span>').join('');
-  const coins = coinDiscs || bottom ? `${coinDiscs}${bottom}` : '<span class="tc-nocoin">nessuna moneta</span>';
+  const coins = coinDiscs || bottom ? `${coinDiscs}${bottom}` : `<span class="tc-nocoin">${data.permanent ? 'resta a tavola' : 'nessuna moneta'}</span>`;
   const portraitName = data.name.replace(/\+/g, '').trim();
   return `<span class="tc-inner">
-    <span class="tc-head">${cost}<span class="tc-title"><span class="tc-name">${data.name}</span><span class="tc-icons">${tiles || `<span class="tc-special ${data.type === 'Sabotatore' ? 'junk' : ''}">${data.type}</span>`}</span></span></span>
+    <span class="tc-head">${cost}<span class="tc-title"><span class="tc-name">${data.name}</span><span class="tc-icons">${tiles || `<span class="tc-special ${data.type === 'Sabotatore' ? 'junk' : ''}">${data.permanent ? 'Permanente' : data.type}</span>`}${data.permanent && tiles ? '<span class="tc-special perm">Permanente</span>' : ''}</span></span>${shield}</span>
     <span class="tc-art"><svg viewBox="0 32 200 138" preserveAspectRatio="xMidYMin slice" role="img" aria-label="${data.name}">${portraitSvg(portraitName, art)}</svg></span>
-    ${effects ? `<span class="tc-effect ${effects.length > 160 ? 'long' : ''}">${effects}</span>` : ''}
+    ${effects ? `<span class="tc-effect ${text.length > 70 ? 'long' : ''}">${effects}</span>` : ''}
     <span class="tc-coins ${bottom ? 'has-fx' : ''}" aria-label="Se la spendi: ${data.coins} monete${bottom ? ` e ${data.bottom.map((c) => EFFECTS[c]?.name).join(', ')}` : ''}">${coins}</span>
   </span>`;
 }
-export const frameOf = (key) => { if (CARDS[key].type === 'Sabotatore') return 'K'; const g = Object.keys(CARDS[key].icons); return !g.length ? 'S' : g.length > 1 ? 'X' : g[0]; };
+export const frameOf = (key) => {
+  const c = CARDS[key];
+  if (c.type === 'Sabotatore') return 'K';
+  if (c.permanent) return 'P';
+  const g = Object.keys(c.icons);
+  if (!g.length) return c.swords ? 'W' : 'S';
+  return g.length > 1 ? 'X' : g[0];
+};
 
 // ---------- Dischi
 export function discSvg(p, extra = '') {

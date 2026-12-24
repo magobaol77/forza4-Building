@@ -1,964 +1,992 @@
-// Generato da sync_cards.py a partire da mazzo15.xlsx.
+// Generato da sync_cards.py a partire da mazzo110.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
   "type": "Icone",
   "icons": {
-   "1": 1
-  },
-  "coins": 1,
-  "cost": 1,
-  "supply": 2,
-  "effects": [],
-  "bottom": []
- },
- "m02": {
-  "name": "Vasaio",
-  "type": "Icone",
-  "icons": {
    "1": 2
   },
+  "swords": 0,
   "coins": 1,
   "cost": 1,
   "supply": 2,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.65
  },
- "m03": {
-  "name": "Boscaiolo",
+ "m02": {
+  "name": "Capraio",
   "type": "Icone",
   "icons": {
+   "1": 1,
    "2": 1
   },
+  "swords": 0,
   "coins": 1,
   "cost": 1,
   "supply": 2,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.41
+ },
+ "m03": {
+  "name": "Castagnaro",
+  "type": "Icone",
+  "icons": {
+   "2": 1,
+   "3": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 2,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.54
  },
  "m04": {
-  "name": "Mietitore",
+  "name": "Vasaio",
   "type": "Icone",
   "icons": {
    "2": 2
   },
+  "swords": 0,
+  "coins": 1,
+  "cost": 2,
+  "supply": 2,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.85
+ },
+ "m05": {
+  "name": "Dissodatore",
+  "type": "Icone",
+  "icons": {
+   "3": 1,
+   "4": 1
+  },
+  "swords": 0,
   "coins": 1,
   "cost": 1,
   "supply": 2,
   "effects": [],
-  "bottom": []
- },
- "m05": {
-  "name": "Casaro",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "coins": 1,
-  "cost": 2,
-  "supply": 2,
-  "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.66
  },
  "m06": {
-  "name": "Cacciatore",
+  "name": "Mandriano",
   "type": "Icone",
   "icons": {
+   "1": 1,
    "4": 1
   },
+  "swords": 0,
   "coins": 1,
-  "cost": 2,
+  "cost": 1,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.61
  },
  "m07": {
-  "name": "Mandriano",
+  "name": "Minatore",
   "type": "Icone",
   "icons": {
    "1": 3
   },
-  "coins": 2,
+  "swords": 0,
+  "coins": 1,
   "cost": 2,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.1
  },
  "m08": {
-  "name": "Castagnaro",
+  "name": "Frantoiano",
   "type": "Icone",
   "icons": {
    "2": 3
   },
+  "swords": 0,
   "coins": 2,
   "cost": 3,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 3.15
  },
  "m09": {
-  "name": "Viandante",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "2": 1
-  },
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m10": {
-  "name": "Ambulante",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "3": 1
-  },
-  "coins": 2,
-  "cost": 3,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m11": {
-  "name": "Erborista",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "4": 1
-  },
-  "coins": 3,
-  "cost": 4,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m12": {
-  "name": "Guida alpina",
-  "type": "Icone",
-  "icons": {
-   "2": 1,
-   "3": 1
-  },
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m13": {
-  "name": "Raccoglitrice",
-  "type": "Icone",
-  "icons": {
-   "2": 1,
-   "4": 1
-  },
-  "coins": 2,
-  "cost": 3,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m14": {
-  "name": "Pellegrino",
-  "type": "Icone",
-  "icons": {
-   "3": 1,
-   "4": 1
-  },
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "m15": {
-  "name": "Mondina",
+  "name": "Boscaiolo",
   "type": "Icone",
   "icons": {
    "3": 2
   },
+  "swords": 0,
   "coins": 2,
   "cost": 3,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.8
  },
- "m16": {
-  "name": "Carbonaio",
+ "m10": {
+  "name": "Mietitore",
   "type": "Icone",
   "icons": {
    "4": 2
   },
+  "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 3,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 3
  },
- "m17": {
-  "name": "Carrettiere",
+ "m11": {
+  "name": "Cacciatore",
+  "type": "Icone",
+  "icons": {
+   "1": 1,
+   "3": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.51
+ },
+ "m12": {
+  "name": "Mezzadro",
+  "type": "Icone",
+  "icons": {
+   "2": 1,
+   "4": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.64
+ },
+ "m13": {
+  "name": "Carbonaio",
   "type": "Icone",
   "icons": {
    "3": 3
   },
-  "coins": 3,
-  "cost": 5,
+  "swords": 0,
+  "coins": 2,
+  "cost": 4,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 3.45
  },
- "m18": {
-  "name": "Contrabbandiere",
+ "m14": {
+  "name": "Mugnaio",
   "type": "Icone",
   "icons": {
    "4": 3
   },
-  "coins": 3,
-  "cost": 6,
+  "swords": 0,
+  "coins": 2,
+  "cost": 5,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 3.75
+ },
+ "m15": {
+  "name": "Viandante",
+  "type": "Icone",
+  "icons": {
+   "J": 1
+  },
+  "swords": 0,
+  "coins": 2,
+  "cost": 2,
+  "supply": 3,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.5
+ },
+ "m16": {
+  "name": "Pellegrino",
+  "type": "Icone",
+  "icons": {
+   "J": 2
+  },
+  "swords": 0,
+  "coins": 2,
+  "cost": 4,
+  "supply": 2,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 3.5
+ },
+ "m17": {
+  "name": "Ricettatore",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 3,
+  "cost": 5,
+  "supply": 1,
+  "effects": [
+   "ELIMINA1",
+   "SABOTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Elimina 1. Sabota 1.",
+  "value": 4
+ },
+ "m18": {
+  "name": "Spia",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 3,
+  "cost": 5,
+  "supply": 1,
+  "effects": [
+   "PESCA1",
+   "SABOTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Pesca 1. Sabota 1.",
+  "value": 4.25
  },
  "m19": {
-  "name": "Capomastro",
-  "type": "Icone",
-  "icons": {
-   "1": 1
-  },
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [
-   "GUERRA"
-  ],
-  "bottom": []
- },
- "m20": {
-  "name": "Brigante",
-  "type": "Icone",
-  "icons": {
-   "2": 1
-  },
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [
-   "GUERRA"
-  ],
-  "bottom": []
- },
- "m21": {
-  "name": "Predone",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "coins": 2,
-  "cost": 3,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m22": {
-  "name": "Lanzichenecchi",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m23": {
-  "name": "Capitano di ventura",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "2": 1
-  },
-  "coins": 2,
-  "cost": 3,
-  "supply": 1,
-  "effects": [
-   "GUERRA"
-  ],
-  "bottom": []
- },
- "m24": {
-  "name": "Orafo",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "3": 1
-  },
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m25": {
-  "name": "Rigattiere",
-  "type": "Icone",
-  "icons": {
-   "1": 1,
-   "4": 1
-  },
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m26": {
-  "name": "Dissodatore",
-  "type": "Icone",
-  "icons": {
-   "2": 1,
-   "3": 1
-  },
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m27": {
-  "name": "Orafo",
-  "type": "Icone",
-  "icons": {
-   "2": 1,
-   "4": 1
-  },
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m28": {
-  "name": "Rigattiere",
-  "type": "Icone",
-  "icons": {
-   "3": 1,
-   "4": 1
-  },
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m29": {
-  "name": "Dissodatore",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "coins": 3,
-  "cost": 5,
-  "supply": 4,
-  "effects": [],
-  "bottom": []
- },
- "m30": {
-  "name": "Dissodatore+",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "coins": 3,
-  "cost": 6,
-  "supply": 2,
-  "effects": [
-   "GUERRA_IMM"
-  ],
-  "bottom": []
- },
- "m31": {
-  "name": "Cartografo",
+  "name": "Cantastorie",
   "type": "Speciale",
   "icons": {},
-  "coins": 1,
-  "cost": 1,
-  "supply": 1,
-  "effects": [
-   "PESCA1"
-  ],
-  "bottom": []
- },
- "m32": {
-  "name": "Esattore",
-  "type": "Speciale",
-  "icons": {},
+  "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "PESCA2"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Pesca 2.",
+  "value": 3.5
  },
- "m33": {
-  "name": "Levatrice",
+ "m20": {
+  "name": "Reclutatore",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
-  "cost": 5,
+  "swords": 0,
+  "coins": 4,
+  "cost": 8,
   "supply": 1,
   "effects": [
    "PESCA3"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Pesca 3.",
+  "value": 6
  },
- "m34": {
-  "name": "Cambiavalute",
+ "m21": {
+  "name": "Indovina",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 2,
   "cost": 2,
   "supply": 1,
   "effects": [
    "SCRUTA"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Guarda le prime 3 carte del tuo mazzo: mettine 1 in mano, le altre tornano in cima.",
+  "value": 2.5
  },
- "m35": {
+ "m22": {
   "name": "Mercante",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO1"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Oro 1.",
+  "value": 2.38
  },
- "m36": {
-  "name": "Spia",
+ "m23": {
+  "name": "Cambiavalute",
   "type": "Speciale",
   "icons": {},
-  "coins": 2,
-  "cost": 3,
+  "swords": 0,
+  "coins": 3,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ORO2"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Oro 2.",
+  "value": 4
  },
- "m37": {
-  "name": "Messaggero",
+ "m24": {
+  "name": "Banchiere",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
-  "cost": 3,
+  "swords": 0,
+  "coins": 4,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "ORO3"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Oro 3.",
+  "value": 5.62
  },
- "m38": {
-  "name": "Cantastorie",
+ "m25": {
+  "name": "Straccivendolo",
   "type": "Speciale",
   "icons": {},
-  "coins": 2,
-  "cost": 3,
+  "swords": 0,
+  "coins": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ELIMINA1"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Elimina 1.",
+  "value": 1.5
  },
- "m39": {
-  "name": "Notaio",
+ "m26": {
+  "name": "Frate elemosiniere",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
+  "swords": 0,
+  "coins": 2,
   "cost": 5,
   "supply": 1,
   "effects": [
    "ELIMINA2"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Elimina 2.",
+  "value": 3
  },
- "m40": {
-  "name": "Traghettatore",
+ "m27": {
+  "name": "Pescatore",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 3,
   "cost": 6,
   "supply": 1,
   "effects": [
-   "JOLLY4"
+   "LAGO"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Piazza 1 gettone sul lago. Non puoi fare piazzamento questo turno",
+  "value": 4.25
  },
- "m41": {
-  "name": "Bracconiere",
+ "m28": {
+  "name": "Reggia",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
-  "cost": 5,
+  "swords": 0,
+  "coins": 4,
+  "cost": 7,
   "supply": 1,
   "effects": [
-   "JOLLY3"
+   "WIN_TRIS7"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Se in questo turno hai 7 ori puoi vincere con un tris",
+  "value": 5.5
  },
- "m42": {
-  "name": "Cartografo",
+ "m29": {
+  "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
+  "swords": 0,
+  "coins": 4,
+  "cost": 7,
+  "supply": 1,
+  "effects": [
+   "WIN_CORNERS"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "In questo turno puoi vincere se controlli almeno 3 angoli",
+  "value": 5.5
+ },
+ "m30": {
+  "name": "Mura",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 4,
+  "cost": 7,
+  "supply": 1,
+  "effects": [
+   "WIN_CONN4"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "In questo turno puoi vincere se hai 4 caselle connesse ortogonali",
+  "value": 5.5
+ },
+ "m31": {
+  "name": "Guida alpina",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
   "cost": 4,
   "supply": 1,
   "effects": [
-   "JOLLY2"
+   "PLACE_MONT"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Puoi piazzare in 2 territori diversi, a patto che siano montagne",
+  "value": 2.75
  },
- "m43": {
-  "name": "Esattore",
+ "m32": {
+  "name": "Ambulante",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 2,
   "cost": 3,
   "supply": 1,
   "effects": [
-   "JOLLY1"
+   "PLACE_HILL"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Puoi piazzare in 2 territori diversi, a patto che siano colline",
+  "value": 2.25
  },
- "m44": {
-  "name": "Levatrice",
+ "m33": {
+  "name": "Corriere",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
+  "swords": 0,
+  "coins": 2,
+  "cost": 2,
+  "supply": 1,
+  "effects": [
+   "PLACE_EDGE"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Piazza in 2 terreni uguali ma su 2 bordi opposti",
+  "value": 2.88
+ },
+ "m34": {
+  "name": "Colono",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
   "cost": 4,
   "supply": 1,
   "effects": [
-   "SCAMBIA"
+   "PLACE_DIFF"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Piazza in 2 terreni diversi, ma non puoi vincere alla fine del tuo turno (il check sulla condizione di vittoria si salta)",
+  "value": 2.25
  },
- "m45": {
-  "name": "Cambiavalute",
+ "m35": {
+  "name": "Biblioteca",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 8,
+  "supply": 1,
+  "effects": [
+   "PESCA1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Pesca 1.",
+  "value": 6
+ },
+ "m36": {
+  "name": "Tesoreria",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 7,
+  "supply": 1,
+  "effects": [
+   "ORO1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Oro 1.",
+  "value": 5.25
+ },
+ "m37": {
+  "name": "Rigattiere",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "ORO1",
+   "ELIMINA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Oro 1. Elimina 1.",
+  "value": 3.12
+ },
+ "m38": {
+  "name": "Usuraio",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "ORO1",
+   "SABOTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Oro 1. Sabota 1.",
+  "value": 3.38
+ },
+ "m39": {
+  "name": "Sobillatore 2",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 3,
+  "cost": 7,
+  "supply": 1,
+  "effects": [
+   "ABBATTI"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "rimuovi 1 disco in cima a 1 pila",
+  "value": 4.25
+ },
+ "m40": {
+  "name": "mulattiere",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 3,
   "cost": 5,
   "supply": 1,
   "effects": [
    "SPOSTA"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
+  "value": 3.75
  },
- "m46": {
-  "name": "Mercante",
+ "m41": {
+  "name": "Esattore 2",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 2,
   "cost": 4,
   "supply": 1,
   "effects": [
-   "RIBALTA"
+   "SPOSTA_OPP"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "sposta 1 disco avversario in un teritorio adiacente",
+  "value": 2.75
  },
- "m47": {
-  "name": "Spia",
+ "m42": {
+  "name": "tuttofare",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 4,
+  "supply": 1,
+  "effects": [
+   "RINFORZA2"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "metti 2 dischi in cima a un territorio che controlli",
+  "value": 3
+ },
+ "m43": {
+  "name": "tuttofare+",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 3,
   "cost": 6,
   "supply": 1,
   "effects": [
-   "ABBATTI"
+   "RINFORZA3"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "metti 3 dischi in cima a un territorio che controlli",
+  "value": 4.5
  },
- "m48": {
-  "name": "Cartografo",
+ "m44": {
+  "name": "pescatore2",
   "type": "Speciale",
   "icons": {},
-  "coins": 3,
-  "cost": 7,
-  "supply": 1,
-  "effects": [
-   "WIN_MONT"
-  ],
-  "bottom": []
- },
- "m49": {
-  "name": "Esattore",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 7,
-  "supply": 1,
-  "effects": [
-   "WIN_HILL"
-  ],
-  "bottom": []
- },
- "m50": {
-  "name": "Levatrice",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 7,
-  "supply": 1,
-  "effects": [
-   "WIN_EDGE"
-  ],
-  "bottom": []
- },
- "m51": {
-  "name": "Cambiavalute",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [
-   "SABOTA1"
-  ],
-  "bottom": []
- },
- "m52": {
-  "name": "Mercante",
-  "type": "Speciale",
-  "icons": {},
+  "swords": 0,
   "coins": 2,
   "cost": 4,
   "supply": 1,
   "effects": [
-   "SABOTA2"
+   "LAGO_ICONS"
   ],
-  "bottom": []
- },
- "m53": {
-  "name": "Spia",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 4,
-  "supply": 1,
-  "effects": [
-   "SABOTA_TOP1"
-  ],
-  "bottom": []
- },
- "m54": {
-  "name": "Messaggero",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "SABOTA_TOP2"
-  ],
-  "bottom": []
- },
- "m55": {
-  "name": "Cantastorie",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 2,
-  "cost": 3,
-  "supply": 1,
-  "effects": [
-   "PLACE_MONT"
-  ],
-  "bottom": []
- },
- "m56": {
-  "name": "Notaio",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [
-   "PLACE_HILL"
-  ],
-  "bottom": []
- },
- "m57": {
-  "name": "Traghettatore",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 2,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "PLACE_EDGE"
-  ],
-  "bottom": []
- },
- "m58": {
-  "name": "Bracconiere",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 6,
-  "supply": 1,
-  "effects": [
-   "PLACE_DIFF"
-  ],
-  "bottom": []
- },
- "m59": {
-  "name": "Cartografo",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "MANO6"
-  ],
-  "bottom": []
- },
- "m60": {
-  "name": "Esattore",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 3,
-  "cost": 5,
-  "supply": 1,
-  "effects": [
-   "RENDITA"
-  ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "puoi usare 3 icone identiche per piazzare 1 disco nel lago",
+  "value": 2
  }
 };
 export const STARTER_CARDS = {
  "sa01": {
-  "name": "Messaggero",
-  "type": "Speciale",
-  "icons": {},
+  "name": "Pastore",
+  "type": "Icone",
+  "icons": {
+   "1": 1
+  },
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
-  "effects": [
-   "DRAW_HILL"
-  ],
-  "bottom": []
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.2
  },
  "sa02": {
-  "name": "Cantastorie",
+  "name": "Pastore",
+  "type": "Icone",
+  "icons": {
+   "1": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.2
+ },
+ "sa03": {
+  "name": "Pastore",
+  "type": "Icone",
+  "icons": {
+   "1": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.2
+ },
+ "sa04": {
+  "name": "Vignaiolo",
+  "type": "Icone",
+  "icons": {
+   "2": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.55
+ },
+ "sa05": {
+  "name": "Vignaiolo",
+  "type": "Icone",
+  "icons": {
+   "2": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.3
+ },
+ "sa06": {
+  "name": "Taglialegna",
+  "type": "Icone",
+  "icons": {
+   "3": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.4
+ },
+ "sa07": {
+  "name": "Taglialegna",
+  "type": "Icone",
+  "icons": {
+   "3": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.65
+ },
+ "sa08": {
+  "name": "Contadino",
+  "type": "Icone",
+  "icons": {
+   "4": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.75
+ },
+ "sa09": {
+  "name": "Esploratore",
   "type": "Speciale",
   "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [
    "DRAW_EDGE"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "pesca 1 carta per ogni territorio che controlli sul bordo",
+  "value": 3.25
  },
- "sa03": {
-  "name": "Notaio",
+ "sa10": {
+  "name": "Mercante di legname",
   "type": "Speciale",
   "icons": {},
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [
-   "DRAW_MOUNT"
-  ],
-  "bottom": []
- },
- "sb01": {
-  "name": "Traghettatore",
-  "type": "Speciale",
-  "icons": {},
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [
-   "ORO_HILL"
-  ],
-  "bottom": []
- },
- "sb02": {
-  "name": "Bracconiere",
-  "type": "Speciale",
-  "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [
    "ORO_FOREST"
   ],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "ottieni 1 oro per ogni foresta che controlli",
+  "value": 2.25
  },
- "sa04": {
+ "sb01": {
   "name": "Pastore",
   "type": "Icone",
   "icons": {
    "1": 1
   },
-  "coins": 1,
+  "swords": 0,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.45
  },
- "sa05": {
-  "name": "Pastore+",
-  "type": "Icone",
-  "icons": {
-   "1": 2
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sa06": {
+ "sb02": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
    "2": 1
   },
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
-  "bottom": []
- },
- "sa07": {
-  "name": "Vignaiolo+",
-  "type": "Icone",
-  "icons": {
-   "2": 2
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sa08": {
-  "name": "Taglialegna",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sa09": {
-  "name": "Pastore++",
-  "type": "Icone",
-  "icons": {
-   "1": 3
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sa10": {
-  "name": "Vignaiolo++",
-  "type": "Icone",
-  "icons": {
-   "2": 3
-  },
-  "coins": 2,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.3
  },
  "sb03": {
-  "name": "Pastore",
-  "type": "Icone",
-  "icons": {
-   "1": 1
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sb04": {
-  "name": "Pastore+",
-  "type": "Icone",
-  "icons": {
-   "1": 2
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sb05": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
    "2": 1
   },
-  "coins": 1,
+  "swords": 0,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.55
  },
- "sb06": {
-  "name": "Vignaiolo+",
-  "type": "Icone",
-  "icons": {
-   "2": 2
-  },
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "bottom": []
- },
- "sb07": {
+ "sb04": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
    "3": 1
   },
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.4
+ },
+ "sb05": {
+  "name": "Taglialegna",
+  "type": "Icone",
+  "icons": {
+   "3": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 0.65
+ },
+ "sb06": {
+  "name": "Contadino",
+  "type": "Icone",
+  "icons": {
+   "4": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.5
+ },
+ "sb07": {
+  "name": "Contadino",
+  "type": "Icone",
+  "icons": {
+   "4": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.5
  },
  "sb08": {
   "name": "Contadino",
@@ -966,36 +994,47 @@ export const STARTER_CARDS = {
   "icons": {
    "4": 1
   },
-  "coins": 2,
+  "swords": 0,
+  "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.5
  },
  "sb09": {
-  "name": "Pastore++",
-  "type": "Icone",
-  "icons": {
-   "1": 3
-  },
+  "name": "Mercante di vino",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
-  "effects": [],
-  "bottom": []
+  "effects": [
+   "ORO_HILL"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "ottieni 1 oro per ogni collina che controlli",
+  "value": 2.5
  },
  "sb10": {
-  "name": "Vignaiolo++",
-  "type": "Icone",
-  "icons": {
-   "3": 1,
-   "4": 1
-  },
+  "name": "Barcaiolo",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
-  "effects": [],
-  "bottom": []
+  "effects": [
+   "DRAW_LAKE"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "pesca 1 carta per ogni territorio che controlli adiacente a un lago",
+  "value": 1.84
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1005,197 +1044,100 @@ export const JUNK_CARDS = {
   "name": "Sabotatore",
   "type": "Sabotatore",
   "icons": {},
+  "swords": 0,
   "coins": 0,
   "cost": 0,
   "supply": 12,
   "effects": [],
-  "bottom": []
+  "permanent": false,
+  "shields": 0,
+  "text": "Non fa nulla: occupa un posto nella mano.",
+  "value": -1
  }
 };
 export const EFFECTS = {
- "DRAW_HILL": {
-  "name": "Pesca",
-  "text": "pesca 1 carta per ogni collina che controlli",
-  "value": null
- },
  "DRAW_EDGE": {
-  "name": "Pesca",
-  "text": "pesca 1 carta per ogni territorio che controlli sul bordo",
-  "value": null
- },
- "DRAW_MOUNT": {
-  "name": "Pesca",
-  "text": "pesca 1 carta per ogni montagna che controlli",
-  "value": null
- },
- "ORO_HILL": {
-  "name": "Oro",
-  "text": "ottieni 1 oro per ogni collina che controlli",
-  "value": null
+  "name": "Pesca"
  },
  "ORO_FOREST": {
-  "name": "Oro",
-  "text": "ottieni 1 oro per ogni foresta che controlli",
-  "value": null
+  "name": "Oro"
  },
- "PESCA1": {
-  "name": "Pesca 1",
-  "text": "Pesca 1 carta",
-  "value": null
+ "ORO_HILL": {
+  "name": "Oro"
  },
- "PESCA2": {
-  "name": "Pesca 2",
-  "text": "Pesca 2 carte",
-  "value": 2.5
- },
- "PESCA3": {
-  "name": "Pesca 3",
-  "text": "Pesca 3 carte",
-  "value": 2
- },
- "SCRUTA": {
-  "name": "Scruta",
-  "text": "Guarda le prime 3 carte del tuo mazzo: mettine 1 in mano, le altre tornano in cima.",
-  "value": 2
- },
- "GUERRA": {
-  "name": "Guerra",
-  "text": "puoi usare le icone per rimuovere 1 disco in cima al territorio target",
-  "value": 3
- },
- "GUERRA_IMM": {
-  "name": "Guerra imminente",
-  "text": "puoi usare le icone per rimuovere 1 disco in cima al territorio target all'acquisto, metti questa carta negli scarti",
-  "value": 3
- },
- "ORO1": {
-  "name": "Oro 1",
-  "text": "prendi 1 oro",
-  "value": 1
- },
- "ORO2": {
-  "name": "Oro 2",
-  "text": "prendi 2 ori",
-  "value": 1.75
- },
- "ORO3": {
-  "name": "Oro 3",
-  "text": "prendi 3 ori",
-  "value": 2.5
+ "DRAW_LAKE": {
+  "name": "Pesca"
  },
  "ELIMINA1": {
-  "name": "Elimina 1",
-  "text": "Rimuovi 1 carta, o dalla mano o dagli scarti",
-  "value": 1.5
- },
- "ELIMINA2": {
-  "name": "Elimina 2",
-  "text": "Rimuovi 2 carte, o dalla mano o dagli scarti",
-  "value": 2.75
- },
- "JOLLY4": {
-  "name": "Jolly",
-  "text": "Puoi usare 1 grano come jolly",
-  "value": 1.5
- },
- "JOLLY3": {
-  "name": "Jolly",
-  "text": "Puoi usare 1 foresta come jolly",
-  "value": 2.5
- },
- "JOLLY2": {
-  "name": "Jolly",
-  "text": "Puoi usare 1 collina come jolly",
-  "value": 3
- },
- "JOLLY1": {
-  "name": "Jolly",
-  "text": "Puoi usare 1 montagna come jolly",
-  "value": 0.75
- },
- "SCAMBIA": {
-  "name": "Scambia",
-  "text": "Sposta in seconda posizione 1 disco in cima al territorio target - in questo turno non puoi piazzare dischi",
-  "value": 1.75
- },
- "SPOSTA": {
-  "name": "Sposta",
-  "text": "Sposta 1 tuo disco in cima a una pila e piazzalo in un territorio adiacente senza dischi",
-  "value": 3.5
- },
- "RIBALTA": {
-  "name": "Ribalta",
-  "text": "Ribalta 1 pila di dischi nel territorio target - in questo turno non puoi piazzare dischi",
-  "value": 1
- },
- "ABBATTI": {
-  "name": "Abbatti",
-  "text": "rimuovi 1 disco in cima alla pila del territorio target",
-  "value": 2
- },
- "WIN_MONT": {
-  "name": "Vittoria",
-  "text": "Questo turno puoi vincere con 1 tris, a patto che contenga 1 montagna – metti questa carta negli scarti",
-  "value": 2.5
- },
- "WIN_HILL": {
-  "name": "Vittoria",
-  "text": "Questo turno puoi vincere con 1 tris, a patto che contenga 1 collina – metti questa carta negli scarti",
-  "value": 2
- },
- "WIN_EDGE": {
-  "name": "Vittoria",
-  "text": "Questo turno puoi vincere connettendo 2 bordi opposti – metti questa carta negli scarti",
-  "value": 2
+  "name": "Elimina 1"
  },
  "SABOTA1": {
-  "name": "Sabota 1",
-  "text": "metti 1 sabotatore negli scarti dell'avversario",
-  "value": 3
+  "name": "Sabota 1"
  },
- "SABOTA2": {
-  "name": "Sabota 2",
-  "text": "metti 2 sabotatori negli scarti dell'avversario",
-  "value": 3
+ "PESCA1": {
+  "name": "Pesca 1"
  },
- "SABOTA_TOP1": {
-  "name": "Sabota 1",
-  "text": "metti 1 sabotatore in cima al mazzo avversario",
-  "value": 1
+ "PESCA2": {
+  "name": "Pesca 2"
  },
- "SABOTA_TOP2": {
-  "name": "Sabota 2",
-  "text": "metti 2 sabotatori in cima al mazzo avversario",
-  "value": 1.75
+ "PESCA3": {
+  "name": "Pesca 3"
+ },
+ "SCRUTA": {
+  "name": "Scruta"
+ },
+ "ORO1": {
+  "name": "Oro 1"
+ },
+ "ORO2": {
+  "name": "Oro 2"
+ },
+ "ORO3": {
+  "name": "Oro 3"
+ },
+ "ELIMINA2": {
+  "name": "Elimina 2"
+ },
+ "LAGO": {
+  "name": "Pescatore"
+ },
+ "WIN_TRIS7": {
+  "name": "Vittoria"
+ },
+ "WIN_CORNERS": {
+  "name": "Vittoria"
+ },
+ "WIN_CONN4": {
+  "name": "Vittoria"
  },
  "PLACE_MONT": {
-  "name": "Doppio piazzamento",
-  "text": "Puoi piazzare in 2 territori diversi, a patto che siano montagne",
-  "value": 2.5
+  "name": "Doppio piazzamento"
  },
  "PLACE_HILL": {
-  "name": "Doppio piazzamento",
-  "text": "Puoi piazzare in 2 territori diversi, a patto che siano colline",
-  "value": 1.5
+  "name": "Doppio piazzamento"
  },
  "PLACE_EDGE": {
-  "name": "Doppio piazzamento",
-  "text": "Piazza in 2 terreni uguali ma su 2 bordi opposti",
-  "value": 2.75
+  "name": "Doppio piazzamento"
  },
  "PLACE_DIFF": {
-  "name": "Doppio piazzamento",
-  "text": "Piazza in 2 terreni diversi, ma non puoi vincere alla fine del tuo turno (il check sulla condizione di vittoria si salta)",
-  "value": 1.5
+  "name": "Doppio piazzamento"
  },
- "MANO6": {
-  "name": "Mano a 6",
-  "text": "Metti questa carta da parte; da ora in avanti la tua mano è di 6 carte",
-  "value": 2.5
+ "ABBATTI": {
+  "name": "Abbatti"
  },
- "RENDITA": {
-  "name": "Rendita",
-  "text": "Metti questa carta da parte; da ora in avanti rendita di 1 oro all’inizio del turno",
-  "value": 3
+ "SPOSTA": {
+  "name": "Sposta"
+ },
+ "SPOSTA_OPP": {
+  "name": "Sposta"
+ },
+ "RINFORZA2": {
+  "name": "Rinforza 2"
+ },
+ "RINFORZA3": {
+  "name": "Rinforza 3"
+ },
+ "LAGO_ICONS": {
+  "name": "Lago"
  }
 };
