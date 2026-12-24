@@ -1,17 +1,17 @@
 import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, terrainAt, isLake, coordOf, topOf, reserveLeft, controlledCount,
   placeCost, newGame, useBoard, playSpecial, canDeploy, secondPlacementOk, deploy, deployBudget, buildOptions, buildAction, finishBuild,
   effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
-  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes } from './engine.mjs';
+  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
 import { cardFace, frameOf, discSvg } from './card-face.mjs';
 
-const storageKey = 'quattro-terre-prototipo-r14';
+const storageKey = 'quattro-terre-prototipo-r15';
 const $ = (selector) => document.querySelector(selector);
 let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 14 && saved.board?.length === 25 && saved.grid) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 15 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -97,6 +97,16 @@ function renderBoard() {
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
   $('#board').classList.toggle('attack-mode', attackMode);
+  if ($('#board').dataset.n !== String(N)) {
+    $('#board').dataset.n = String(N);
+    $('#board').style.gridTemplateColumns = `repeat(${N},minmax(0,1fr))`;
+    $('#colLabels').style.gridTemplateColumns = `repeat(${N},1fr)`;
+    $('#rowLabels').style.gridTemplateRows = `repeat(${N},1fr)`;
+    $('#colLabels').innerHTML = 'ABCDE'.slice(0, N).split('').map((l) => `<span>${l}</span>`).join('');
+    $('#rowLabels').innerHTML = Array.from({ length: N }, (_, i) => `<span>${i + 1}</span>`).join('');
+    $('#boardTitle').textContent = N === 4 ? 'Quattro per quattro' : 'Cinque per cinque';
+    $('.board-wrap').classList.toggle('small-board', N === 4);
+  }
   $('#board').innerHTML = state.grid.map((terrain, index) => {
     const info = TERRAINS[terrain];
     const cell = state.board[index];
@@ -334,10 +344,10 @@ function afterTurn() {
   if (isBotTurn()) runAutoma();
   else showHandoff();
 }
-function startGame(mode) {
+function startGame(mode, size = 5) {
   clearTimeout(botTimer);
   leaveOnline();
-  state = newGame(Math.random, mode);
+  state = newGame(Math.random, mode, null, size);
   selected.clear(); resetHistory(); attackMode = false; botShow = null;
   $('#setupModal').classList.add('hidden');
   $('#handoff').classList.add('hidden');
@@ -350,8 +360,16 @@ function resetGame() {
   $('#handoff').classList.add('hidden');
   $('#cancelSetup').classList.toggle('hidden', state.winner !== null || (!hasSavedGame && !online.code));
   $('#p2pPanel').classList.add('hidden');
+  $('#onlinePanel').classList.add('hidden');
+  showMenu('menuMain');
   $('#setupModal').classList.remove('hidden');
 }
+// ---------- Menu iniziale: modalità → plancia
+let pendingMode = null;
+function showMenu(id) {
+  for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
+}
+const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
@@ -471,7 +489,7 @@ function hostP2P(resume = null) {
   leaveOnline();
   const code = resume?.code || Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   Object.assign(online, { transport: 'p2p', code, seat: 0, ready: false, rev: resume?.rev || 1 });
-  state = useBoard(resume?.state || newGame(Math.random, 'online'));
+  state = useBoard(resume?.state || newGame(Math.random, 'online', null, pickedSize('p2pSize')));
   resetHistory();
   saveP2P();
   const peer = newPeer(PEER_PREFIX + code);
@@ -537,7 +555,7 @@ function leaveP2P() {
   online.conn = null; online.peer = null; online.transport = online.db ? 'db' : null;
   try { localStorage.removeItem(p2pKey); } catch { /* niente */ }
 }
-$('#p2pMode').addEventListener('click', () => $('#p2pPanel').classList.remove('hidden'));
+$('#p2pMode').addEventListener('click', () => { $('#onlinePanel').classList.add('hidden'); $('#p2pPanel').classList.remove('hidden'); });
 $('#hostP2P').addEventListener('click', () => { try { hostP2P(); } catch (e) { notify(e.message); } });
 $('#joinP2P').addEventListener('click', () => { try { joinP2P($('#p2pCode').value); } catch (e) { notify(e.message); } });
 $('#p2pCode').addEventListener('keydown', (event) => { if (event.key === 'Enter') { try { joinP2P(event.target.value); } catch (e) { notify(e.message); } } });
@@ -607,7 +625,7 @@ async function createTable() {
     const snap = await tableRef(code).get();
     if (!snap.exists) break;
   }
-  const game = newGame(Math.random, 'online');
+  const game = newGame(Math.random, 'online', null, pickedSize('dbSize'));
   const now = Date.now();
   await tableRef(code).set({ code, status: 'open', seats: [online.uid, null], state: forSave(game), rev: 1, createdAt: now, updatedAt: now });
   enterTable(code);
@@ -665,20 +683,91 @@ document.addEventListener('click', (event) => {
   const join = event.target.closest('[data-join]');
   if (join) joinTable(join.dataset.join).catch((e) => notify(e.message));
 });
-$('#onlineMode').addEventListener('click', openLobby);
+$('#onlineMode').addEventListener('click', () => { $('#p2pPanel').classList.add('hidden'); openLobby(); });
 $('#createTable').addEventListener('click', () => createTable().catch((e) => notify(`Non riesco a creare il tavolo (${e?.code || e?.message}).`)));
 $('#joinButton').addEventListener('click', () => joinTable($('#joinCode').value).catch((e) => notify(e.message)));
 $('#joinCode').addEventListener('keydown', (event) => { if (event.key === 'Enter') joinTable(event.target.value).catch((e) => notify(e.message)); });
 
 $('#newButton').addEventListener('click', resetGame);
 $('#cancelSetup').addEventListener('click', () => { $('#setupModal').classList.add('hidden'); $('#onlinePanel').classList.add('hidden'); afterTurn(); });
-document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => startGame(button.dataset.mode)));
+document.querySelectorAll('[data-menu]').forEach((button) => button.addEventListener('click', () => {
+  const menu = button.dataset.menu;
+  if (menu === 'multi') { showMenu('menuMulti'); return; }
+  pendingMode = menu;
+  showMenu('menuBoard');
+}));
+document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => showMenu(button.dataset.back)));
+$('#boardBack').addEventListener('click', () => showMenu(pendingMode === 'hotseat' ? 'menuMulti' : 'menuMain'));
+document.querySelectorAll('.size-button[data-size]').forEach((button) => button.addEventListener('click', () => startGame(pendingMode || 'automa', Number(button.dataset.size))));
+document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => $(`#${button.dataset.close}`).classList.add('hidden')));
+for (const id of ['cardsModal', 'pnpModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
+// ---------- Le carte: tutti i mazzi da consultare
+const copies = (key) => CARDS[key].supply || 1;
+function deckGroups() {
+  const byCost = [...MARKET_KEYS].sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name));
+  return [
+    { title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] },
+    { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] },
+    { title: 'Mercato', note: 'in ordine di costo', keys: byCost },
+    ...(JUNK_KEY ? [{ title: 'Sabotatori', note: 'entrano nel mazzo dell’avversario', keys: [JUNK_KEY] }] : []),
+  ];
+}
+function renderCardsList() {
+  $('#cardsList').innerHTML = deckGroups().map((g) => {
+    // Le carte iniziali uguali hanno chiavi diverse: le raggruppo per faccia.
+    const counts = new Map();
+    for (const key of g.keys) {
+      const face = cardFace(key);
+      const entry = counts.get(face) || { key, n: 0 };
+      entry.n += copies(key);
+      counts.set(face, entry);
+    }
+    const total = [...counts.values()].reduce((sum, e) => sum + e.n, 0);
+    return `<section class="cards-group"><h3>${g.title} <small>${g.note} · ${total} carte</small></h3><div class="cards-grid">${
+      [...counts.values()].map(({ key, n }) => `<div class="list-card"><div class="tcard list f${frameOf(key)}" data-zoom-key="${key}">${cardFace(key)}</div>${n > 1 ? `<span class="copies">×${n}</span>` : ''}</div>`).join('')
+    }</div></section>`;
+  }).join('');
+}
+$('#cardsButton').addEventListener('click', () => { renderCardsList(); $('#cardsModal').classList.remove('hidden'); });
+// ---------- Print & play: fogli A4 con 9 carte 63×88 mm, generati dalle carte attuali
+function pnpPages(withBacks) {
+  const pages = [];
+  for (const g of deckGroups()) {
+    const list = g.keys.flatMap((key) => Array(copies(key)).fill(key));
+    for (let i = 0; i < list.length; i += 9) {
+      const chunk = list.slice(i, i + 9);
+      pages.push({ label: g.title, cards: chunk.map((key) => `<div class="tcard pnp f${frameOf(key)}">${cardFace(key)}</div>`) });
+      if (withBacks) {
+        // Il retro di ogni riga va a specchio, così coincide stampando fronte-retro sul lato lungo.
+        const backs = Array.from({ length: 9 }, (_, k) => {
+          const row = Math.floor(k / 3), col = 2 - (k % 3);
+          return row * 3 + col < chunk.length ? `<div class="pnp-back"><span>✦</span><b>Quattro Terre</b><small>${g.title}</small></div>` : '<div class="pnp-empty"></div>';
+        });
+        pages.push({ label: `${g.title} · retro`, cards: backs });
+      }
+    }
+  }
+  return pages;
+}
+function cardCount() { return deckGroups().reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
+$('#pnpButton').addEventListener('click', () => {
+  const pages = pnpPages(false).length;
+  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: mazzo iniziale 1, mazzo iniziale 2, mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
+  $('#pnpModal').classList.remove('hidden');
+});
+$('#pnpPrint').addEventListener('click', () => {
+  const pages = pnpPages($('#pnpBacks').checked);
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.10 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  document.body.classList.add('printing');
+  setTimeout(() => window.print(), 50);
+});
+window.addEventListener('afterprint', () => { document.body.classList.remove('printing'); $('#printArea').innerHTML = ''; });
 $('#rulesButton').addEventListener('click', () => $('#rulesModal').classList.remove('hidden'));
 $('#closeRules').addEventListener('click', () => $('#rulesModal').classList.add('hidden'));
 $('#rulesModal').addEventListener('click', (event) => { if (event.target.id === 'rulesModal') $('#rulesModal').classList.add('hidden'); });
 $('#revealButton').addEventListener('click', () => $('#handoff').classList.add('hidden'));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { $('#rulesModal').classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
+  if (event.key === 'Escape') { for (const id of ['rulesModal', 'cardsModal', 'pnpModal']) $(`#${id}`).classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.target.closest('input')) { event.preventDefault(); undo(); }
 });
 $('#pieceLegend').innerHTML = `<span>${discSvg(0, 'mini')}${discSvg(1, 'mini')} disco: controlla chi sta in cima</span>`;

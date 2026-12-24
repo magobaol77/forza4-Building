@@ -181,3 +181,41 @@ body{background:
 .tcard.f2{--frame:#a2713f;--ink:#5a3818}
 .tt1{background:#9da1a6;border-color:#34373b;fill:#2b2e32}
 .tt2{background:#c99a67;border-color:#5a3818;fill:#4a2c10}
+/* v0.14 · menu iniziale, plancia 4×4, elenco carte, print & play */
+.mode-options .mode-button{min-height:110px}
+.back-link{border:0;background:none;color:#4f8760;font-weight:700;padding:0;margin-bottom:6px}
+.back-link:hover{text-decoration:underline}
+.size-button{align-items:flex-start}
+.mini-grid{display:grid;gap:3px;width:70px;height:70px;margin-bottom:4px}
+.mini-grid i{border-radius:3px;background:#b5c98f}
+.mini-grid.g5{grid-template-columns:repeat(5,1fr)}.mini-grid.g4{grid-template-columns:repeat(4,1fr);width:56px;height:56px}
+.mini-grid i:nth-child(3n){background:#c0915e}.mini-grid i:nth-child(4n){background:#e0b36e}.mini-grid i:nth-child(7n){background:#7f8388}.mini-grid i:nth-child(11n){background:#5ca6c6}
+.size-pick{display:flex;gap:14px;align-items:center;font-size:14px;color:#456152;margin-bottom:10px;font-weight:600}
+.size-pick label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.board-wrap.small-board{max-width:480px}
+.board-wrap.small-board .terrain-name{font-size:clamp(10px,.95vw,14px)}
+.cards-card{width:min(100%,1180px);max-height:92vh}
+.cards-group h3{font:600 22px Fraunces,Georgia,serif;margin:22px 0 10px;color:#263d32}
+.cards-group h3 small{font:600 13px 'DM Sans',Arial,sans-serif;color:#7a887d;margin-left:6px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;justify-items:center}
+.list-card{position:relative}
+.tcard.list{font-size:9.4px;margin:0;cursor:zoom-in}
+.copies{position:absolute;right:-6px;top:-8px;background:#263d31;color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 8px;box-shadow:0 2px 6px #0004}
+.pnp-option{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#456152;margin:6px 0 16px;line-height:1.4}
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body.printing{background:#fff!important}
+  body.printing .app-shell,body.printing .overlay,body.printing .card-zoom,body.printing .toast{display:none!important}
+  body.printing #printArea{display:block}
+  .pnp-page{width:210mm;height:297mm;box-sizing:border-box;padding:12mm 10.5mm 0;break-after:page;page-break-after:always;color:#555;font:9pt 'DM Sans',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pnp-page:last-child{break-after:auto;page-break-after:auto}
+  .pnp-page header{display:flex;justify-content:space-between;height:6mm}
+  .pnp-sheet{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:0;justify-content:center;outline:.2mm dashed #999}
+  .tcard.pnp{font-size:4.04mm;width:63mm;height:88mm;border-radius:2.5mm;margin:0;box-shadow:none;outline:.15mm dashed #999;transition:none;animation:none}
+  .pnp-back{width:63mm;height:88mm;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#8a6040,#3a281b);border:3mm solid #e3c27a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;color:#f3e2c4}
+  .pnp-back span{width:18mm;height:18mm;border-radius:5mm;background:#e3c27a;color:#4a3320;font-size:12mm;display:grid;place-items:center}
+  .pnp-back b{font:600 7mm Fraunces,Georgia,serif}.pnp-back small{font-size:3.2mm;letter-spacing:.1em;text-transform:uppercase}
+  .pnp-empty{width:63mm;height:88mm}
+}
+.setup-card .mode-options{grid-template-columns:1fr 1fr}@media(max-width:650px){.setup-card .mode-options{grid-template-columns:1fr}}

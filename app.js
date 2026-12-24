@@ -1147,6 +1147,9 @@ const EFFECTS = {
 // Giro di regole 1.3 · mazzo v1.10: plancia modulare, permanenti sempre in gioco, vittorie da un turno.
 // Tessere della plancia: mescolate a ogni partita (4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi).
 const TILES = [...Array(4).fill(1), ...Array(5).fill(2), ...Array(6).fill(3), ...Array(7).fill(4), ...Array(3).fill(0)];
+// Plancia ridotta 4×4: 2 Montagne, 3 Colline, 4 Foreste, 5 Campi, 2 Laghi.
+const TILES16 = [...Array(2).fill(1), ...Array(3).fill(2), ...Array(4).fill(3), ...Array(5).fill(4), ...Array(2).fill(0)];
+const BOARD_SIZES = { 5: TILES, 4: TILES16 };
 
 const TERRAINS = {
   0: { name: 'Lago', icon: '≈', className: 'lake' },
@@ -1189,39 +1192,55 @@ const WIN_LONG = {
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
 let GRID_FLAT = [...TILES];
+/** Lato della plancia attiva (5 o 4). */
+let N = 5;
 /** Rende attiva la plancia di una partita (va chiamata quando si carica uno stato). */
-function useBoard(state) { if (state?.grid) GRID_FLAT = state.grid; return state; }
+function useBoard(state) {
+  if (state?.grid) {
+    GRID_FLAT = state.grid;
+    const size = Math.round(Math.sqrt(state.grid.length));
+    if (size !== N) setSize(size);
+  }
+  return state;
+}
 const terrainAt = (index) => GRID_FLAT[index];
 const isLake = (index) => GRID_FLAT[index] === 0;
-const coordOf = (index) => `${'ABCDE'[index % 5]}${Math.floor(index / 5) + 1}`;
-const rowOf = (i) => Math.floor(i / 5);
-const colOf = (i) => i % 5;
-const CORNERS = [0, 4, 20, 24];
-const isEdge = (i) => rowOf(i) === 0 || rowOf(i) === 4 || colOf(i) === 0 || colOf(i) === 4;
-const oppositeEdges = (a, b) => (rowOf(a) === 0 && rowOf(b) === 4) || (rowOf(a) === 4 && rowOf(b) === 0)
-  || (colOf(a) === 0 && colOf(b) === 4) || (colOf(a) === 4 && colOf(b) === 0);
+const coordOf = (index) => `${'ABCDE'[index % N]}${Math.floor(index / N) + 1}`;
+const rowOf = (i) => Math.floor(i / N);
+const colOf = (i) => i % N;
+let CORNERS = [0, 4, 20, 24];
+const last = () => N - 1;
+const isEdge = (i) => rowOf(i) === 0 || rowOf(i) === last() || colOf(i) === 0 || colOf(i) === last();
+const oppositeEdges = (a, b) => (rowOf(a) === 0 && rowOf(b) === last()) || (rowOf(a) === last() && rowOf(b) === 0)
+  || (colOf(a) === 0 && colOf(b) === last()) || (colOf(a) === last() && colOf(b) === 0);
 function neighbors(index) {
   const r = rowOf(index), c = colOf(index);
   return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
-    .filter(([rr, cc]) => rr >= 0 && rr < 5 && cc >= 0 && cc < 5)
-    .map(([rr, cc]) => rr * 5 + cc);
+    .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N)
+    .map(([rr, cc]) => rr * N + cc);
 }
 // File di 4 e tris su tutta la plancia: un lago vuoto le interrompe, un lago con un disco (Pescatore) conta.
 const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 function segments(length) {
   const out = [];
   for (const [dr, dc] of DIRECTIONS) {
-    for (let r = 0; r < 5; r += 1) {
-      for (let c = 0; c < 5; c += 1) {
+    for (let r = 0; r < N; r += 1) {
+      for (let c = 0; c < N; c += 1) {
         const cells = Array.from({ length }, (_, i) => [r + i * dr, c + i * dc]);
-        if (cells.every(([rr, cc]) => rr >= 0 && rr < 5 && cc >= 0 && cc < 5)) out.push(cells.map(([rr, cc]) => rr * 5 + cc));
+        if (cells.every(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N)) out.push(cells.map(([rr, cc]) => rr * N + cc));
       }
     }
   }
   return out;
 }
-const LINES = segments(4);
-const TRIS = segments(3);
+let LINES = segments(4);
+let TRIS = segments(3);
+function setSize(size) {
+  N = size;
+  CORNERS = [0, N - 1, N * (N - 1), N * N - 1];
+  LINES = segments(4);
+  TRIS = segments(3);
+}
 
 // ---------- Pile e controllo
 const emptyCell = () => ({ stack: [] });
@@ -1238,7 +1257,7 @@ const adjacentToLake = (i) => !isLake(i) && neighbors(i).some(isLake);
 function fourInRow(board, p) { return LINES.find((line) => line.every((i) => topOf(board[i]) === p)) || null; }
 function connected(board, p, size) {
   const seen = new Set();
-  for (let start = 0; start < 25; start += 1) {
+  for (let start = 0; start < board.length; start += 1) {
     if (seen.has(start) || topOf(board[start]) !== p) continue;
     const group = [start];
     seen.add(start);
@@ -1317,11 +1336,11 @@ const freshTurn = () => ({
   permSwords: 0, attacked: false, lakeIcons: false,
 });
 
-function newGame(random = Math.random, mode = 'hotseat', grid = null) {
+function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5) {
   const state = {
-    version: 14, mode, nextId: 1, secret: 0,
-    grid: grid ? [...grid] : shuffle(TILES, random),
-    board: Array.from({ length: 25 }, emptyCell),
+    version: 15, mode, nextId: 1, secret: 0,
+    grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
+    board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
     junkPile: JUNK_KEY ? JUNK_CARDS[JUNK_KEY].supply : 0, resumePhase: 'actions', boughtThisTurn: false,
     players: [0, 1].map((index) => ({
@@ -1436,7 +1455,7 @@ function deploy(state, ids, index) {
   if (state.phase !== 'actions') throw new Error('Ora non puoi piazzare.');
   if (state.t.noPlace) throw new Error('In questo turno non puoi piazzare dischi.');
   if (state.t.placements.length >= state.t.placeLimit) throw new Error('Hai già piazzato in questo turno.');
-  if (!Number.isInteger(index) || index < 0 || index > 24) throw new Error('Scegli un territorio.');
+  if (!Number.isInteger(index) || index < 0 || index >= state.board.length) throw new Error('Scegli un territorio.');
   if (isLake(index) && !state.t.lakeIcons) throw new Error('Nel lago si piazza solo con il Pescatore.');
   if (isLake(index) && state.board[index].stack.length) throw new Error('Nel lago c’è già un disco.');
   if (!secondPlacementOk(state, index)) throw new Error('Il secondo territorio non rispetta la carta di doppio piazzamento.');
@@ -1904,7 +1923,7 @@ function planDeploy(state) {
   const hand = state.players[me].hand.filter((item) => hasIcons(item.key) && !isPermanent(item.key));
   const baseline = valueFor(state, me);
   let best = null;
-  for (let index = 0; index < 25; index += 1) {
+  for (let index = 0; index < state.board.length; index += 1) {
     if (!secondPlacementOk(state, index)) continue;
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
@@ -2349,13 +2368,13 @@ function pieceSvg(kind, p, extra = '') {
 
 
 
-const storageKey = 'quattro-terre-prototipo-r14';
+const storageKey = 'quattro-terre-prototipo-r15';
 const $ = (selector) => document.querySelector(selector);
 let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 14 && saved.board?.length === 25 && saved.grid) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 15 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2441,6 +2460,16 @@ function renderBoard() {
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
   $('#board').classList.toggle('attack-mode', attackMode);
+  if ($('#board').dataset.n !== String(N)) {
+    $('#board').dataset.n = String(N);
+    $('#board').style.gridTemplateColumns = `repeat(${N},minmax(0,1fr))`;
+    $('#colLabels').style.gridTemplateColumns = `repeat(${N},1fr)`;
+    $('#rowLabels').style.gridTemplateRows = `repeat(${N},1fr)`;
+    $('#colLabels').innerHTML = 'ABCDE'.slice(0, N).split('').map((l) => `<span>${l}</span>`).join('');
+    $('#rowLabels').innerHTML = Array.from({ length: N }, (_, i) => `<span>${i + 1}</span>`).join('');
+    $('#boardTitle').textContent = N === 4 ? 'Quattro per quattro' : 'Cinque per cinque';
+    $('.board-wrap').classList.toggle('small-board', N === 4);
+  }
   $('#board').innerHTML = state.grid.map((terrain, index) => {
     const info = TERRAINS[terrain];
     const cell = state.board[index];
@@ -2678,10 +2707,10 @@ function afterTurn() {
   if (isBotTurn()) runAutoma();
   else showHandoff();
 }
-function startGame(mode) {
+function startGame(mode, size = 5) {
   clearTimeout(botTimer);
   leaveOnline();
-  state = newGame(Math.random, mode);
+  state = newGame(Math.random, mode, null, size);
   selected.clear(); resetHistory(); attackMode = false; botShow = null;
   $('#setupModal').classList.add('hidden');
   $('#handoff').classList.add('hidden');
@@ -2694,8 +2723,16 @@ function resetGame() {
   $('#handoff').classList.add('hidden');
   $('#cancelSetup').classList.toggle('hidden', state.winner !== null || (!hasSavedGame && !online.code));
   $('#p2pPanel').classList.add('hidden');
+  $('#onlinePanel').classList.add('hidden');
+  showMenu('menuMain');
   $('#setupModal').classList.remove('hidden');
 }
+// ---------- Menu iniziale: modalità → plancia
+let pendingMode = null;
+function showMenu(id) {
+  for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
+}
+const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
@@ -2815,7 +2852,7 @@ function hostP2P(resume = null) {
   leaveOnline();
   const code = resume?.code || Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   Object.assign(online, { transport: 'p2p', code, seat: 0, ready: false, rev: resume?.rev || 1 });
-  state = useBoard(resume?.state || newGame(Math.random, 'online'));
+  state = useBoard(resume?.state || newGame(Math.random, 'online', null, pickedSize('p2pSize')));
   resetHistory();
   saveP2P();
   const peer = newPeer(PEER_PREFIX + code);
@@ -2881,7 +2918,7 @@ function leaveP2P() {
   online.conn = null; online.peer = null; online.transport = online.db ? 'db' : null;
   try { localStorage.removeItem(p2pKey); } catch { /* niente */ }
 }
-$('#p2pMode').addEventListener('click', () => $('#p2pPanel').classList.remove('hidden'));
+$('#p2pMode').addEventListener('click', () => { $('#onlinePanel').classList.add('hidden'); $('#p2pPanel').classList.remove('hidden'); });
 $('#hostP2P').addEventListener('click', () => { try { hostP2P(); } catch (e) { notify(e.message); } });
 $('#joinP2P').addEventListener('click', () => { try { joinP2P($('#p2pCode').value); } catch (e) { notify(e.message); } });
 $('#p2pCode').addEventListener('keydown', (event) => { if (event.key === 'Enter') { try { joinP2P(event.target.value); } catch (e) { notify(e.message); } } });
@@ -2951,7 +2988,7 @@ async function createTable() {
     const snap = await tableRef(code).get();
     if (!snap.exists) break;
   }
-  const game = newGame(Math.random, 'online');
+  const game = newGame(Math.random, 'online', null, pickedSize('dbSize'));
   const now = Date.now();
   await tableRef(code).set({ code, status: 'open', seats: [online.uid, null], state: forSave(game), rev: 1, createdAt: now, updatedAt: now });
   enterTable(code);
@@ -3009,20 +3046,91 @@ document.addEventListener('click', (event) => {
   const join = event.target.closest('[data-join]');
   if (join) joinTable(join.dataset.join).catch((e) => notify(e.message));
 });
-$('#onlineMode').addEventListener('click', openLobby);
+$('#onlineMode').addEventListener('click', () => { $('#p2pPanel').classList.add('hidden'); openLobby(); });
 $('#createTable').addEventListener('click', () => createTable().catch((e) => notify(`Non riesco a creare il tavolo (${e?.code || e?.message}).`)));
 $('#joinButton').addEventListener('click', () => joinTable($('#joinCode').value).catch((e) => notify(e.message)));
 $('#joinCode').addEventListener('keydown', (event) => { if (event.key === 'Enter') joinTable(event.target.value).catch((e) => notify(e.message)); });
 
 $('#newButton').addEventListener('click', resetGame);
 $('#cancelSetup').addEventListener('click', () => { $('#setupModal').classList.add('hidden'); $('#onlinePanel').classList.add('hidden'); afterTurn(); });
-document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => startGame(button.dataset.mode)));
+document.querySelectorAll('[data-menu]').forEach((button) => button.addEventListener('click', () => {
+  const menu = button.dataset.menu;
+  if (menu === 'multi') { showMenu('menuMulti'); return; }
+  pendingMode = menu;
+  showMenu('menuBoard');
+}));
+document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => showMenu(button.dataset.back)));
+$('#boardBack').addEventListener('click', () => showMenu(pendingMode === 'hotseat' ? 'menuMulti' : 'menuMain'));
+document.querySelectorAll('.size-button[data-size]').forEach((button) => button.addEventListener('click', () => startGame(pendingMode || 'automa', Number(button.dataset.size))));
+document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => $(`#${button.dataset.close}`).classList.add('hidden')));
+for (const id of ['cardsModal', 'pnpModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
+// ---------- Le carte: tutti i mazzi da consultare
+const copies = (key) => CARDS[key].supply || 1;
+function deckGroups() {
+  const byCost = [...MARKET_KEYS].sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name));
+  return [
+    { title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] },
+    { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] },
+    { title: 'Mercato', note: 'in ordine di costo', keys: byCost },
+    ...(JUNK_KEY ? [{ title: 'Sabotatori', note: 'entrano nel mazzo dell’avversario', keys: [JUNK_KEY] }] : []),
+  ];
+}
+function renderCardsList() {
+  $('#cardsList').innerHTML = deckGroups().map((g) => {
+    // Le carte iniziali uguali hanno chiavi diverse: le raggruppo per faccia.
+    const counts = new Map();
+    for (const key of g.keys) {
+      const face = cardFace(key);
+      const entry = counts.get(face) || { key, n: 0 };
+      entry.n += copies(key);
+      counts.set(face, entry);
+    }
+    const total = [...counts.values()].reduce((sum, e) => sum + e.n, 0);
+    return `<section class="cards-group"><h3>${g.title} <small>${g.note} · ${total} carte</small></h3><div class="cards-grid">${
+      [...counts.values()].map(({ key, n }) => `<div class="list-card"><div class="tcard list f${frameOf(key)}" data-zoom-key="${key}">${cardFace(key)}</div>${n > 1 ? `<span class="copies">×${n}</span>` : ''}</div>`).join('')
+    }</div></section>`;
+  }).join('');
+}
+$('#cardsButton').addEventListener('click', () => { renderCardsList(); $('#cardsModal').classList.remove('hidden'); });
+// ---------- Print & play: fogli A4 con 9 carte 63×88 mm, generati dalle carte attuali
+function pnpPages(withBacks) {
+  const pages = [];
+  for (const g of deckGroups()) {
+    const list = g.keys.flatMap((key) => Array(copies(key)).fill(key));
+    for (let i = 0; i < list.length; i += 9) {
+      const chunk = list.slice(i, i + 9);
+      pages.push({ label: g.title, cards: chunk.map((key) => `<div class="tcard pnp f${frameOf(key)}">${cardFace(key)}</div>`) });
+      if (withBacks) {
+        // Il retro di ogni riga va a specchio, così coincide stampando fronte-retro sul lato lungo.
+        const backs = Array.from({ length: 9 }, (_, k) => {
+          const row = Math.floor(k / 3), col = 2 - (k % 3);
+          return row * 3 + col < chunk.length ? `<div class="pnp-back"><span>✦</span><b>Quattro Terre</b><small>${g.title}</small></div>` : '<div class="pnp-empty"></div>';
+        });
+        pages.push({ label: `${g.title} · retro`, cards: backs });
+      }
+    }
+  }
+  return pages;
+}
+function cardCount() { return deckGroups().reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
+$('#pnpButton').addEventListener('click', () => {
+  const pages = pnpPages(false).length;
+  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: mazzo iniziale 1, mazzo iniziale 2, mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
+  $('#pnpModal').classList.remove('hidden');
+});
+$('#pnpPrint').addEventListener('click', () => {
+  const pages = pnpPages($('#pnpBacks').checked);
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.10 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  document.body.classList.add('printing');
+  setTimeout(() => window.print(), 50);
+});
+window.addEventListener('afterprint', () => { document.body.classList.remove('printing'); $('#printArea').innerHTML = ''; });
 $('#rulesButton').addEventListener('click', () => $('#rulesModal').classList.remove('hidden'));
 $('#closeRules').addEventListener('click', () => $('#rulesModal').classList.add('hidden'));
 $('#rulesModal').addEventListener('click', (event) => { if (event.target.id === 'rulesModal') $('#rulesModal').classList.add('hidden'); });
 $('#revealButton').addEventListener('click', () => $('#handoff').classList.add('hidden'));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { $('#rulesModal').classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
+  if (event.key === 'Escape') { for (const id of ['rulesModal', 'cardsModal', 'pnpModal']) $(`#${id}`).classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.target.closest('input')) { event.preventDefault(); undo(); }
 });
 $('#pieceLegend').innerHTML = `<span>${discSvg(0, 'mini')}${discSvg(1, 'mini')} disco: controlla chi sta in cima</span>`;

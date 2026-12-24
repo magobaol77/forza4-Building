@@ -76,7 +76,7 @@ export function planDeploy(state) {
   const hand = state.players[me].hand.filter((item) => hasIcons(item.key) && !isPermanent(item.key));
   const baseline = valueFor(state, me);
   let best = null;
-  for (let index = 0; index < 25; index += 1) {
+  for (let index = 0; index < state.board.length; index += 1) {
     if (!secondPlacementOk(state, index)) continue;
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
