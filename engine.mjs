@@ -3,6 +3,9 @@ import { MARKET_CARDS, STARTER_CARDS, STARTER_DECKS, JUNK_CARDS, EFFECTS } from 
 // Giro di regole 1.3 · mazzo v1.10: plancia modulare, permanenti sempre in gioco, vittorie da un turno.
 // Tessere della plancia: mescolate a ogni partita (4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi).
 export const TILES = [...Array(4).fill(1), ...Array(5).fill(2), ...Array(6).fill(3), ...Array(7).fill(4), ...Array(3).fill(0)];
+// Plancia ridotta 4×4: 2 Montagne, 3 Colline, 4 Foreste, 5 Campi, 2 Laghi.
+export const TILES16 = [...Array(2).fill(1), ...Array(3).fill(2), ...Array(4).fill(3), ...Array(5).fill(4), ...Array(2).fill(0)];
+export const BOARD_SIZES = { 5: TILES, 4: TILES16 };
 
 export const TERRAINS = {
   0: { name: 'Lago', icon: '≈', className: 'lake' },
@@ -46,39 +49,55 @@ export const WIN_LONG = {
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
 let GRID_FLAT = [...TILES];
+/** Lato della plancia attiva (5 o 4). */
+export let N = 5;
 /** Rende attiva la plancia di una partita (va chiamata quando si carica uno stato). */
-export function useBoard(state) { if (state?.grid) GRID_FLAT = state.grid; return state; }
+export function useBoard(state) {
+  if (state?.grid) {
+    GRID_FLAT = state.grid;
+    const size = Math.round(Math.sqrt(state.grid.length));
+    if (size !== N) setSize(size);
+  }
+  return state;
+}
 export const terrainAt = (index) => GRID_FLAT[index];
 export const isLake = (index) => GRID_FLAT[index] === 0;
-export const coordOf = (index) => `${'ABCDE'[index % 5]}${Math.floor(index / 5) + 1}`;
-const rowOf = (i) => Math.floor(i / 5);
-const colOf = (i) => i % 5;
-export const CORNERS = [0, 4, 20, 24];
-export const isEdge = (i) => rowOf(i) === 0 || rowOf(i) === 4 || colOf(i) === 0 || colOf(i) === 4;
-export const oppositeEdges = (a, b) => (rowOf(a) === 0 && rowOf(b) === 4) || (rowOf(a) === 4 && rowOf(b) === 0)
-  || (colOf(a) === 0 && colOf(b) === 4) || (colOf(a) === 4 && colOf(b) === 0);
+export const coordOf = (index) => `${'ABCDE'[index % N]}${Math.floor(index / N) + 1}`;
+const rowOf = (i) => Math.floor(i / N);
+const colOf = (i) => i % N;
+export let CORNERS = [0, 4, 20, 24];
+const last = () => N - 1;
+export const isEdge = (i) => rowOf(i) === 0 || rowOf(i) === last() || colOf(i) === 0 || colOf(i) === last();
+export const oppositeEdges = (a, b) => (rowOf(a) === 0 && rowOf(b) === last()) || (rowOf(a) === last() && rowOf(b) === 0)
+  || (colOf(a) === 0 && colOf(b) === last()) || (colOf(a) === last() && colOf(b) === 0);
 export function neighbors(index) {
   const r = rowOf(index), c = colOf(index);
   return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
-    .filter(([rr, cc]) => rr >= 0 && rr < 5 && cc >= 0 && cc < 5)
-    .map(([rr, cc]) => rr * 5 + cc);
+    .filter(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N)
+    .map(([rr, cc]) => rr * N + cc);
 }
 // File di 4 e tris su tutta la plancia: un lago vuoto le interrompe, un lago con un disco (Pescatore) conta.
 const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 function segments(length) {
   const out = [];
   for (const [dr, dc] of DIRECTIONS) {
-    for (let r = 0; r < 5; r += 1) {
-      for (let c = 0; c < 5; c += 1) {
+    for (let r = 0; r < N; r += 1) {
+      for (let c = 0; c < N; c += 1) {
         const cells = Array.from({ length }, (_, i) => [r + i * dr, c + i * dc]);
-        if (cells.every(([rr, cc]) => rr >= 0 && rr < 5 && cc >= 0 && cc < 5)) out.push(cells.map(([rr, cc]) => rr * 5 + cc));
+        if (cells.every(([rr, cc]) => rr >= 0 && rr < N && cc >= 0 && cc < N)) out.push(cells.map(([rr, cc]) => rr * N + cc));
       }
     }
   }
   return out;
 }
-export const LINES = segments(4);
-export const TRIS = segments(3);
+export let LINES = segments(4);
+export let TRIS = segments(3);
+function setSize(size) {
+  N = size;
+  CORNERS = [0, N - 1, N * (N - 1), N * N - 1];
+  LINES = segments(4);
+  TRIS = segments(3);
+}
 
 // ---------- Pile e controllo
 export const emptyCell = () => ({ stack: [] });
@@ -95,7 +114,7 @@ export const adjacentToLake = (i) => !isLake(i) && neighbors(i).some(isLake);
 export function fourInRow(board, p) { return LINES.find((line) => line.every((i) => topOf(board[i]) === p)) || null; }
 function connected(board, p, size) {
   const seen = new Set();
-  for (let start = 0; start < 25; start += 1) {
+  for (let start = 0; start < board.length; start += 1) {
     if (seen.has(start) || topOf(board[start]) !== p) continue;
     const group = [start];
     seen.add(start);
@@ -174,11 +193,11 @@ const freshTurn = () => ({
   permSwords: 0, attacked: false, lakeIcons: false,
 });
 
-export function newGame(random = Math.random, mode = 'hotseat', grid = null) {
+export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5) {
   const state = {
-    version: 14, mode, nextId: 1, secret: 0,
-    grid: grid ? [...grid] : shuffle(TILES, random),
-    board: Array.from({ length: 25 }, emptyCell),
+    version: 15, mode, nextId: 1, secret: 0,
+    grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
+    board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
     junkPile: JUNK_KEY ? JUNK_CARDS[JUNK_KEY].supply : 0, resumePhase: 'actions', boughtThisTurn: false,
     players: [0, 1].map((index) => ({
@@ -293,7 +312,7 @@ export function deploy(state, ids, index) {
   if (state.phase !== 'actions') throw new Error('Ora non puoi piazzare.');
   if (state.t.noPlace) throw new Error('In questo turno non puoi piazzare dischi.');
   if (state.t.placements.length >= state.t.placeLimit) throw new Error('Hai già piazzato in questo turno.');
-  if (!Number.isInteger(index) || index < 0 || index > 24) throw new Error('Scegli un territorio.');
+  if (!Number.isInteger(index) || index < 0 || index >= state.board.length) throw new Error('Scegli un territorio.');
   if (isLake(index) && !state.t.lakeIcons) throw new Error('Nel lago si piazza solo con il Pescatore.');
   if (isLake(index) && state.board[index].stack.length) throw new Error('Nel lago c’è già un disco.');
   if (!secondPlacementOk(state, index)) throw new Error('Il secondo territorio non rispetta la carta di doppio piazzamento.');

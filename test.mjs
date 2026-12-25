@@ -4,6 +4,8 @@ import { CARDS, STARTER_DECKS, LINES, TILES, START_ORO, newGame, topOf, reserveL
   effectTargets, chooseTarget, toPurchase, buy, refreshMarket, finishPurchase, endTurn, winningShape, secondPlacementOk,
   useBoard } from './engine.mjs';
 import { playAutoTurn, playAutomaTurn } from './ai.mjs';
+import * as E from './engine.mjs';
+const seeded = (n) => () => { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; };
 
 // Plancia fissa per i test: laghi in C1, B3, C3.
 const GRID = [1, 1, 0, 1, 1, 3, 2, 3, 4, 4, 2, 0, 0, 4, 2, 3, 2, 3, 4, 4, 2, 3, 2, 3, 2];
@@ -171,5 +173,31 @@ test('partite automa contro automa arrivano alla fine senza errori', () => {
     let steps = 0;
     while (game.winner === null && steps < 300) { useBoard(game); playAutoTurn(game); steps += 1; }
     assert.notEqual(game.winner, null);
+  }
+});
+
+test('plancia 4×4: tessere, file e angoli', () => {
+  const s = newGame(seeded(7), 'hotseat', null, 4);
+  assert.equal(s.grid.length, 16);
+  assert.equal(s.board.length, 16);
+  const count = (t) => s.grid.filter((x) => x === t).length;
+  assert.deepEqual([1, 2, 3, 4, 0].map(count), [2, 3, 4, 5, 2]);
+  assert.equal(E.LINES.length, 10);
+  assert.deepEqual(E.CORNERS, [0, 3, 12, 15]);
+  assert.equal(E.neighbors(5).sort((a, b) => a - b).join(), '1,4,6,9');
+  assert.equal(E.coordOf(15), 'D4');
+  assert.ok(E.isEdge(3) && !E.isEdge(5));
+  // tornando a 5×5 tutto si ripristina
+  newGame(seeded(1));
+  assert.equal(E.LINES.length, 28);
+  assert.deepEqual(E.CORNERS, [0, 4, 20, 24]);
+});
+
+test('plancia 4×4: partite automa contro automa finiscono', () => {
+  for (let g = 0; g < 10; g += 1) {
+    const s = newGame(seeded(100 + g), 'hotseat', null, 4);
+    let guard = 0;
+    while (s.winner === null && guard < 300) { useBoard(s); playAutoTurn(s); guard += 1; }
+    assert.notEqual(s.winner, null, `partita ${g} senza vincitore`);
   }
 });
