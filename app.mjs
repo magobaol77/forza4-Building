@@ -4,14 +4,15 @@ import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, te
   canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
 import { cardFace, frameOf, discSvg } from './card-face.mjs';
+import { gameRecord, summarize, toCSV, simulateGame, reasonLabel } from './stats.mjs';
 
-const storageKey = 'quattro-terre-prototipo-r15';
+const storageKey = 'quattro-terre-prototipo-r16';
 const $ = (selector) => document.querySelector(selector);
 let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 15 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 16 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -140,7 +141,7 @@ function renderTurn() {
   const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
   $('#turnPanel').innerHTML = `<div class="turn-player"><span class="player-dot ${color === 1 ? 'indigo' : ''}"></span>${title}</div><div class="turn-step">${coins}Round ${state.turn} · ${PHASES[state.phase]}</div>`;
   const v = viewer();
-  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}Mazzo ${v.deckSide + 1} · ${v.deck.length} nel mazzo · ${v.discard.length} negli scarti${v.trashed.length ? ` · ${v.trashed.length} eliminate` : ''}`;
+  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}mazzo iniziale ${v.deckSide + 1}`;
 }
 function renderHand() {
   if (isOnline()) {
@@ -241,7 +242,7 @@ function renderActions() {
       extra.innerHTML = `<div class="choice-row">${pool.map((item) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(item.key)}" data-choice="${item.id}" data-zoom-key="${item.key}" title="${esc(CARDS[item.key].name)}">${cardFace(item.key)}</button><span class="choice-where">${where(item)}</span></span>`).join('')}</div>`;
     }
   } else if (state.phase === 'purchase') {
-    summary.innerHTML = `Le carte rimaste in mano sono state spese: hai <strong>${state.coins}</strong> monete e <strong>${player().oro}</strong> oro. Compra quante carte vuoi: si usano prima le monete, poi l’oro. Le carte comprate vanno in cima al mazzo. ${state.boughtThisTurn ? '' : 'Se non compri nulla prendi 1 oro.'}`;
+    summary.innerHTML = `Le carte rimaste in mano sono state spese: hai <strong>${state.coins}</strong> monete e <strong>${player().oro}</strong> oro. Compra quante carte vuoi: si usano prima le monete, poi l’oro. Le carte comprate vanno negli scarti. ${state.boughtThisTurn ? '' : 'Se non compri nulla prendi 1 oro.'}`;
     bar.innerHTML = `<button class="secondary-button" type="button" data-action="refresh-market" ${state.coins + player().oro >= REFRESH_COST ? '' : 'disabled'}>Rinnova il mercato<small>${REFRESH_COST} oro</small></button>
       <button class="primary-button" type="button" data-action="finish-purchase">Concludi acquisti</button>`;
   } else if (state.phase === 'end') {
@@ -303,8 +304,126 @@ function render() {
   $('#cardZoom')?.classList.add('hidden');
   const u = $('#undoButton');
   if (u) u.disabled = !history.length || isLocked() || state.winner !== null;
-  renderBoard(); renderTurn(); renderHand(); renderActions(); renderMarket(); renderScore();
+  renderBoard(); renderTurn(); renderResources(); renderHand(); renderActions(); renderMarket(); renderScore();
+  recordIfFinished();
 }
+// ---------- Risorse: mazzo, scarti, oro di entrambi i giocatori
+function renderResources() {
+  const me = isOnline() && online.seat >= 0 ? online.seat : (state.mode === 'automa' ? 0 : state.current);
+  $('#resources').innerHTML = [me, 1 - me].map((seat) => {
+    const p = state.players[seat];
+    const label = seat === me ? (state.mode === 'hotseat' ? `${esc(p.name)} (di turno)` : `Tu · ${esc(p.name)}`) : esc(p.name);
+    return `<div class="res-row ${seat === 1 ? 'indigo' : 'ochre'} ${seat === me ? 'mine' : ''}">
+      <span class="res-who"><span class="player-dot ${seat === 1 ? 'indigo' : ''}"></span>${label}</span>
+      <span class="res-tile" title="Carte nel mazzo"><b>${p.deck.length}</b><small>mazzo</small></span>
+      <button type="button" class="res-tile res-btn" data-pile="${seat}" title="Guarda gli scarti"><b>${p.discard.length}</b><small>scarti</small></button>
+      <span class="res-tile" title="Carte in mano"><b>${p.hand.length}</b><small>mano</small></span>
+      <span class="res-tile oro" title="Oro: si conserva tra i turni"><b>${p.oro}</b><small>oro</small></span>
+      <span class="res-tile" title="Dischi ancora in riserva"><b>${reserveLeft(state.board, seat)}</b><small>dischi</small></span>
+      ${p.trashed.length ? `<span class="res-tile dim" title="Carte eliminate dal mazzo"><b>${p.trashed.length}</b><small>eliminate</small></span>` : ''}
+    </div>`;
+  }).join('');
+}
+$('#resources').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-pile]');
+  if (!btn) return;
+  const p = state.players[Number(btn.dataset.pile)];
+  $('#pileTitle').textContent = `Scarti di ${p.name}`;
+  $('#pileNote').textContent = p.discard.length ? `${p.discard.length} carte. Torneranno nel mazzo quando sarà finito.` : 'Nessuna carta negli scarti.';
+  $('#pileList').innerHTML = p.discard.map((c) => `<div class="list-card"><div class="tcard list f${frameOf(c.key)}" data-zoom-key="${c.key}">${cardFace(c.key)}</div></div>`).join('');
+  $('#pileModal').classList.remove('hidden');
+});
+// ---------- Statistiche delle partite giocate (non le simulazioni)
+const statsKey = 'quattro-terre-statistiche';
+function loadStats() { try { return JSON.parse(localStorage.getItem(statsKey)) || []; } catch { return []; } }
+function recordIfFinished() {
+  if (state.winner === null || state.statsRecorded) return;
+  // Online la registra solo chi ospita o ha creato il tavolo, così non si conta due volte.
+  if (isOnline() && online.seat !== 0) return;
+  state.statsRecorded = true;
+  try { localStorage.setItem(statsKey, JSON.stringify([...loadStats(), gameRecord(state)])); } catch { /* niente statistiche */ }
+  save();
+}
+const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+const fmt = (x) => x.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+function summaryHTML(records, { title = '', withGames = false, withHuman = false } = {}) {
+  const s = summarize(records);
+  if (!s.n) return `<p class="stats-empty">${title ? `<strong>${title}</strong> · ` : ''}Nessuna partita.</p>`;
+  const reasons = Object.entries(s.reasons).sort((a, b) => b[1] - a[1]);
+  const kpi = (big, small) => `<div class="kpi"><b>${big}</b><small>${small}</small></div>`;
+  return `<section class="stats-block">${title ? `<h3>${title}</h3>` : ''}
+    <div class="kpis">${kpi(s.n, s.n === 1 ? 'partita' : 'partite')}${kpi(fmt(s.avgRounds), `round in media (${s.minRounds}–${s.maxRounds})`)}${kpi(pct(s.firstWins, s.n), `vince il primo (${s.firstWins})`)}${kpi(pct(s.n - s.firstWins, s.n), `vince il secondo (${s.n - s.firstWins})`)}${withHuman && s.automaGames ? kpi(pct(s.humanWins, s.automaGames), `vittorie contro l’automa (${s.humanWins}/${s.automaGames})`) : ''}</div>
+    <div class="stats-cols">
+      <div><h4>Modi di vittoria</h4><table class="stats-table"><tbody>${reasons.map(([r, k]) => `<tr><td>${esc(r)}</td><td class="num">${k}</td><td class="num">${pct(k, s.n)}</td></tr>`).join('')}</tbody></table></div>
+      <div><h4>Carte acquistate</h4><table class="stats-table"><thead><tr><th>Carta</th><th class="num">Acquisti</th><th class="num">dal primo</th><th class="num">dal secondo</th><th class="num" title="Quota di acquisti fatti da chi poi ha vinto">da chi vince</th><th class="num">Round medio</th></tr></thead><tbody>${
+        s.cards.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${c.bought}</td><td class="num">${c.byFirst}</td><td class="num">${c.bought - c.byFirst}</td><td class="num">${pct(c.byWinner, c.bought)}</td><td class="num">${fmt(c.avgTurn)}</td></tr>`).join('') || '<tr><td colspan="6">Nessun acquisto.</td></tr>'
+      }</tbody></table></div>
+    </div>
+    ${withGames ? `<h4>Ultime partite</h4><table class="stats-table games"><thead><tr><th>Data</th><th>Modalità</th><th>Plancia</th><th class="num">Round</th><th>Vince</th><th>Modo</th><th class="num">Acquisti</th></tr></thead><tbody>${
+      [...records].reverse().slice(0, 30).map((r) => `<tr><td>${new Date(r.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ hotseat: 'stesso dispositivo', automa: `contro automa (${r.automa})`, online: 'online' }[r.mode] || r.mode}</td><td>${r.size}×${r.size}</td><td class="num">${r.rounds}</td><td>${r.winnerFirst ? 'primo' : 'secondo'} · ${esc(r.winnerName)}</td><td>${esc(reasonLabel(r.reason))}</td><td class="num">${r.purchases.length}</td></tr>`).join('')
+    }</tbody></table>` : ''}
+  </section>`;
+}
+function filteredStats() {
+  const kind = document.querySelector('input[name="statsKind"]:checked').value;
+  const size = Number(document.querySelector('input[name="statsSize"]:checked').value);
+  return loadStats().filter((r) => (kind === 'all' || (kind === 'automa' ? r.mode === 'automa' : r.mode !== 'automa')) && (!size || r.size === size));
+}
+function renderStats() { $('#statsBody').innerHTML = summaryHTML(filteredStats(), { withGames: true, withHuman: true }); $('#statsClear').textContent = 'Cancella tutto'; delete $('#statsClear').dataset.armed; }
+$('#statsButton').addEventListener('click', () => { renderStats(); $('#statsModal').classList.remove('hidden'); });
+document.querySelectorAll('input[name="statsKind"], input[name="statsSize"]').forEach((i) => i.addEventListener('change', renderStats));
+$('#statsExport').addEventListener('click', () => {
+  const records = filteredStats();
+  if (!records.length) { notify('Nessuna partita da esportare.'); return; }
+  const url = URL.createObjectURL(new Blob([toCSV(records)], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `quattro-terre-statistiche-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+$('#statsClear').addEventListener('click', () => {
+  const b = $('#statsClear');
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Conferma: cancella tutte le statistiche'; return; }
+  try { localStorage.removeItem(statsKey); } catch { /* niente */ }
+  renderStats();
+  notify('Statistiche cancellate.');
+});
+// ---------- Simulazione automa contro automa, a blocchi per non bloccare la pagina
+let simRun = null;
+$('#simButton').addEventListener('click', () => $('#simModal').classList.remove('hidden'));
+$('#simRun').addEventListener('click', () => {
+  const total = Math.max(1, Math.min(5000, Math.round(Number($('#simCount').value) || 100)));
+  const choice = document.querySelector('input[name="simSize"]:checked').value;
+  const sizes = choice === 'both' ? [5, 4] : [Number(choice)];
+  const jobs = sizes.flatMap((size) => Array(total).fill(size));
+  const results = { 5: [], 4: [] };
+  const run = { stop: false };
+  simRun = run;
+  const saved = state;
+  $('#simRun').classList.add('hidden'); $('#simStop').classList.remove('hidden'); $('#simProgress').classList.remove('hidden');
+  $('#simBody').innerHTML = '';
+  let done = 0;
+  const finish = () => {
+    state = saved; useBoard(state);
+    $('#simRun').classList.remove('hidden'); $('#simStop').classList.add('hidden'); $('#simProgress').classList.add('hidden');
+    $('#simBody').innerHTML = sizes.map((size) => summaryHTML(results[size], { title: `Plancia ${size}×${size}${run.stop ? ' (interrotta)' : ''}` })).join('');
+    simRun = null;
+  };
+  const step = () => {
+    if (run.stop || done >= jobs.length) { finish(); return; }
+    const until = performance.now() + 40;
+    while (done < jobs.length && performance.now() < until) {
+      const record = simulateGame(jobs[done]);
+      if (record) results[jobs[done]].push(record);
+      done += 1;
+    }
+    useBoard(saved); // la plancia della partita in corso torna attiva tra un blocco e l'altro
+    $('#simProgress i').style.width = `${(done / jobs.length) * 100}%`;
+    $('#simProgress span').textContent = `${done} / ${jobs.length} partite`;
+    setTimeout(step, 0);
+  };
+  step();
+});
+$('#simStop').addEventListener('click', () => { if (simRun) simRun.stop = true; });
 
 // ---------- Flusso
 function showHandoff() {
@@ -700,7 +819,7 @@ document.querySelectorAll('[data-back]').forEach((button) => button.addEventList
 $('#boardBack').addEventListener('click', () => showMenu(pendingMode === 'hotseat' ? 'menuMulti' : 'menuMain'));
 document.querySelectorAll('.size-button[data-size]').forEach((button) => button.addEventListener('click', () => startGame(pendingMode || 'automa', Number(button.dataset.size))));
 document.querySelectorAll('[data-close]').forEach((button) => button.addEventListener('click', () => $(`#${button.dataset.close}`).classList.add('hidden')));
-for (const id of ['cardsModal', 'pnpModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
+for (const id of ['cardsModal', 'pnpModal', 'pileModal', 'statsModal', 'simModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
 // ---------- Le carte: tutti i mazzi da consultare
 const copies = (key) => CARDS[key].supply || 1;
 function deckGroups() {
@@ -767,7 +886,7 @@ $('#closeRules').addEventListener('click', () => $('#rulesModal').classList.add(
 $('#rulesModal').addEventListener('click', (event) => { if (event.target.id === 'rulesModal') $('#rulesModal').classList.add('hidden'); });
 $('#revealButton').addEventListener('click', () => $('#handoff').classList.add('hidden'));
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') { for (const id of ['rulesModal', 'cardsModal', 'pnpModal']) $(`#${id}`).classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
+  if (event.key === 'Escape') { for (const id of ['rulesModal', 'cardsModal', 'pnpModal', 'pileModal', 'statsModal']) $(`#${id}`).classList.add('hidden'); if (attackMode) { attackMode = false; render(); } }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.target.closest('input')) { event.preventDefault(); undo(); }
 });
 $('#pieceLegend').innerHTML = `<span>${discSvg(0, 'mini')}${discSvg(1, 'mini')} disco: controlla chi sta in cima</span>`;

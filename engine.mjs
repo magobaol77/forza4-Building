@@ -195,7 +195,7 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5) {
   const state = {
-    version: 15, mode, nextId: 1, secret: 0,
+    version: 16, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -206,7 +206,7 @@ export function newGame(random = Math.random, mode = 'hotseat', grid = null, siz
     })),
     current: random() < 0.5 ? 0 : 1, first: null, turn: 1,
     phase: 'actions', t: freshTurn(), build: null, pending: [], effect: null, coins: 0,
-    winner: null, winningLine: null, endReason: null, log: [],
+    winner: null, winningLine: null, endReason: null, log: [], purchases: [],
   };
   useBoard(state);
   state.first = state.current;
@@ -624,11 +624,12 @@ export function buy(state, key) {
   if (!state.market.includes(key)) throw new Error('Carta non disponibile nel mercato.');
   const player = me(state);
   pay(state, CARDS[key].cost);
-  player.deck.push(newCard(state, key));
+  player.discard.push(newCard(state, key));
+  (state.purchases ||= []).push({ seat: state.current, first: state.current === state.first, key, turn: state.turn });
   state.market.splice(state.market.indexOf(key), 1);
   refillMarket(state);
   state.boughtThisTurn = true;
-  log(state, `${player.name} acquista ${CARDS[key].name} per ${CARDS[key].cost}: va in cima al mazzo.`);
+  log(state, `${player.name} acquista ${CARDS[key].name} per ${CARDS[key].cost}: va negli scarti.`);
   return state;
 }
 export function refreshMarket(state) {

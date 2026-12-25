@@ -41,6 +41,7 @@
         <section class="play-panel" aria-label="Turno e carte">
           <div id="turnPanel" class="turn-panel"></div>
           <div class="hand-header"><div><div class="eyebrow">LA TUA MANO</div><h2>Carte disponibili</h2></div><div id="deckInfo" class="deck-info"></div></div>
+          <div id="resources" class="resources" aria-label="Risorse dei giocatori"></div>
           <div id="hand" class="hand"></div>
           <div id="selectionSummary" class="selection-summary"></div>
           <div id="effectChoices"></div>
@@ -66,6 +67,8 @@
             <button type="button" class="mode-button" data-menu="multi"><strong>Multiplayer</strong><span>Due giocatori sullo stesso dispositivo oppure online.</span></button>
             <button type="button" class="mode-button" id="cardsButton"><strong>Le carte</strong><span>Mazzi iniziali, mercato e Sabotatori, per controllarle tutte.</span></button>
             <button type="button" class="mode-button" id="pnpButton"><strong>Print &amp; play</strong><span>Tutte le carte pronte da stampare o salvare in PDF.</span></button>
+            <button type="button" class="mode-button" id="simButton"><strong>Simulazione</strong><span>Fai giocare tra loro gli automi per quante partite vuoi.</span></button>
+            <button type="button" class="mode-button" id="statsButton"><strong>Statistiche</strong><span>Le partite giocate su questo dispositivo: round, vincitori, vittorie, acquisti.</span></button>
           </div>
         </div>
         <div id="menuMulti" class="menu-step hidden">
@@ -104,6 +107,31 @@
     <div id="cardsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cardsTitle">
       <div class="overlay-card cards-card"><button class="modal-close" data-close="cardsModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">MAZZO v1.10</div><h2 id="cardsTitle">Tutte le carte</h2><p>Passa sopra una carta per ingrandirla. Il numero indica quante copie ci sono.</p><div id="cardsList"></div></div>
     </div>
+    <div id="pileModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pileTitle">
+      <div class="overlay-card cards-card"><button class="modal-close" data-close="pileModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow" id="pileEyebrow">SCARTI</div><h2 id="pileTitle">Scarti</h2><p id="pileNote"></p><div id="pileList" class="cards-grid"></div></div>
+    </div>
+    <div id="statsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="overlay-card cards-card"><button class="modal-close" data-close="statsModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">STATISTICHE · PARTITE GIOCATE SU QUESTO DISPOSITIVO</div><h2 id="statsTitle">Statistiche</h2>
+        <div class="stats-filters">
+          <div class="seg" role="radiogroup" aria-label="Tipo di partita"><label><input type="radio" name="statsKind" value="all" checked /> Tutte</label><label><input type="radio" name="statsKind" value="human" /> Solo giocatori</label><label><input type="radio" name="statsKind" value="automa" /> Contro l’automa</label></div>
+          <div class="seg" role="radiogroup" aria-label="Plancia"><label><input type="radio" name="statsSize" value="0" checked /> Ogni plancia</label><label><input type="radio" name="statsSize" value="5" /> 5×5</label><label><input type="radio" name="statsSize" value="4" /> 4×4</label></div>
+          <span class="stats-actions"><button id="statsExport" class="secondary-button" type="button">Esporta CSV</button><button id="statsClear" class="subtle-danger" type="button">Cancella tutto</button></span>
+        </div>
+        <div id="statsBody"></div>
+      </div>
+    </div>
+    <div id="simModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+      <div class="overlay-card cards-card"><button class="modal-close" data-close="simModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">SIMULAZIONE · AUTOMA CONTRO AUTOMA</div><h2 id="simTitle">Simulazione</h2>
+        <p>Le partite simulate non entrano nelle statistiche dei giocatori.</p>
+        <div class="stats-filters">
+          <label class="sim-count">Partite <input id="simCount" type="number" min="1" max="5000" step="10" value="100" /></label>
+          <div class="seg" role="radiogroup" aria-label="Plancia"><label><input type="radio" name="simSize" value="5" checked /> 5×5</label><label><input type="radio" name="simSize" value="4" /> 4×4</label><label><input type="radio" name="simSize" value="both" /> Entrambe</label></div>
+          <span class="stats-actions"><button id="simRun" class="primary-button" type="button">Avvia</button><button id="simStop" class="secondary-button hidden" type="button">Ferma</button></span>
+        </div>
+        <div id="simProgress" class="sim-progress hidden"><i></i><span></span></div>
+        <div id="simBody"></div>
+      </div>
+    </div>
     <div id="pnpModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pnpTitle">
       <div class="overlay-card"><button class="modal-close" data-close="pnpModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">PRINT &amp; PLAY · MAZZO v1.10</div><h2 id="pnpTitle">Stampa le carte</h2>
         <p id="pnpSummary"></p>
@@ -125,7 +153,7 @@
           <p><strong>Permanenti.</strong> Biblioteca e Tesoreria si mettono a tavola e restano sempre in gioco: danno il loro effetto subito e poi all’inizio di ogni tuo turno.</p>
           <p><strong>Carte Vittoria.</strong> Reggia, Torri di confine e Mura valgono nel turno in cui le giochi: vinci a fine turno anche con un tris (Reggia, solo se hai almeno 7 oro), con 3 angoli (Torri) o con 4 territori collegati in orizzontale o verticale (Mura). Il player aid mostra chi le possiede.</p>
           <p><strong>Effetti sulla plancia.</strong> Sobillatore: togli il disco in cima a una pila. Mulattiere: sposta un tuo disco in cima a una pila in un territorio vicino vuoto. Esattore: sposta un disco avversario in cima a una pila in un territorio vicino, anche sopra altri dischi. Tuttofare: metti 2 (o 3) dischi della tua riserva in cima a un territorio che controlli, oltre al piazzamento normale.</p>
-          <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno in cima al mazzo. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
+          <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno negli scarti. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
           <p><strong>3. Fine turno.</strong> Si controlla la vittoria, poi scarti tutto e peschi 5 carte.</p>
           <p><strong>Annulla.</strong> Il tasto ↶ (o Ctrl+Z) torna indietro di un’azione nel tuo turno. Non funziona dopo aver pescato o guardato carte.</p>
           <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.10.xlsx» tramite sync_cards.py.</p>
