@@ -219,3 +219,41 @@ body{background:
   .pnp-empty{width:63mm;height:88mm}
 }
 .setup-card .mode-options{grid-template-columns:1fr 1fr}@media(max-width:650px){.setup-card .mode-options{grid-template-columns:1fr}}
+/* v0.15 · risorse, statistiche, simulazione */
+.resources{display:grid;gap:8px;margin:4px 0 14px}
+.res-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:#f6f1e6;border:1px solid #e4dccb}
+.res-row.mine{background:#fff;border-width:2px}
+.res-row.ochre.mine{border-color:#d58a45}.res-row.indigo.mine{border-color:#6577c4}
+.res-who{display:flex;align-items:center;gap:7px;font-weight:800;color:#263d32;min-width:150px;font-size:14px}
+.res-tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:5px 8px;border-radius:10px;background:#eef1ea;border:1px solid #dbe2d6;line-height:1.05;color:#263d32;font:inherit}
+.res-row:not(.mine) .res-tile{min-width:50px;padding:3px 7px}
+.res-tile b{font:700 22px Fraunces,Georgia,serif}.res-row:not(.mine) .res-tile b{font-size:17px}
+.res-tile small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#6b7b70;font-weight:700}
+.res-tile.oro{background:#fbefc9;border-color:#e6c768}.res-tile.oro b{color:#8a5d06}
+.res-tile.dim{opacity:.7}
+.res-btn{cursor:pointer}.res-btn:hover{background:#e2ead9;border-color:#9bb38d}
+.stats-filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:10px 0 6px}
+.seg{display:flex;border:1px solid #d6dccd;border-radius:999px;overflow:hidden;font-size:13px;font-weight:700}
+.seg label{display:flex;gap:5px;align-items:center;padding:6px 12px;cursor:pointer;color:#456152}
+.seg label:has(input:checked){background:#263d31;color:#fff}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.stats-actions{display:flex;gap:8px;margin-left:auto}
+.subtle-danger{border:1px solid #d9b2a6;background:#fff;color:#a2452b;border-radius:999px;padding:8px 14px;font-weight:700}
+.sim-count{display:flex;gap:8px;align-items:center;font-weight:700;color:#456152}
+.sim-count input{width:90px;padding:7px 10px;border:1px solid #cdd6c6;border-radius:10px;font:inherit}
+.sim-progress{position:relative;height:26px;border-radius:999px;background:#eef1ea;overflow:hidden;margin:10px 0}
+.sim-progress i{position:absolute;inset:0 auto 0 0;width:0;background:#9bc28c;transition:width .2s}
+.sim-progress span{position:relative;display:block;text-align:center;line-height:26px;font-size:13px;font-weight:700;color:#263d32}
+.stats-block{margin-top:16px}
+.stats-block h3{font:600 22px Fraunces,Georgia,serif;color:#263d32;margin:10px 0}
+.stats-block h4{margin:16px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6b7b70}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#f6f1e6;border-radius:14px;padding:12px 14px}.kpi b{display:block;font:700 28px Fraunces,Georgia,serif;color:#263d32}.kpi small{color:#6b7b70;font-weight:600}
+.stats-cols{display:grid;grid-template-columns:minmax(220px,1fr) 2.2fr;gap:22px}
+@media(max-width:800px){.stats-cols{grid-template-columns:1fr}}
+.stats-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.stats-table th,.stats-table td{padding:5px 8px;border-bottom:1px solid #ece6d9;text-align:left}
+.stats-table th{font-size:12px;color:#6b7b70}
+.stats-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.stats-empty{color:#6b7b70;margin:14px 0}
+#pileList{margin-top:12px}

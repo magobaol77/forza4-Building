@@ -133,13 +133,14 @@ test('vittorie dei permanenti: tris, 4 collegati, 3 angoli', () => {
   assert.equal(winningShape(h.board, 0).reason, 'dischi finiti');
 });
 
-test('acquisti in cima al mazzo e rinnovo del mercato', () => {
+test('acquisti negli scarti, registro acquisti e rinnovo del mercato', () => {
   const g = fresh();
   give(g); toPurchase(g);
   g.coins = 99;
   const key = g.market[0];
   buy(g, key);
-  assert.equal(g.players[0].deck.at(-1).key, key);
+  assert.equal(g.players[0].discard.at(-1).key, key);
+  assert.deepEqual(g.purchases.at(-1), { seat: g.current, first: g.current === g.first, key, turn: g.turn });
   const before = [...g.market];
   refreshMarket(g);
   assert.equal(g.market.length, 5);
@@ -200,4 +201,19 @@ test('plancia 4×4: partite automa contro automa finiscono', () => {
     while (s.winner === null && guard < 300) { useBoard(s); playAutoTurn(s); guard += 1; }
     assert.notEqual(s.winner, null, `partita ${g} senza vincitore`);
   }
+});
+
+test('statistiche: record, riepilogo e CSV', async () => {
+  const { simulateGame, summarize, toCSV } = await import('./stats.mjs');
+  const records = [simulateGame(5, seeded(3)), simulateGame(4, seeded(4))].filter(Boolean);
+  assert.equal(records.length, 2);
+  assert.equal(records[1].size, 4);
+  assert.ok(records.every((r) => r.rounds > 0 && r.reason && Array.isArray(r.purchases)));
+  const s = summarize(records);
+  assert.equal(s.n, 2);
+  assert.equal(Object.values(s.reasons).reduce((a, b) => a + b, 0), 2);
+  assert.equal(s.cards.reduce((a, c) => a + c.bought, 0), records.reduce((a, r) => a + r.purchases.length, 0));
+  const csv = toCSV(records);
+  assert.equal(csv.split('\r\n').length, 3);
+  assert.ok(csv.startsWith('\ufeffdata;'));
 });
