@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da mazzo110.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.11.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -740,21 +740,19 @@ const STARTER_CARDS = {
    "1": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 0.45
  },
  "sa03": {
-  "name": "Pastore",
-  "type": "Icone",
-  "icons": {
-   "1": 1
-  },
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -763,7 +761,7 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 0.75
  },
  "sa04": {
   "name": "Vignaiolo",
@@ -814,29 +812,27 @@ const STARTER_CARDS = {
   "value": 1.4
  },
  "sa07": {
-  "name": "Taglialegna",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 0,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.65
- },
- "sa08": {
   "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
-  "coins": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.5
+ },
+ "sa08": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
@@ -846,7 +842,7 @@ const STARTER_CARDS = {
   "value": 0.75
  },
  "sa09": {
-  "name": "Esploratore",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -854,15 +850,15 @@ const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "DRAW_EDGE"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "pesca 1 carta per ogni territorio che controlli sul bordo",
+  "text": "Ottieni 1 oro",
   "value": 3.25
  },
  "sa10": {
-  "name": "Mercante di legname",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -870,14 +866,30 @@ const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "ORO_FOREST"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "ottieni 1 oro per ogni foresta che controlli",
+  "text": "Ottieni 1 oro",
   "value": 2.25
  },
  "sb01": {
+  "name": "Pastore",
+  "type": "Icone",
+  "icons": {
+   "1": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.2
+ },
+ "sb02": {
   "name": "Pastore",
   "type": "Icone",
   "icons": {
@@ -893,12 +905,10 @@ const STARTER_CARDS = {
   "text": "",
   "value": 0.45
  },
- "sb02": {
-  "name": "Vignaiolo",
-  "type": "Icone",
-  "icons": {
-   "2": 1
-  },
+ "sb03": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -907,9 +917,9 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 0.75
  },
- "sb03": {
+ "sb04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -925,7 +935,23 @@ const STARTER_CARDS = {
   "text": "",
   "value": 0.55
  },
- "sb04": {
+ "sb05": {
+  "name": "Vignaiolo",
+  "type": "Icone",
+  "icons": {
+   "2": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.3
+ },
+ "sb06": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
@@ -940,38 +966,6 @@ const STARTER_CARDS = {
   "shields": 0,
   "text": "",
   "value": 1.4
- },
- "sb05": {
-  "name": "Taglialegna",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 0,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.65
- },
- "sb06": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
  },
  "sb07": {
   "name": "Contadino",
@@ -990,11 +984,9 @@ const STARTER_CARDS = {
   "value": 1.5
  },
  "sb08": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -1003,10 +995,10 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 0.75
  },
  "sb09": {
-  "name": "Mercante di vino",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -1014,15 +1006,15 @@ const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "ORO_HILL"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "ottieni 1 oro per ogni collina che controlli",
-  "value": 2.5
+  "text": "Ottieni 1 oro",
+  "value": 3.25
  },
  "sb10": {
-  "name": "Barcaiolo",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -1030,12 +1022,12 @@ const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "DRAW_LAKE"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "pesca 1 carta per ogni territorio che controlli adiacente a un lago",
-  "value": 1.84
+  "text": "Ottieni 1 oro",
+  "value": 2.25
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1057,17 +1049,8 @@ const JUNK_CARDS = {
  }
 };
 const EFFECTS = {
- "DRAW_EDGE": {
-  "name": "Pesca"
- },
- "ORO_FOREST": {
-  "name": "Oro"
- },
- "ORO_HILL": {
-  "name": "Oro"
- },
- "DRAW_LAKE": {
-  "name": "Pesca"
+ "ORO1": {
+  "name": "Oro 1"
  },
  "ELIMINA1": {
   "name": "Elimina 1"
@@ -1086,9 +1069,6 @@ const EFFECTS = {
  },
  "SCRUTA": {
   "name": "Scruta"
- },
- "ORO1": {
-  "name": "Oro 1"
  },
  "ORO2": {
   "name": "Oro 2"
@@ -2248,6 +2228,8 @@ const SHEET = {
   Levatrice: ['S', 1, 'castano', false, 'fazzoletto', '#f4efe4', '#8a9ab0', true, 'neonato', 'nessuno'],
   Cambiavalute: ['S', 2, 'nero', true, 'basco', '#3a2a18', '#4a3a6a', false, 'bilancia', 'monete'],
   Mercante: ['S', 0, 'castano', true, 'tesa', '#7a3b2e', '#a4554a', false, 'borsa', 'nessuno'],
+  Garzone: ['S', 1, 'castano', false, 'berretto', '#8a6a4a', '#c9b48a', false, 'sacco', 'nessuno'],
+  "Cercatore d'oro": ['S', 1, 'grigio', true, 'tesa', '#6b5a3a', '#8a6a3a', false, 'pala', 'monete'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
 };
@@ -2586,7 +2568,7 @@ function renderTurn() {
   const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
   $('#turnPanel').innerHTML = `<div class="turn-player"><span class="player-dot ${color === 1 ? 'indigo' : ''}"></span>${title}</div><div class="turn-step">${coins}Round ${state.turn} · ${PHASES[state.phase]}</div>`;
   const v = viewer();
-  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}mazzo iniziale ${v.deckSide + 1}`;
+  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}${sameStarters() ? 'mazzo iniziale' : `mazzo iniziale ${v.deckSide + 1}`}`;
 }
 function renderHand() {
   if (isOnline()) {
@@ -2734,7 +2716,7 @@ function renderTables(attackable) {
 const AID_CODES = WIN_CODES.filter((code) => Object.values(CARDS).some((c) => c.supply && c.effects.includes(code)));
 function renderScore() {
   const attackable = currentAttackTargets();
-  $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)} <span class="deck-tag">mazzo ${p.deckSide + 1}</span></div>
+  $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)}${sameStarters() ? '' : ` <span class="deck-tag">mazzo ${p.deckSide + 1}</span>`}</div>
     <span>${discSvg(index, 'mini')} ${reserveLeft(state.board, index)}/${DISCS} dischi in riserva · ⬢ ${p.oro} oro</span>
     ${p.table.length ? `<span>${p.table.length} ${p.table.length === 1 ? 'permanente' : 'permanenti'} a tavola</span>` : ''}</div></div>`).join('');
   renderTables(attackable);
@@ -3267,11 +3249,17 @@ document.querySelectorAll('[data-close]').forEach((button) => button.addEventLis
 for (const id of ['cardsModal', 'pnpModal', 'pileModal', 'statsModal', 'simModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
 // ---------- Le carte: tutti i mazzi da consultare
 const copies = (key) => CARDS[key].supply || 1;
-function deckGroups() {
+// Se i due mazzi iniziali hanno le stesse carte, nell'elenco ne mostro uno solo.
+const faceSig = (deck) => deck.map((k) => JSON.stringify(CARDS[k])).sort().join('|');
+const sameStarters = () => faceSig(STARTER_DECKS[0]) === faceSig(STARTER_DECKS[1]);
+function deckGroups(forPrint = false) {
   const byCost = [...MARKET_KEYS].sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name));
   return [
-    { title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] },
-    { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] },
+    ...(sameStarters() && !forPrint
+      ? [{ title: 'Mazzo iniziale', note: 'uguale per i due giocatori', keys: STARTER_DECKS[0] }]
+      : sameStarters()
+        ? [{ title: 'Mazzo iniziale · giocatore 1', note: '', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale · giocatore 2', note: '', keys: STARTER_DECKS[1] }]
+        : [{ title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] }]),
     { title: 'Mercato', note: 'in ordine di costo', keys: byCost },
     ...(JUNK_KEY ? [{ title: 'Sabotatori', note: 'entrano nel mazzo dell’avversario', keys: [JUNK_KEY] }] : []),
   ];
@@ -3296,7 +3284,7 @@ $('#cardsButton').addEventListener('click', () => { renderCardsList(); $('#cards
 // ---------- Print & play: fogli A4 con 9 carte 63×88 mm, generati dalle carte attuali
 function pnpPages(withBacks) {
   const pages = [];
-  for (const g of deckGroups()) {
+  for (const g of deckGroups(true)) {
     const list = g.keys.flatMap((key) => Array(copies(key)).fill(key));
     for (let i = 0; i < list.length; i += 9) {
       const chunk = list.slice(i, i + 9);
@@ -3313,15 +3301,15 @@ function pnpPages(withBacks) {
   }
   return pages;
 }
-function cardCount() { return deckGroups().reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
+function cardCount() { return deckGroups(true).reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
 $('#pnpButton').addEventListener('click', () => {
   const pages = pnpPages(false).length;
-  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: mazzo iniziale 1, mazzo iniziale 2, mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
+  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: i due mazzi iniziali, il mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
   $('#pnpModal').classList.remove('hidden');
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.10 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.11 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
