@@ -131,6 +131,7 @@ const SHEET = {
   Mercante: ['S', 0, 'castano', true, 'tesa', '#7a3b2e', '#a4554a', false, 'borsa', 'nessuno'],
   Garzone: ['S', 1, 'castano', false, 'berretto', '#8a6a4a', '#c9b48a', false, 'sacco', 'nessuno'],
   "Cercatore d'oro": ['S', 1, 'grigio', true, 'tesa', '#6b5a3a', '#8a6a3a', false, 'pala', 'monete'],
+  Esploratore: ['J', 1, 'rosso', true, 'piuma', '#5a6b3a', '#7a5a3a', false, 'bastone', 'monete'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
 };

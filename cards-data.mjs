@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.12.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.13.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -705,30 +705,14 @@ export const MARKET_CARDS = {
    "L": 1
   },
   "swords": 0,
-  "coins": 1,
-  "cost": 1,
+  "coins": 2,
+  "cost": 4,
   "supply": 3,
   "effects": [],
   "permanent": false,
   "shields": 0,
-  "text": "1 icona Lago: piazza 1 disco su un lago vuoto",
-  "value": 1.75
- },
- "m45": {
-  "name": "Traghettatore",
-  "type": "Icone",
-  "icons": {
-   "L": 2
-  },
-  "swords": 0,
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "2 icone Lago: copri il disco dell’avversario su un lago, oppure piazza su un lago vuoto",
-  "value": 3.5
+  "text": "1 icona Lago: piazza 1 disco su un lago vuoto; con 2 icone copri il disco dell’avversario",
+  "value": 3.75
  }
 };
 export const STARTER_CARDS = {
@@ -873,7 +857,7 @@ export const STARTER_CARDS = {
   "value": 3.25
  },
  "sa10": {
-  "name": "Cercatore d'oro",
+  "name": "Esploratore",
   "type": "Speciale",
   "icons": {
    "J": 1
@@ -1031,7 +1015,7 @@ export const STARTER_CARDS = {
   "value": 3.25
  },
  "sb10": {
-  "name": "Cercatore d'oro",
+  "name": "Esploratore",
   "type": "Speciale",
   "icons": {
    "J": 1

@@ -113,7 +113,9 @@ test('carte nuove: tuttofare, Esattore, effetto lago, icone Lago', () => {
   playSpecial(h, give(h, barca)[0]);
   assert.equal(h.players[0].hand.length, 2);
   // Icone Lago: 1 icona su un lago vuoto; per coprire il disco dell'avversario ne servono 2.
-  const barcaiolo = keyWith((c) => c.icons.L === 1), traghettatore = keyWith((c) => c.icons.L === 2);
+  const barcaiolo = keyWith((c) => c.icons.L === 1);
+  // Nel mazzo v1.13 non c'è più una carta con 2 icone Lago: per coprire servono due Barcaioli.
+  const traghettatore = barcaiolo;
   const l = fresh();
   deploy(l, give(l, barcaiolo), 2);
   buildAction(l, 'place');
@@ -127,7 +129,7 @@ test('carte nuove: tuttofare, Esattore, effetto lago, icone Lago', () => {
   assert.equal(E.buildOptions(m)[0].enabled, false);
   const o = fresh();
   put(o, 11, 1);
-  deploy(o, give(o, traghettatore), 11);
+  deploy(o, give(o, barcaiolo, barcaiolo), 11);
   buildAction(o, 'place');
   assert.deepEqual(o.board[11].stack, [1, 0]);
   const q = fresh();

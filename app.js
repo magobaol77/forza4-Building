@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.12.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.13.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -706,30 +706,14 @@ const MARKET_CARDS = {
    "L": 1
   },
   "swords": 0,
-  "coins": 1,
-  "cost": 1,
+  "coins": 2,
+  "cost": 4,
   "supply": 3,
   "effects": [],
   "permanent": false,
   "shields": 0,
-  "text": "1 icona Lago: piazza 1 disco su un lago vuoto",
-  "value": 1.75
- },
- "m45": {
-  "name": "Traghettatore",
-  "type": "Icone",
-  "icons": {
-   "L": 2
-  },
-  "swords": 0,
-  "coins": 2,
-  "cost": 4,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "2 icone Lago: copri il disco dell’avversario su un lago, oppure piazza su un lago vuoto",
-  "value": 3.5
+  "text": "1 icona Lago: piazza 1 disco su un lago vuoto; con 2 icone copri il disco dell’avversario",
+  "value": 3.75
  }
 };
 const STARTER_CARDS = {
@@ -874,7 +858,7 @@ const STARTER_CARDS = {
   "value": 3.25
  },
  "sa10": {
-  "name": "Cercatore d'oro",
+  "name": "Esploratore",
   "type": "Speciale",
   "icons": {
    "J": 1
@@ -1032,7 +1016,7 @@ const STARTER_CARDS = {
   "value": 3.25
  },
  "sb10": {
-  "name": "Cercatore d'oro",
+  "name": "Esploratore",
   "type": "Speciale",
   "icons": {
    "J": 1
@@ -2265,6 +2249,7 @@ const SHEET = {
   Mercante: ['S', 0, 'castano', true, 'tesa', '#7a3b2e', '#a4554a', false, 'borsa', 'nessuno'],
   Garzone: ['S', 1, 'castano', false, 'berretto', '#8a6a4a', '#c9b48a', false, 'sacco', 'nessuno'],
   "Cercatore d'oro": ['S', 1, 'grigio', true, 'tesa', '#6b5a3a', '#8a6a3a', false, 'pala', 'monete'],
+  Esploratore: ['J', 1, 'rosso', true, 'piuma', '#5a6b3a', '#7a5a3a', false, 'bastone', 'monete'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
 };
@@ -3349,7 +3334,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.12 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.13 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
