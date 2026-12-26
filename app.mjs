@@ -141,7 +141,7 @@ function renderTurn() {
   const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
   $('#turnPanel').innerHTML = `<div class="turn-player"><span class="player-dot ${color === 1 ? 'indigo' : ''}"></span>${title}</div><div class="turn-step">${coins}Round ${state.turn} · ${PHASES[state.phase]}</div>`;
   const v = viewer();
-  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}mazzo iniziale ${v.deckSide + 1}`;
+  $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}${sameStarters() ? 'mazzo iniziale' : `mazzo iniziale ${v.deckSide + 1}`}`;
 }
 function renderHand() {
   if (isOnline()) {
@@ -289,7 +289,7 @@ function renderTables(attackable) {
 const AID_CODES = WIN_CODES.filter((code) => Object.values(CARDS).some((c) => c.supply && c.effects.includes(code)));
 function renderScore() {
   const attackable = currentAttackTargets();
-  $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)} <span class="deck-tag">mazzo ${p.deckSide + 1}</span></div>
+  $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)}${sameStarters() ? '' : ` <span class="deck-tag">mazzo ${p.deckSide + 1}</span>`}</div>
     <span>${discSvg(index, 'mini')} ${reserveLeft(state.board, index)}/${DISCS} dischi in riserva · ⬢ ${p.oro} oro</span>
     ${p.table.length ? `<span>${p.table.length} ${p.table.length === 1 ? 'permanente' : 'permanenti'} a tavola</span>` : ''}</div></div>`).join('');
   renderTables(attackable);
@@ -822,11 +822,17 @@ document.querySelectorAll('[data-close]').forEach((button) => button.addEventLis
 for (const id of ['cardsModal', 'pnpModal', 'pileModal', 'statsModal', 'simModal']) $(`#${id}`).addEventListener('click', (event) => { if (event.target.id === id) $(`#${id}`).classList.add('hidden'); });
 // ---------- Le carte: tutti i mazzi da consultare
 const copies = (key) => CARDS[key].supply || 1;
-function deckGroups() {
+// Se i due mazzi iniziali hanno le stesse carte, nell'elenco ne mostro uno solo.
+const faceSig = (deck) => deck.map((k) => JSON.stringify(CARDS[k])).sort().join('|');
+const sameStarters = () => faceSig(STARTER_DECKS[0]) === faceSig(STARTER_DECKS[1]);
+function deckGroups(forPrint = false) {
   const byCost = [...MARKET_KEYS].sort((a, b) => CARDS[a].cost - CARDS[b].cost || CARDS[a].name.localeCompare(CARDS[b].name));
   return [
-    { title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] },
-    { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] },
+    ...(sameStarters() && !forPrint
+      ? [{ title: 'Mazzo iniziale', note: 'uguale per i due giocatori', keys: STARTER_DECKS[0] }]
+      : sameStarters()
+        ? [{ title: 'Mazzo iniziale · giocatore 1', note: '', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale · giocatore 2', note: '', keys: STARTER_DECKS[1] }]
+        : [{ title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] }]),
     { title: 'Mercato', note: 'in ordine di costo', keys: byCost },
     ...(JUNK_KEY ? [{ title: 'Sabotatori', note: 'entrano nel mazzo dell’avversario', keys: [JUNK_KEY] }] : []),
   ];
@@ -851,7 +857,7 @@ $('#cardsButton').addEventListener('click', () => { renderCardsList(); $('#cards
 // ---------- Print & play: fogli A4 con 9 carte 63×88 mm, generati dalle carte attuali
 function pnpPages(withBacks) {
   const pages = [];
-  for (const g of deckGroups()) {
+  for (const g of deckGroups(true)) {
     const list = g.keys.flatMap((key) => Array(copies(key)).fill(key));
     for (let i = 0; i < list.length; i += 9) {
       const chunk = list.slice(i, i + 9);
@@ -868,15 +874,15 @@ function pnpPages(withBacks) {
   }
   return pages;
 }
-function cardCount() { return deckGroups().reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
+function cardCount() { return deckGroups(true).reduce((sum, g) => sum + g.keys.reduce((n, key) => n + copies(key), 0), 0); }
 $('#pnpButton').addEventListener('click', () => {
   const pages = pnpPages(false).length;
-  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: mazzo iniziale 1, mazzo iniziale 2, mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
+  $('#pnpSummary').textContent = `${cardCount()} carte su ${pages} fogli: i due mazzi iniziali, il mercato e Sabotatori, ciascuno a partire da un foglio nuovo.`;
   $('#pnpModal').classList.remove('hidden');
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.10 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.11 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
