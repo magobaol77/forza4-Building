@@ -51,7 +51,9 @@ test('costo crescente e lago vietato al piazzamento normale', () => {
 
 test('Pescatore: un disco sul lago e niente piazzamento; il lago occupato conta nelle file', () => {
   const g = fresh();
-  const ids = give(g, keyFx('LAGO'), icon(1, 1));
+  // Il vecchio Pescatore non è più nel mazzo: l'effetto resta nel motore e lo provo con una carta di prova.
+  CARDS.prova_pescatore = { name: 'Prova pescatore', type: 'Speciale', icons: {}, coins: 0, cost: 0, supply: 0, effects: ['LAGO'], text: '' };
+  const ids = give(g, 'prova_pescatore', icon(1, 1));
   playSpecial(g, ids[0]);
   assert.deepEqual(effectTargets(g), [2, 11, 12]);
   chooseTarget(g, 2);
@@ -263,4 +265,28 @@ test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
   assert.equal(E.placeCost(g.board, cells[0]), 2);
   for (let t = 0; t < 400 && g.winner === null; t += 1) { useBoard(g); playAutoTurn(g); }
   assert.notEqual(g.winner, null);
+});
+
+test('carte terreno e carte Borgo del mercato v1.14', () => {
+  const g = fresh();
+  for (const i of [3, 4, 9]) put(g, i, 0);   // territori controllati dal giocatore 0
+  const fattore = keyFx('ORO_FIELD');
+  const campi = [3, 4, 9].filter((i) => E.terrainAt(i) === 4).length;
+  const before = g.players[0].oro;
+  playSpecial(g, give(g, fattore)[0]);
+  assert.equal(g.players[0].oro, before + campi);
+  // Capomastro: Borgo solo su territori vuoti, mai sui laghi.
+  const h = fresh();
+  put(h, 6, 1);
+  playSpecial(h, give(h, keyFx('BORGO'))[0]);
+  const targets = effectTargets(h);
+  assert.ok(!targets.includes(6) && !targets.includes(2) && targets.includes(0));
+  chooseTarget(h, 0);
+  assert.deepEqual(h.board[0].stack, [E.NEUTRAL]);
+  // Tribuno: Borgo sopra un disco dell'avversario.
+  playSpecial(h, give(h, keyFx('BORGO_TOP'))[0]);
+  assert.deepEqual(effectTargets(h), [6]);
+  chooseTarget(h, 6);
+  assert.deepEqual(h.board[6].stack, [1, E.NEUTRAL]);
+  assert.equal(topOf(h.board[6]), E.NEUTRAL);
 });

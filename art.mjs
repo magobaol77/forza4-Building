@@ -132,6 +132,12 @@ const SHEET = {
   Garzone: ['S', 1, 'castano', false, 'berretto', '#8a6a4a', '#c9b48a', false, 'sacco', 'nessuno'],
   "Cercatore d'oro": ['S', 1, 'grigio', true, 'tesa', '#6b5a3a', '#8a6a3a', false, 'pala', 'monete'],
   Esploratore: ['J', 1, 'rosso', true, 'piuma', '#5a6b3a', '#7a5a3a', false, 'bastone', 'monete'],
+  Pescatore: [0, 1, 'castano', true, 'tesa', '#4a6a7a', '#6b8a9a', false, 'laccio', 'barca'],
+  Eremita: [1, 2, 'grigio', true, 'nessuno', '#6b5a44', '#8a7a5a', false, 'bastone', 'pietre'],
+  Oste: [2, 1, 'castano', true, 'nessuno', '#7a3b2e', '#f0ead8', false, 'botte', 'nessuno'],
+  'Mercante di legname': [3, 0, 'nero', true, 'tesa', '#5a4a36', '#7a6a4a', false, 'ascia', 'monete'],
+  Fattore: [4, 1, 'biondo', true, 'paglia', '#8a6a3a', '#c9a45a', false, 'forcone', 'monete'],
+  Tribuno: ['S', 2, 'nero', true, 'nessuno', '#7a2e2e', '#a4554a', false, 'lettera', 'nessuno'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
 };

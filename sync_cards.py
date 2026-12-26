@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.12, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.14, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -30,6 +30,8 @@ book = openpyxl.load_workbook(source, data_only=True)
 
 # Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
 SPECIAL = [
+    ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
+    ('oro per ogni campo', 'ORO_FIELD'),
     ('pesca 1 carta per ogni collina', 'DRAW_HILL'),
     ('sul bordo', 'DRAW_EDGE'),
     ('adiacente a un lago', 'DRAW_LAKE'),
@@ -58,7 +60,7 @@ SPECIAL = [
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
-         'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro',
+         'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
          'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria',
          'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento'}
@@ -93,7 +95,7 @@ def tables(sheet):
         r += 1
 
 def icons(row):
-    keys = {'Montagna': '1', 'Collina': '2', 'Foresta': '3', 'Campo': '4', 'Jolly': 'J'}
+    keys = {'Montagna': '1', 'Collina': '2', 'Foresta': '3', 'Campo': '4', 'Jolly': 'J', 'Lago': 'L'}
     return {k: num(row.get(h)) for h, k in keys.items() if num(row.get(h))}
 
 effects = {}

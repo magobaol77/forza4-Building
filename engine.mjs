@@ -433,6 +433,9 @@ export function effectTargets(state) {
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
     case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
     case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
+    case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
+    case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -464,6 +467,7 @@ function startEffect(state, item) {
     case 'LAGO_ICONS': t.lakeIcons = true; log(state, `In questo turno ${player.name} può piazzare 1 disco su un lago con 3 icone identiche.`); return false;
     case 'ORO_HILL': gainOro(countControlled(state, (i) => terrainAt(i) === 2)); return false;
     case 'ORO_FOREST': gainOro(countControlled(state, (i) => terrainAt(i) === 3)); return false;
+    case 'ORO_FIELD': gainOro(countControlled(state, (i) => terrainAt(i) === 4)); return false;
     case 'PESCA': drawN(n); return false;
     case 'ORO': gainOro(n); return false;
     case 'JOLLY': t.conv[n] += 1; log(state, `In questo turno 1 icona ${TERRAINS[n].name} vale come Jolly.`); return false;
@@ -574,6 +578,10 @@ export function chooseTarget(state, target) {
       if (e.from === undefined) { e.from = target; return state; }
       board[target].stack.push(board[e.from].stack.pop());
       log(state, `${player.name} sposta il disco di ${rival(state).name} da ${coordOf(e.from)} a ${coordOf(target)}.`);
+      break;
+    case 'BORGO': case 'BORGO_TOP':
+      board[target].stack.push(NEUTRAL);
+      log(state, `${player.name} mette un Borgo ${e.kind === 'BORGO' ? 'su' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
       break;
     case 'RINFORZA': {
       const n = Math.min(e.n, reserveLeft(board, state.current));

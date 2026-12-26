@@ -183,6 +183,7 @@ function specialGain(state, item) {
   if (kinds.includes('DRAW_HILL') || kinds.includes('ORO_HILL')) return count((i) => terrainAt(i) === 2) * 1.5 - 0.7;
   if (kinds.includes('DRAW_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.5 - 0.7;
   if (kinds.includes('ORO_FOREST')) return count((i) => terrainAt(i) === 3) * 1.5 - 0.7;
+  if (kinds.includes('ORO_FIELD')) return count((i) => terrainAt(i) === 4) * 1.5 - 0.7;
   if (kinds.includes('DRAW_EDGE')) return count(isEdge) * 1.5 - 0.7;
   if (kinds.includes('DRAW_LAKE')) return count(adjacentToLake) * 1.5 - 0.7;
   if (kinds.includes('WIN_TRIS7')) return state.players[p].oro >= 6 ? 3 : 0.3;
