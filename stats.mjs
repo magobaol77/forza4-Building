@@ -10,6 +10,7 @@ export function gameRecord(state, source = 'giocata') {
     source,
     mode: state.mode,
     size,
+    borghi: state.borghi || 0,
     rounds: state.turn,
     winnerFirst: state.winner === state.first,
     winnerName: state.players[state.winner]?.name || '',
@@ -65,18 +66,18 @@ export function toCSV(records) {
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const buys = (r, first) => r.purchases.filter((p) => p.first === first).map((p) => `T${p.turn} ${p.name}`).join(' | ');
-  const head = ['data', 'tipo', 'modalità', 'plancia', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
+  const head = ['data', 'tipo', 'modalità', 'plancia', 'borghi', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
   const rows = records.map((r) => [
     localDate(r.date), r.source, { hotseat: 'stesso dispositivo', automa: 'contro automa', online: 'online' }[r.mode] || r.mode,
-    `${r.size}×${r.size}`, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '',
+    `${r.size}×${r.size}`, r.borghi ?? 0, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '',
     buys(r, true), buys(r, false),
   ]);
   return `\ufeff${[head, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}`;
 }
 
 /** Una partita automa contro automa fino alla fine. */
-export function simulateGame(size = 5, random = Math.random) {
-  const state = newGame(random, 'hotseat', null, size);
+export function simulateGame(size = 5, random = Math.random, borghi = 0) {
+  const state = newGame(random, 'hotseat', null, size, { borghi });
   let guard = 0;
   while (state.winner === null && guard < 400) { useBoard(state); playAutoTurn(state); guard += 1; }
   return state.winner === null ? null : gameRecord(state, 'simulata');

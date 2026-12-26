@@ -34,7 +34,7 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].effects.includes('ORO1')).length, 2);
+  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].icons.J && CARDS[k].effects.includes('ORO1')).length, 1);
   assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
 });
 
@@ -46,7 +46,7 @@ test('costo crescente e lago vietato al piazzamento normale', () => {
   assert.throws(() => buildAction(g, 'place'), /non è possibile/);
   finishBuild(g);
   const h = fresh();
-  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /Pescatore/);
+  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /icone Lago/);
 });
 
 test('Pescatore: un disco sul lago e niente piazzamento; il lago occupato conta nelle file', () => {
@@ -90,7 +90,7 @@ test('Reggia: tris solo con almeno 7 oro a fine turno', () => {
   assert.equal(h.winner, 0);
 });
 
-test('carte nuove: tuttofare, Esattore, Barcaiolo, pescatore2', () => {
+test('carte nuove: tuttofare, Esattore, effetto lago, icone Lago', () => {
   const g = fresh();
   put(g, 6, 0); put(g, 8, 1);
   playSpecial(g, give(g, keyFx('RINFORZA2'))[0]);
@@ -112,14 +112,26 @@ test('carte nuove: tuttofare, Esattore, Barcaiolo, pescatore2', () => {
   const barca = 'prova_lago';
   playSpecial(h, give(h, barca)[0]);
   assert.equal(h.players[0].hand.length, 2);
-  // pescatore2: 3 icone identiche per un disco sul lago, che conta come piazzamento.
+  // Icone Lago: 1 icona su un lago vuoto; per coprire il disco dell'avversario ne servono 2.
+  const barcaiolo = keyWith((c) => c.icons.L === 1), traghettatore = keyWith((c) => c.icons.L === 2);
   const l = fresh();
-  const ids = give(l, keyFx('LAGO_ICONS'), icon(2, 2), icon(2, 1));
-  playSpecial(l, ids[0]);
-  deploy(l, [ids[1], ids[2]], 2);
-  assert.equal(l.build.icons, 3);
-  buildAction(l, 'place'); finishBuild(l);
+  deploy(l, give(l, barcaiolo), 2);
+  buildAction(l, 'place');
+  assert.throws(() => buildAction(l, 'place'), /non è possibile/);
+  finishBuild(l);
   assert.deepEqual(l.board[2].stack, [0]);
+  const m = fresh();
+  put(m, 11, 1); put(m, 12, 0);
+  assert.throws(() => deploy(m, give(m, traghettatore), 12), /già tuo/);
+  deploy(m, give(m, barcaiolo), 11);
+  assert.equal(E.buildOptions(m)[0].enabled, false);
+  const o = fresh();
+  put(o, 11, 1);
+  deploy(o, give(o, traghettatore), 11);
+  buildAction(o, 'place');
+  assert.deepEqual(o.board[11].stack, [1, 0]);
+  const q = fresh();
+  assert.throws(() => deploy(q, give(q, barcaiolo), 6), /Ogni carta/);
 });
 
 test('vittorie dei permanenti: tris, 4 collegati, 3 angoli', () => {
@@ -219,4 +231,34 @@ test('statistiche: record, riepilogo e CSV', async () => {
   const csv = toCSV(records);
   assert.equal(csv.split('\r\n').length, 3);
   assert.ok(csv.startsWith('\ufeffdata;'));
+});
+
+test('Jolly: da solo non piazza; il Cercatore d’oro dà 1 oro e 1 Jolly per il turno', () => {
+  const g = fresh();
+  const jolly = keyWith((c) => c.icons.J && Object.keys(c.icons).length === 1 && !c.effects.length && c.type !== 'Speciale');
+  assert.throws(() => deploy(g, give(g, jolly), 6), /Jolly da solo/);
+  const h = fresh();
+  const ids = give(h, jolly, icon(2, 1));
+  deploy(h, ids, 6);
+  assert.equal(h.build.icons, 1 + CARDS[jolly].icons.J);
+  const k = fresh();
+  const cercatore = Object.keys(CARDS).find((key) => CARDS[key].icons.J && CARDS[key].effects.includes('ORO1'));
+  const before = k.players[0].oro;
+  const [c, v] = give(k, cercatore, icon(2, 1));
+  playSpecial(k, c);
+  assert.equal(k.players[0].oro, before + 1);
+  assert.equal(k.t.jolly, 1);
+  deploy(k, [v], 6);
+  assert.equal(k.build.icons, 2);
+  assert.equal(k.t.jolly, 0);
+});
+
+test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
+  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 });
+  const cells = g.board.map((c, i) => i).filter((i) => g.board[i].stack.includes(E.NEUTRAL));
+  assert.equal(cells.length, 3);
+  assert.ok(cells.every((i) => !E.isLake(i)));
+  assert.equal(E.placeCost(g.board, cells[0]), 2);
+  for (let t = 0; t < 400 && g.winner === null; t += 1) { useBoard(g); playAutoTurn(g); }
+  assert.notEqual(g.winner, null);
 });

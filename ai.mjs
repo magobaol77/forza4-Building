@@ -53,6 +53,7 @@ function simulateBuild(board, index, me, icons) {
   let reserve = DISCS - discsOnBoard(b, me);
   const steps = [];
   while (reserve > 0 && left >= placeCost(b, index)) {
+    if (isLake(index) && b[index].stack.length && b[index].stack[b[index].stack.length - 1] === me) break; // il lago è già tuo
     left -= placeCost(b, index);
     b[index].stack.push(me);
     reserve -= 1;
@@ -81,6 +82,7 @@ export function planDeploy(state) {
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
       const ic = CARDS[item.key].icons;
+      if (!terrain) return ic.L;
       return ic.J || ic[terrain] || [1, 2, 3, 4].some((t) => t !== terrain && state.t.conv[t] > 0 && ic[t]);
     });
     for (const cards of subsets(usable)) {

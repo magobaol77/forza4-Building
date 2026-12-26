@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.11.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.12.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -699,20 +699,36 @@ export const MARKET_CARDS = {
   "value": 4.5
  },
  "m44": {
-  "name": "pescatore2",
-  "type": "Speciale",
-  "icons": {},
+  "name": "Barcaiolo",
+  "type": "Icone",
+  "icons": {
+   "L": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 3,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "1 icona Lago: piazza 1 disco su un lago vuoto",
+  "value": 1.75
+ },
+ "m45": {
+  "name": "Traghettatore",
+  "type": "Icone",
+  "icons": {
+   "L": 2
+  },
   "swords": 0,
   "coins": 2,
   "cost": 4,
   "supply": 1,
-  "effects": [
-   "LAGO_ICONS"
-  ],
+  "effects": [],
   "permanent": false,
   "shields": 0,
-  "text": "puoi usare 3 icone identiche per piazzare 1 disco nel lago",
-  "value": 2
+  "text": "2 icone Lago: copri il disco dell’avversario su un lago, oppure piazza su un lago vuoto",
+  "value": 3.5
  }
 };
 export const STARTER_CARDS = {
@@ -859,7 +875,9 @@ export const STARTER_CARDS = {
  "sa10": {
   "name": "Cercatore d'oro",
   "type": "Speciale",
-  "icons": {},
+  "icons": {
+   "J": 1
+  },
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -869,8 +887,8 @@ export const STARTER_CARDS = {
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Ottieni 1 oro",
-  "value": 2.25
+  "text": "Ottieni 1 oro e 1 Jolly da usare in un piazzamento di questo turno",
+  "value": 3.25
  },
  "sb01": {
   "name": "Pastore",
@@ -1015,7 +1033,9 @@ export const STARTER_CARDS = {
  "sb10": {
   "name": "Cercatore d'oro",
   "type": "Speciale",
-  "icons": {},
+  "icons": {
+   "J": 1
+  },
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -1025,8 +1045,8 @@ export const STARTER_CARDS = {
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Ottieni 1 oro",
-  "value": 2.25
+  "text": "Ottieni 1 oro e 1 Jolly da usare in un piazzamento di questo turno",
+  "value": 3.25
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1116,8 +1136,5 @@ export const EFFECTS = {
  },
  "RINFORZA3": {
   "name": "Rinforza 3"
- },
- "LAGO_ICONS": {
-  "name": "Lago"
  }
 };

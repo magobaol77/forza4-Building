@@ -1,18 +1,18 @@
 import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, terrainAt, isLake, coordOf, topOf, reserveLeft, controlledCount,
   placeCost, newGame, useBoard, playSpecial, canDeploy, secondPlacementOk, deploy, deployBudget, buildOptions, buildAction, finishBuild,
   effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
-  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
+  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, NEUTRAL, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
 import { cardFace, frameOf, discSvg } from './card-face.mjs';
 import { gameRecord, summarize, toCSV, simulateGame, reasonLabel } from './stats.mjs';
 
-const storageKey = 'quattro-terre-prototipo-r16';
+const storageKey = 'quattro-terre-prototipo-r17';
 const $ = (selector) => document.querySelector(selector);
 let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 16 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 17 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -88,7 +88,6 @@ function stackMarkup(cell) {
 }
 function deployPreview(index) {
   if (attackMode || isLocked() || !canDeploy(state) || !selected.size) return false;
-  if (isLake(index) && !state.t.lakeIcons) return false;
   if (!secondPlacementOk(state, index)) return false;
   try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
@@ -120,10 +119,10 @@ function renderBoard() {
       state.build?.cell === index ? 'building' : '',
       state.winningLine?.includes(index) ? 'winning' : '',
       owner === 0 ? 'own-ochre' : owner === 1 ? 'own-indigo' : ''].join(' ');
-    const status = owner === null ? 'libero' : `controllo di ${state.players[owner].name}, pila di ${cell.stack.length}`;
+    const status = owner === null ? 'libero' : owner === NEUTRAL ? `Borgo libero, pila di ${cell.stack.length}` : `controllo di ${state.players[owner].name}, pila di ${cell.stack.length}`;
     return `<button type="button" class="${classes}" data-cell="${index}" aria-label="${coordOf(index)}, ${info.name}, ${status}">
       ${terrain ? '' : '<span class="terrain-num">≈</span>'}<span class="terrain-name">${info.name}</span>
-      ${terrain ? '' : '<span class="lake-jolly" title="Nel lago si piazza solo con il Pescatore">Pescatore</span>'}
+      ${terrain ? '' : '<span class="lake-jolly" title="Sul lago si piazza con le icone Lago o con il Pescatore">icone Lago</span>'}
       <span class="pieces">${stackMarkup(cell)}</span>
     </button>`;
   }).join('');
@@ -168,7 +167,7 @@ function turnFlags() {
   if (t.placeLimit > 1) parts.push(`doppio piazzamento (${t.placements.length}/2)`);
   if (t.noPlace) parts.push('niente piazzamento in questo turno');
   if (t.winMods.length) parts.push(`vittoria anche con: ${t.winMods.map((c) => WIN_TEXT[c].toLowerCase()).join('; ')}`);
-  if (t.lakeIcons) parts.push('puoi piazzare su un lago con 3 icone identiche');
+  if (t.jolly) parts.push(`${t.jolly} Jolly da aggiungere a un piazzamento`);
   if (t.skipWin) parts.push('non puoi vincere a fine turno');
   return parts.length ? ` <strong class="bonus">${parts.join(' · ')}.</strong>` : '';
 }
@@ -359,8 +358,8 @@ function summaryHTML(records, { title = '', withGames = false, withHuman = false
         s.cards.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${c.bought}</td><td class="num">${c.byFirst}</td><td class="num">${c.bought - c.byFirst}</td><td class="num">${pct(c.byWinner, c.bought)}</td><td class="num">${fmt(c.avgTurn)}</td></tr>`).join('') || '<tr><td colspan="6">Nessun acquisto.</td></tr>'
       }</tbody></table></div>
     </div>
-    ${withGames ? `<h4>Ultime partite</h4><table class="stats-table games"><thead><tr><th>Data</th><th>Modalità</th><th>Plancia</th><th class="num">Round</th><th>Vince</th><th>Modo</th><th class="num">Acquisti</th></tr></thead><tbody>${
-      [...records].reverse().slice(0, 30).map((r) => `<tr><td>${new Date(r.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ hotseat: 'stesso dispositivo', automa: `contro automa (${r.automa})`, online: 'online' }[r.mode] || r.mode}</td><td>${r.size}×${r.size}</td><td class="num">${r.rounds}</td><td>${r.winnerFirst ? 'primo' : 'secondo'} · ${esc(r.winnerName)}</td><td>${esc(reasonLabel(r.reason))}</td><td class="num">${r.purchases.length}</td></tr>`).join('')
+    ${withGames ? `<h4>Ultime partite</h4><table class="stats-table games"><thead><tr><th>Data</th><th>Modalità</th><th>Plancia</th><th class="num">Borghi</th><th class="num">Round</th><th>Vince</th><th>Modo</th><th class="num">Acquisti</th></tr></thead><tbody>${
+      [...records].reverse().slice(0, 30).map((r) => `<tr><td>${new Date(r.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ hotseat: 'stesso dispositivo', automa: `contro automa (${r.automa})`, online: 'online' }[r.mode] || r.mode}</td><td>${r.size}×${r.size}</td><td class="num">${r.borghi ?? 0}</td><td class="num">${r.rounds}</td><td>${r.winnerFirst ? 'primo' : 'secondo'} · ${esc(r.winnerName)}</td><td>${esc(reasonLabel(r.reason))}</td><td class="num">${r.purchases.length}</td></tr>`).join('')
     }</tbody></table>` : ''}
   </section>`;
 }
@@ -394,6 +393,7 @@ $('#simRun').addEventListener('click', () => {
   const total = Math.max(1, Math.min(5000, Math.round(Number($('#simCount').value) || 100)));
   const choice = document.querySelector('input[name="simSize"]:checked').value;
   const sizes = choice === 'both' ? [5, 4] : [Number(choice)];
+  const borghi = pickedBorghi('simBorghi');
   const jobs = sizes.flatMap((size) => Array(total).fill(size));
   const results = { 5: [], 4: [] };
   const run = { stop: false };
@@ -405,14 +405,14 @@ $('#simRun').addEventListener('click', () => {
   const finish = () => {
     state = saved; useBoard(state);
     $('#simRun').classList.remove('hidden'); $('#simStop').classList.add('hidden'); $('#simProgress').classList.add('hidden');
-    $('#simBody').innerHTML = sizes.map((size) => summaryHTML(results[size], { title: `Plancia ${size}×${size}${run.stop ? ' (interrotta)' : ''}` })).join('');
+    $('#simBody').innerHTML = sizes.map((size) => summaryHTML(results[size], { title: `Plancia ${size}×${size} · ${borghi} ${borghi === 1 ? 'Borgo' : 'Borghi'}${run.stop ? ' (interrotta)' : ''}` })).join('');
     simRun = null;
   };
   const step = () => {
     if (run.stop || done >= jobs.length) { finish(); return; }
     const until = performance.now() + 40;
     while (done < jobs.length && performance.now() < until) {
-      const record = simulateGame(jobs[done]);
+      const record = simulateGame(jobs[done], Math.random, borghi);
       if (record) results[jobs[done]].push(record);
       done += 1;
     }
@@ -466,7 +466,7 @@ function afterTurn() {
 function startGame(mode, size = 5) {
   clearTimeout(botTimer);
   leaveOnline();
-  state = newGame(Math.random, mode, null, size);
+  state = newGame(Math.random, mode, null, size, { borghi: pickedBorghi('borghi') });
   selected.clear(); resetHistory(); attackMode = false; botShow = null;
   $('#setupModal').classList.add('hidden');
   $('#handoff').classList.add('hidden');
@@ -489,6 +489,7 @@ function showMenu(id) {
   for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
 }
 const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
+const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 0);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
@@ -608,7 +609,7 @@ function hostP2P(resume = null) {
   leaveOnline();
   const code = resume?.code || Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
   Object.assign(online, { transport: 'p2p', code, seat: 0, ready: false, rev: resume?.rev || 1 });
-  state = useBoard(resume?.state || newGame(Math.random, 'online', null, pickedSize('p2pSize')));
+  state = useBoard(resume?.state || newGame(Math.random, 'online', null, pickedSize('p2pSize'), { borghi: pickedBorghi('p2pBorghi') }));
   resetHistory();
   saveP2P();
   const peer = newPeer(PEER_PREFIX + code);
@@ -744,7 +745,7 @@ async function createTable() {
     const snap = await tableRef(code).get();
     if (!snap.exists) break;
   }
-  const game = newGame(Math.random, 'online', null, pickedSize('dbSize'));
+  const game = newGame(Math.random, 'online', null, pickedSize('dbSize'), { borghi: pickedBorghi('dbBorghi') });
   const now = Date.now();
   await tableRef(code).set({ code, status: 'open', seats: [online.uid, null], state: forSave(game), rev: 1, createdAt: now, updatedAt: now });
   enterTable(code);
@@ -882,7 +883,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.11 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.12 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

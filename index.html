@@ -12,7 +12,7 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE 1.3 · MAZZO v1.11</small><h1>Quattro Terre</h1></div></div>
+        <div class="brand"><span class="brand-mark">✦</span><div><small>PROTOTIPO DA TAVOLO · REGOLE 1.3 · MAZZO v1.12</small><h1>Quattro Terre</h1></div></div>
         <nav class="top-actions" aria-label="Azioni generali">
           <button id="undoButton" class="subtle-button undo-button" type="button" title="Annulla l’ultima azione del turno (Ctrl+Z)" disabled>↶ Annulla</button>
           <button id="rulesButton" class="subtle-button" type="button">Regole</button>
@@ -31,7 +31,7 @@
             <div class="board-body"><div id="rowLabels" class="row-labels" aria-hidden="true"></div><div id="board" class="board" aria-label="Plancia di gioco"></div></div>
           </div>
           <div class="legend" aria-label="Legenda">
-            <span><i class="swatch mountain"></i>Montagna</span><span><i class="swatch hill"></i>Collina</span><span><i class="swatch forest"></i>Foresta</span><span><i class="swatch field"></i>Campo</span><span><i class="swatch lake"></i>Lago (Pescatore)</span>
+            <span><i class="swatch mountain"></i>Montagna</span><span><i class="swatch hill"></i>Collina</span><span><i class="swatch forest"></i>Foresta</span><span><i class="swatch field"></i>Campo</span><span><i class="swatch lake"></i>Lago (icone Lago)</span><span><i class="swatch borgo"></i>Borgo</span>
             <span id="pieceLegend" class="piece-legend"></span>
           </div>
           <div class="tables-block"><div class="eyebrow">A TAVOLA · PERMANENTI DEI GIOCATORI</div><div id="tables" class="tables"></div></div>
@@ -60,7 +60,7 @@
     <div id="setupModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
       <div class="overlay-card setup-card">
         <div id="menuMain" class="menu-step">
-          <div class="eyebrow">MENU · REGOLE 1.3 · MAZZO v1.11</div><h2 id="setupTitle">Quattro Terre</h2>
+          <div class="eyebrow">MENU · REGOLE 1.3 · MAZZO v1.12</div><h2 id="setupTitle">Quattro Terre</h2>
           <p>I due giocatori hanno lo stesso mazzo iniziale: il primo pesca 4 carte e parte senza oro, il secondo pesca 5 carte e parte con 2 oro.</p>
           <div class="mode-options">
             <button type="button" class="mode-button" data-menu="automa"><strong>Contro l’automa</strong><span>Giochi come Ocra; l’automa gestisce Indaco.</span></button>
@@ -80,13 +80,13 @@
             <button type="button" class="mode-button hidden" id="onlineMode"><strong>Online</strong><span>Ognuno dal suo dispositivo: crea un tavolo o entra con un codice.</span></button>
           </div>
           <div id="p2pPanel" class="online-panel hidden">
-            <div class="size-pick" role="radiogroup" aria-label="Plancia del tavolo"><span>Plancia:</span><label><input type="radio" name="p2pSize" value="5" checked /> 5×5</label><label><input type="radio" name="p2pSize" value="4" /> 4×4</label></div>
+            <div class="size-pick" role="radiogroup" aria-label="Plancia del tavolo"><span>Plancia:</span><label><input type="radio" name="p2pSize" value="5" checked /> 5×5</label><label><input type="radio" name="p2pSize" value="4" /> 4×4</label></div><div class="borghi-pick"><span>Borghi neutrali:</span><div class="seg" role="radiogroup" aria-label="Borghi neutrali"><label><input type="radio" name="p2pBorghi" value="0" checked /> 0</label><label><input type="radio" name="p2pBorghi" value="1" /> 1</label><label><input type="radio" name="p2pBorghi" value="2" /> 2</label><label><input type="radio" name="p2pBorghi" value="3" /> 3</label><label><input type="radio" name="p2pBorghi" value="4" /> 4</label></div></div>
             <div class="online-row"><button id="hostP2P" class="primary-button" type="button">Ospita un tavolo</button><span class="or">oppure</span><input id="p2pCode" maxlength="4" placeholder="Codice" aria-label="Codice del tavolo" autocomplete="off" /><button id="joinP2P" class="secondary-button" type="button">Entra</button></div>
             <p id="p2pStatus" class="online-note"></p>
             <p class="online-note">Chi ospita sceglie la plancia, è Ocra e tiene il tavolo: deve lasciare aperta la pagina (se la ricarica, il tavolo riparte con lo stesso codice). Chi entra è Indaco. Serve internet e la stessa versione dell’app per entrambi.</p>
           </div>
           <div id="onlinePanel" class="online-panel hidden">
-            <div class="size-pick" role="radiogroup" aria-label="Plancia del tavolo"><span>Plancia:</span><label><input type="radio" name="dbSize" value="5" checked /> 5×5</label><label><input type="radio" name="dbSize" value="4" /> 4×4</label></div>
+            <div class="size-pick" role="radiogroup" aria-label="Plancia del tavolo"><span>Plancia:</span><label><input type="radio" name="dbSize" value="5" checked /> 5×5</label><label><input type="radio" name="dbSize" value="4" /> 4×4</label></div><div class="borghi-pick"><span>Borghi neutrali:</span><div class="seg" role="radiogroup" aria-label="Borghi neutrali"><label><input type="radio" name="dbBorghi" value="0" checked /> 0</label><label><input type="radio" name="dbBorghi" value="1" /> 1</label><label><input type="radio" name="dbBorghi" value="2" /> 2</label><label><input type="radio" name="dbBorghi" value="3" /> 3</label><label><input type="radio" name="dbBorghi" value="4" /> 4</label></div></div>
             <div class="online-row"><button id="createTable" class="primary-button" type="button">Crea un tavolo</button><span class="or">oppure</span><input id="joinCode" maxlength="4" placeholder="Codice" aria-label="Codice del tavolo" autocomplete="off" /><button id="joinButton" class="secondary-button" type="button">Entra</button></div>
             <ul id="tableList" class="table-list"></ul>
             <p class="online-note">Chi crea il tavolo sceglie la plancia ed è Ocra, chi entra è Indaco; chi inizia si estrae a sorte. Per giocare serve accesso in modifica alla pagina: i colleghi come Contributor, gli esterni invitati come Editor.</p>
@@ -96,6 +96,7 @@
           <button type="button" class="back-link" id="boardBack">← Indietro</button>
           <div class="eyebrow">NUOVA PARTITA</div><h2>Scegli la plancia</h2>
           <p>Le regole sono le stesse; cambia solo quanto è grande il territorio. Le tessere si mescolano a ogni partita.</p>
+          <div class="borghi-pick"><span>Borghi neutrali:</span><div class="seg" role="radiogroup" aria-label="Borghi neutrali"><label><input type="radio" name="borghi" value="0" checked /> 0</label><label><input type="radio" name="borghi" value="1" /> 1</label><label><input type="radio" name="borghi" value="2" /> 2</label><label><input type="radio" name="borghi" value="3" /> 3</label><label><input type="radio" name="borghi" value="4" /> 4</label></div></div>
           <div class="mode-options">
             <button type="button" class="mode-button size-button" data-size="5"><span class="mini-grid g5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>25 caselle · 5×5</strong><span>4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi.</span></button>
             <button type="button" class="mode-button size-button" data-size="4"><span class="mini-grid g4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>16 caselle · 4×4</strong><span>2 Montagne, 3 Colline, 4 Foreste, 5 Campi, 2 Laghi.</span></button>
@@ -105,7 +106,7 @@
       </div>
     </div>
     <div id="cardsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cardsTitle">
-      <div class="overlay-card cards-card"><button class="modal-close" data-close="cardsModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">MAZZO v1.11</div><h2 id="cardsTitle">Tutte le carte</h2><p>Passa sopra una carta per ingrandirla. Il numero indica quante copie ci sono.</p><div id="cardsList"></div></div>
+      <div class="overlay-card cards-card"><button class="modal-close" data-close="cardsModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">MAZZO v1.12</div><h2 id="cardsTitle">Tutte le carte</h2><p>Passa sopra una carta per ingrandirla. Il numero indica quante copie ci sono.</p><div id="cardsList"></div></div>
     </div>
     <div id="pileModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pileTitle">
       <div class="overlay-card cards-card"><button class="modal-close" data-close="pileModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow" id="pileEyebrow">SCARTI</div><h2 id="pileTitle">Scarti</h2><p id="pileNote"></p><div id="pileList" class="cards-grid"></div></div>
@@ -125,7 +126,7 @@
         <p>Le partite simulate non entrano nelle statistiche dei giocatori.</p>
         <div class="stats-filters">
           <label class="sim-count">Partite <input id="simCount" type="number" min="1" max="5000" step="10" value="100" /></label>
-          <div class="seg" role="radiogroup" aria-label="Plancia"><label><input type="radio" name="simSize" value="5" checked /> 5×5</label><label><input type="radio" name="simSize" value="4" /> 4×4</label><label><input type="radio" name="simSize" value="both" /> Entrambe</label></div>
+          <div class="borghi-pick"><span>Borghi neutrali:</span><div class="seg" role="radiogroup" aria-label="Borghi neutrali"><label><input type="radio" name="simBorghi" value="0" checked /> 0</label><label><input type="radio" name="simBorghi" value="1" /> 1</label><label><input type="radio" name="simBorghi" value="2" /> 2</label><label><input type="radio" name="simBorghi" value="3" /> 3</label><label><input type="radio" name="simBorghi" value="4" /> 4</label></div></div><div class="seg" role="radiogroup" aria-label="Plancia"><label><input type="radio" name="simSize" value="5" checked /> 5×5</label><label><input type="radio" name="simSize" value="4" /> 4×4</label><label><input type="radio" name="simSize" value="both" /> Entrambe</label></div>
           <span class="stats-actions"><button id="simRun" class="primary-button" type="button">Avvia</button><button id="simStop" class="secondary-button hidden" type="button">Ferma</button></span>
         </div>
         <div id="simProgress" class="sim-progress hidden"><i></i><span></span></div>
@@ -133,7 +134,7 @@
       </div>
     </div>
     <div id="pnpModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pnpTitle">
-      <div class="overlay-card"><button class="modal-close" data-close="pnpModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">PRINT &amp; PLAY · MAZZO v1.11</div><h2 id="pnpTitle">Stampa le carte</h2>
+      <div class="overlay-card"><button class="modal-close" data-close="pnpModal" aria-label="Chiudi" type="button">×</button><div class="eyebrow">PRINT &amp; PLAY · MAZZO v1.12</div><h2 id="pnpTitle">Stampa le carte</h2>
         <p id="pnpSummary"></p>
         <p>Formato A4, 9 carte per foglio a grandezza standard (63×88 mm). Nella finestra di stampa scegli <strong>Salva come PDF</strong> per scaricarlo, con scala al 100% e margini «Nessuno».</p>
         <label class="pnp-option"><input type="checkbox" id="pnpBacks" /> Aggiungi i retro (un foglio di retro dopo ogni foglio, per la stampa fronte-retro sul lato lungo)</label>
@@ -147,16 +148,17 @@
       <div class="overlay-card rules-card"><button id="closeRules" class="modal-close" aria-label="Chiudi regole" type="button">×</button><div class="eyebrow">REGOLE 1.3</div><h2 id="rulesTitle">Come si gioca</h2>
         <div class="rules-content">
           <p><strong>Materiali.</strong> Ogni giocatore ha 15 dischi e un mazzo iniziale di 10 carte, uguale per tutti e due. Il primo pesca 4 carte e parte senza oro; il secondo pesca 5 carte e parte con 2 oro. Plancia di tessere mescolate a ogni partita, a scelta: 5×5 (4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi) oppure 4×4 (2 Montagne, 3 Colline, 4 Foreste, 5 Campi, 2 Laghi). Le regole sono le stesse in entrambe. Mercato di 5 carte scoperte, in ordine di costo.</p>
-          <p><strong>Obiettivo.</strong> Vinci quando, alla fine del tuo turno, controlli 4 territori in fila (orizzontale, verticale o diagonale) oppure hai messo sulla plancia tutti i tuoi dischi. Controlli un territorio se il disco in cima alla pila è tuo. Un lago vuoto interrompe le file; un lago con un disco conta.</p>
+          <p><strong>Obiettivo.</strong> Vinci quando, alla fine del tuo turno, controlli 4 territori in fila (orizzontale, verticale o diagonale) oppure hai messo sulla plancia tutti i tuoi dischi. Controlli un territorio se il disco in cima alla pila è tuo. Un lago vuoto interrompe le file; un lago con un disco conta. Un Borgo in cima alla pila non è di nessuno.</p>
           <p><strong>Turno · 1. Azioni.</strong> In qualsiasi ordine: gioca le Speciali che vuoi e fai un piazzamento.</p>
-          <p><strong>Piazzamento.</strong> Scegli un territorio e scarta carte con le icone di quel terreno (o Jolly). Ogni disco costa tante icone quanti saranno i dischi nella pila: il 1° costa 1, il 2° costa 2, il 3° costa 3… Puoi mettere più dischi nello stesso territorio se hai abbastanza icone. Le icone non spese si perdono. Nel lago va 1 solo disco: con il Pescatore, oppure con 3 icone identiche dopo aver giocato pescatore2.</p>
+          <p><strong>Piazzamento.</strong> Scegli un territorio e scarta carte con le icone di quel terreno (o Jolly). Ogni disco costa tante icone quanti saranno i dischi nella pila: il 1° costa 1, il 2° costa 2, il 3° costa 3… Puoi mettere più dischi nello stesso territorio se hai abbastanza icone. Le icone non spese si perdono. Il Jolly si aggiunge alle icone di un terreno, ma da solo non permette di piazzare. Sul lago si piazza solo con le icone Lago (o con il Pescatore): 1 icona per un lago vuoto, 2 icone per coprire il disco dell’avversario. Un lago già tuo non si rinforza.</p>
+          <p><strong>Borghi.</strong> Variante: all’inizio si mettono a caso da 0 a 4 Borghi su caselle che non sono laghi (si sceglie con la plancia). Il Borgo è un disco neutro: resta in fondo alla pila, quindi il primo disco messo sopra costa 2 icone. Non si sposta, non si scambia e non si abbatte con le carte.</p>
           <p><strong>Permanenti.</strong> Biblioteca e Tesoreria si mettono a tavola e restano sempre in gioco: danno il loro effetto subito e poi all’inizio di ogni tuo turno.</p>
           <p><strong>Carte Vittoria.</strong> Reggia, Torri di confine e Mura valgono nel turno in cui le giochi: vinci a fine turno anche con un tris (Reggia, solo se hai almeno 7 oro), con 3 angoli (Torri) o con 4 territori collegati in orizzontale o verticale (Mura). Il player aid mostra chi le possiede.</p>
           <p><strong>Effetti sulla plancia.</strong> Sobillatore: togli il disco in cima a una pila. Mulattiere: sposta un tuo disco in cima a una pila in un territorio vicino vuoto. Esattore: sposta un disco avversario in cima a una pila in un territorio vicino, anche sopra altri dischi. Tuttofare: metti 2 (o 3) dischi della tua riserva in cima a un territorio che controlli, oltre al piazzamento normale.</p>
           <p><strong>2. Acquisti.</strong> Le carte rimaste in mano si spendono tutte come monete. Compra quante carte vuoi, pagando prima con le monete del turno e poi con l’oro. Le carte comprate vanno negli scarti. Puoi pagare 1 per scartare tutto il mercato e rimetterne 5. Se non compri nulla, prendi 1 oro.</p>
           <p><strong>3. Fine turno.</strong> Si controlla la vittoria, poi scarti tutto e peschi 5 carte.</p>
           <p><strong>Annulla.</strong> Il tasto ↶ (o Ctrl+Z) torna indietro di un’azione nel tuo turno. Non funziona dopo aver pescato o guardato carte.</p>
-          <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.11.xlsx» tramite sync_cards.py.</p>
+          <p class="rules-foot">Le carte vengono da «Mazzo di prova v1.12.xlsx» tramite sync_cards.py.</p>
         </div>
       </div>
     </div>
