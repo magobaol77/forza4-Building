@@ -14,6 +14,7 @@ export const TERRAINS = {
   3: { name: 'Foresta', icon: '♠', className: 'forest' },
   4: { name: 'Campo', icon: '✦', className: 'field' },
   J: { name: 'Jolly', icon: '★', className: 'jolly' },
+  L: { name: 'Lago', icon: '≈', className: 'lake' },
 };
 
 export const CARDS = { ...STARTER_CARDS, ...MARKET_CARDS, ...JUNK_CARDS };
@@ -101,13 +102,18 @@ function setSize(size) {
 
 // ---------- Pile e controllo
 export const emptyCell = () => ({ stack: [] });
+/** Disco neutro (Borgo): sta nella pila ma non appartiene a nessuno. */
+export const NEUTRAL = 2;
 export const topOf = (cell) => (cell && cell.stack.length ? cell.stack[cell.stack.length - 1] : null);
 export const controller = topOf;
 export const discsOnBoard = (board, p) => board.reduce((sum, cell) => sum + cell.stack.filter((o) => o === p).length, 0);
 export const reserveLeft = (board, p) => DISCS - discsOnBoard(board, p);
 export const controlledCount = (board, p) => board.filter((cell) => topOf(cell) === p).length;
 /** Costo in icone del prossimo disco: tanti quanti i dischi nella pila dopo averlo messo. */
-export const placeCost = (board, index) => (isLake(index) ? (board[index].stack.length ? Infinity : 3) : board[index].stack.length + 1);
+/** Sul lago: 1 icona Lago se è vuoto, 2 per coprire il disco dell'avversario. */
+export const placeCost = (board, index) => (isLake(index) ? (board[index].stack.length ? 2 : 1) : board[index].stack.length + 1);
+/** Il lago accetta un disco del giocatore p? Vuoto, oppure con in cima un disco dell'avversario. */
+export const lakeOpenFor = (board, index, p) => !board[index].stack.length || topOf(board[index]) !== p;
 export const adjacentToLake = (i) => !isLake(i) && neighbors(i).some(isLake);
 
 // ---------- Vittoria
@@ -175,7 +181,8 @@ const log = (state, text) => { state.log.unshift(text); };
 const me = (state) => state.players[state.current];
 const rival = (state) => state.players[1 - state.current];
 export const swordsOf = (key) => CARDS[key].swords || 0;
-export const hasIcons = (key) => Object.keys(CARDS[key].icons).length > 0;
+/** Carta che si usa per piazzare. Le carte Speciale con un Jolly (Cercatore d'oro) lo danno quando si giocano. */
+export const hasIcons = (key) => Object.keys(CARDS[key].icons).length > 0 && CARDS[key].type !== 'Speciale';
 export const isPermanent = (key) => !!CARDS[key].permanent;
 /** Carte che si giocano con «Gioca»: Speciali e Permanenti. */
 export const isPlayable = (key) => CARDS[key].type === 'Speciale' || isPermanent(key);
@@ -190,12 +197,12 @@ export const ownedWinCodes = (player) => {
 const freshTurn = () => ({
   placeLimit: 1, placeRule: null, placements: [], noPlace: false,
   conv: { 1: 0, 2: 0, 3: 0, 4: 0 }, winMods: [], skipWin: false,
-  permSwords: 0, attacked: false, lakeIcons: false,
+  permSwords: 0, attacked: false, lakeIcons: false, jolly: 0,
 });
 
-export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5) {
+export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
   const state = {
-    version: 16, mode, nextId: 1, secret: 0,
+    version: 17, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -220,7 +227,11 @@ export function newGame(random = Math.random, mode = 'hotseat', grid = null, siz
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  log(state, `Inizia ${state.players[state.current].name} (mazzo 1, ${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha il mazzo 2 e ${START_ORO[1]} oro.`);
+  // Borghi: dischi neutrali messi a caso su caselle che non sono laghi.
+  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i)), random);
+  for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
+  state.borghi = borghi;
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro.${borghi ? ` Sulla plancia ${borghi} Borghi.` : ''}`);
   return state;
 }
 
@@ -245,6 +256,10 @@ export function playSpecial(state, id) {
   } else {
     player.played.push(card);
     log(state, `${player.name} gioca ${data.name}.`);
+    if (data.icons.J) {
+      state.t.jolly = (state.t.jolly || 0) + data.icons.J;
+      log(state, `${player.name} ha ${state.t.jolly} Jolly da aggiungere a un piazzamento di questo turno.`);
+    }
   }
   state.pending.push(...data.effects.map((code) => ({ code, source: data.name, cardId: card.id })));
   resolvePending(state);
@@ -261,15 +276,9 @@ export function deployBudget(state, ids, index) {
   if (cards.some((item) => !item)) throw new Error('Una carta selezionata non è nella mano.');
   if (cards.some((item) => !hasIcons(item.key) || isPermanent(item.key))) throw new Error('Per piazzare usa solo carte con icone terreno.');
   if (!terrain) {
-    if (!state.t.lakeIcons) throw new Error('Nel lago si piazza solo con il Pescatore (o con 3 icone identiche dopo aver giocato pescatore2).');
-    // 3 icone identiche: tutte le carte devono contribuire allo stesso terreno (il Jolly vale per qualsiasi).
-    let best = 0;
-    for (const t of [1, 2, 3, 4]) {
-      if (!cards.every((item) => CARDS[item.key].icons[t] || CARDS[item.key].icons.J)) continue;
-      best = Math.max(best, cards.reduce((sum, item) => sum + (CARDS[item.key].icons[t] || 0) + (CARDS[item.key].icons.J || 0), 0));
-    }
-    if (!best) throw new Error('Per il lago servono icone tutte dello stesso terreno.');
-    return { cards, icons: best, convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 } };
+    // Lago: contano solo le icone Lago.
+    if (cards.some((item) => !CARDS[item.key].icons.L)) throw new Error('Sul lago si piazza solo con le icone Lago.');
+    return { cards, icons: cards.reduce((sum, item) => sum + CARDS[item.key].icons.L, 0), convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 } };
   }
   const conv = state.t.conv;
   const usable = (key) => {
@@ -277,21 +286,25 @@ export function deployBudget(state, ids, index) {
     return icons.J || icons[terrain] || [1, 2, 3, 4].some((t) => t !== terrain && conv[t] > 0 && icons[t]);
   };
   if (cards.some((item) => !usable(item.key))) throw new Error(`Ogni carta deve avere l’icona ${TERRAINS[terrain].name} o Jolly.`);
-  let icons = 0;
+  let real = 0;
   const convUsed = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  for (const item of cards) icons += (CARDS[item.key].icons.J || 0) + (CARDS[item.key].icons[terrain] || 0);
+  for (const item of cards) real += CARDS[item.key].icons[terrain] || 0;
   for (const t of [1, 2, 3, 4]) {
     if (t === terrain || !conv[t]) continue;
     const available = cards.reduce((sum, item) => sum + (CARDS[item.key].icons[t] || 0), 0);
     convUsed[t] = Math.min(conv[t], available);
-    icons += convUsed[t];
+    real += convUsed[t];
   }
-  return { cards, icons, convUsed };
+  // Regola 1.4: il Jolly si aggiunge a un terreno, ma da solo non basta.
+  if (!real) throw new Error(`Il Jolly da solo non basta: aggiungi una carta con l’icona ${TERRAINS[terrain].name}.`);
+  const jollyUsed = state.t.jolly || 0;
+  const icons = real + jollyUsed + cards.reduce((sum, item) => sum + (CARDS[item.key].icons.J || 0), 0);
+  return { cards, icons, convUsed, jollyUsed };
 }
 /** Il territorio rispetta il vincolo del secondo piazzamento? */
 export function secondPlacementOk(state, index) {
   const t = state.t;
-  if (isLake(index) && (!t.lakeIcons || state.board[index].stack.length)) return false;
+  if (isLake(index) && !lakeOpenFor(state.board, index, state.current)) return false;
   if (!t.placements.length) return true;
   const first = t.placements[0].cell;
   if (index === first) return false;
@@ -313,8 +326,7 @@ export function deploy(state, ids, index) {
   if (state.t.noPlace) throw new Error('In questo turno non puoi piazzare dischi.');
   if (state.t.placements.length >= state.t.placeLimit) throw new Error('Hai già piazzato in questo turno.');
   if (!Number.isInteger(index) || index < 0 || index >= state.board.length) throw new Error('Scegli un territorio.');
-  if (isLake(index) && !state.t.lakeIcons) throw new Error('Nel lago si piazza solo con il Pescatore.');
-  if (isLake(index) && state.board[index].stack.length) throw new Error('Nel lago c’è già un disco.');
+  if (isLake(index) && !lakeOpenFor(state.board, index, state.current)) throw new Error('Questo lago è già tuo.');
   if (!secondPlacementOk(state, index)) throw new Error('Il secondo territorio non rispetta la carta di doppio piazzamento.');
   if (!ids.length) throw new Error('Seleziona le carte con le icone del territorio.');
   const budget = deployBudget(state, ids, index);
@@ -322,6 +334,7 @@ export function deploy(state, ids, index) {
   player.hand = player.hand.filter((item) => !ids.includes(item.id));
   player.played.push(...budget.cards);
   for (const t of [1, 2, 3, 4]) state.t.conv[t] -= budget.convUsed[t];
+  if (budget.jollyUsed) state.t.jolly -= budget.jollyUsed;
   state.build = { cell: index, icons: budget.icons, placed: 0 };
   state.phase = 'build';
   log(state, `${player.name} sceglie ${coordOf(index)} (${TERRAINS[terrainAt(index)].name}) con ${budget.icons} ${budget.icons === 1 ? 'icona' : 'icone'}.`);
@@ -332,7 +345,8 @@ export function buildOptions(state) {
   if (state.phase !== 'build' || !b) return [];
   const height = state.board[b.cell].stack.length;
   const cost = placeCost(state.board, b.cell);
-  if (isLake(b.cell)) return [{ kind: 'place', label: 'Piazza un disco nel lago', cost: '3 icone identiche', enabled: b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
+  if (isLake(b.cell)) return [{ kind: 'place', label: height ? 'Copri il disco sul lago' : 'Piazza un disco sul lago', cost: `${cost} ${cost === 1 ? 'icona' : 'icone'} Lago`,
+    enabled: lakeOpenFor(state.board, b.cell, state.current) && b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
   return [{ kind: 'place', label: `Piazza il ${height + 1}° disco`, cost: `${cost} ${cost === 1 ? 'icona' : 'icone'}`,
     enabled: b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
 }
@@ -415,8 +429,10 @@ export function effectTargets(state) {
     case 'ELIMINA': return [...player.hand, ...player.discard].map((item) => item.id);
     case 'SCRUTA': return e.cards.map((item) => item.id);
     case 'LAGO': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => isLake(i) && !cell.stack.length).map(({ i }) => i) : [];
-    case 'SCAMBIA': case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2).map(({ i }) => i);
-    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0).map(({ i }) => i);
+    // Il Borgo (disco neutro) non si muove: niente scambi, ribaltamenti o abbattimenti che lo spostano.
+    case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
+    case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
+    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);

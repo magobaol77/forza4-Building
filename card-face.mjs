@@ -34,6 +34,7 @@ const ICON_PATHS = {
   3: 'M12 2 5 12h4l-4 6h6v4h2v-4h6l-4-6h4z',
   4: 'M11 22V11h2v11zM12 2c2.2 2.2 2.2 5.3 0 7.5-2.2-2.2-2.2-5.3 0-7.5zM7.2 6.2c2.6.9 3.8 4 3 6.6-2.6-.9-3.8-4-3-6.6zm9.6 0c.8 2.6-.4 5.7-3 6.6-.8-2.6.4-5.7 3-6.6z',
   J: 'm12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.6z',
+  L: 'M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0v2.5c-1.5-2-3.5-2-6 0s-4.5 2-7 0-4.5-2-7 0zm0 6c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0v2.5c-1.5-2-3.5-2-6 0s-4.5 2-7 0-4.5-2-7 0z',
   S: 'M3 3h4l9 9-1.5 1.5L18 17l1.5-1.5L21 17l-4 4-1.5-1.5L17 18l-3.5-3.5L12 16 3 7zM21 3h-4l-5 5 2 2zM3 21l4-4-1.5-1.5L3 18z',
 };
 export function cardFace(key, { costLabel = null } = {}) {
@@ -74,7 +75,9 @@ export const frameOf = (key) => {
 
 // ---------- Dischi
 export function discSvg(p, extra = '') {
-  return `<svg class="disc ${p === 0 ? 'ochre' : 'indigo'} ${extra}" viewBox="0 0 32 14" role="img" aria-label="Disco ${p === 0 ? 'ocra' : 'indaco'}"><ellipse cx="16" cy="9" rx="15" ry="4.6" class="side"/><rect x="1" y="5" width="30" height="4" class="side"/><ellipse cx="16" cy="5" rx="15" ry="4.4" class="face"/></svg>`;
+  const cls = p === 0 ? 'ochre' : p === 1 ? 'indigo' : 'neutral';
+  const label = p === 0 ? 'Disco ocra' : p === 1 ? 'Disco indaco' : 'Borgo (neutro)';
+  return `<svg class="disc ${cls} ${extra}" viewBox="0 0 32 14" role="img" aria-label="${label}"><ellipse cx="16" cy="9" rx="15" ry="4.6" class="side"/><rect x="1" y="5" width="30" height="4" class="side"/><ellipse cx="16" cy="5" rx="15" ry="4.4" class="face"/></svg>`;
 }
 
 // ---------- Pedine (usate dal print & play delle versioni precedenti)

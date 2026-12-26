@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.10, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.12, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -54,6 +54,7 @@ SPECIAL = [
     ('stessa tipologia', 'WIN_SAME3'),
     ('siano montagne', 'PLACE_MONT'), ('siano colline', 'PLACE_HILL'),
     ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'),
+    ('ottieni 1 oro', 'ORO1'),  # dopo «oro per ogni …», che hanno la precedenza
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
@@ -99,7 +100,8 @@ effects = {}
 def card_from(row, starter=False):
     name = clean(row['Carta'])
     codes = [f'{code}{num(row.get(col))}' for col, code in NUMERIC if num(row.get(col))]
-    if row.get('Effetto speciale'):
+    lake = re.search(r'(\d+)\s+icon[ae]\s+lago', clean(row.get('Effetto speciale')).lower())
+    if row.get('Effetto speciale') and not lake:
         codes.append(special_code(row['Effetto speciale'], name))
     for code in codes:
         base = re.sub(r'\d+$', '', code)
@@ -107,11 +109,13 @@ def card_from(row, starter=False):
         label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
         effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SABOTA', 'SABOTA_TOP') else label})
     ic = icons(row)
+    if lake:
+        ic['L'] = int(lake.group(1))  # icona Lago: si usa solo sui laghi
     swords = num(row.get('Spade'))
     permanent = clean(row.get('Permanente')).lower() in ('sì', 'si', 'x', 'yes')
     kind = clean(row.get('Tipo')) or ('Icone' if ic else 'Speciale')
-    if not ic and not swords and not permanent:
-        kind = 'Speciale'
+    if (not ic and not swords and not permanent) or (codes and not permanent):
+        kind = 'Speciale'  # una carta con effetto si gioca: le sue icone Jolly diventano un bonus del turno
     text = clean(row.get('Testo carta')) or clean(row.get('Effetto speciale'))
     value = row.get('Valore carta')
     return {

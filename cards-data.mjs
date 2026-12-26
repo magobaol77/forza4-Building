@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da mazzo110.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.13.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -699,20 +699,20 @@ export const MARKET_CARDS = {
   "value": 4.5
  },
  "m44": {
-  "name": "pescatore2",
-  "type": "Speciale",
-  "icons": {},
+  "name": "Barcaiolo",
+  "type": "Icone",
+  "icons": {
+   "L": 1
+  },
   "swords": 0,
   "coins": 2,
   "cost": 4,
-  "supply": 1,
-  "effects": [
-   "LAGO_ICONS"
-  ],
+  "supply": 3,
+  "effects": [],
   "permanent": false,
   "shields": 0,
-  "text": "puoi usare 3 icone identiche per piazzare 1 disco nel lago",
-  "value": 2
+  "text": "1 icona Lago: piazza 1 disco su un lago vuoto; con 2 icone copri il disco dell’avversario",
+  "value": 3.75
  }
 };
 export const STARTER_CARDS = {
@@ -739,21 +739,19 @@ export const STARTER_CARDS = {
    "1": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 0.45
  },
  "sa03": {
-  "name": "Pastore",
-  "type": "Icone",
-  "icons": {
-   "1": 1
-  },
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -762,7 +760,7 @@ export const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 0.75
  },
  "sa04": {
   "name": "Vignaiolo",
@@ -813,29 +811,27 @@ export const STARTER_CARDS = {
   "value": 1.4
  },
  "sa07": {
-  "name": "Taglialegna",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 0,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.65
- },
- "sa08": {
   "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
-  "coins": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.5
+ },
+ "sa08": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
@@ -845,7 +841,7 @@ export const STARTER_CARDS = {
   "value": 0.75
  },
  "sa09": {
-  "name": "Esploratore",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -853,30 +849,48 @@ export const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "DRAW_EDGE"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "pesca 1 carta per ogni territorio che controlli sul bordo",
+  "text": "Ottieni 1 oro",
   "value": 3.25
  },
  "sa10": {
-  "name": "Mercante di legname",
+  "name": "Esploratore",
   "type": "Speciale",
-  "icons": {},
+  "icons": {
+   "J": 1
+  },
   "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [
-   "ORO_FOREST"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "ottieni 1 oro per ogni foresta che controlli",
-  "value": 2.25
+  "text": "Ottieni 1 oro e 1 Jolly da usare in un piazzamento di questo turno",
+  "value": 3.25
  },
  "sb01": {
+  "name": "Pastore",
+  "type": "Icone",
+  "icons": {
+   "1": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.2
+ },
+ "sb02": {
   "name": "Pastore",
   "type": "Icone",
   "icons": {
@@ -892,12 +906,10 @@ export const STARTER_CARDS = {
   "text": "",
   "value": 0.45
  },
- "sb02": {
-  "name": "Vignaiolo",
-  "type": "Icone",
-  "icons": {
-   "2": 1
-  },
+ "sb03": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -906,9 +918,9 @@ export const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 0.75
  },
- "sb03": {
+ "sb04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -924,7 +936,23 @@ export const STARTER_CARDS = {
   "text": "",
   "value": 0.55
  },
- "sb04": {
+ "sb05": {
+  "name": "Vignaiolo",
+  "type": "Icone",
+  "icons": {
+   "2": 1
+  },
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.3
+ },
+ "sb06": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
@@ -939,38 +967,6 @@ export const STARTER_CARDS = {
   "shields": 0,
   "text": "",
   "value": 1.4
- },
- "sb05": {
-  "name": "Taglialegna",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 0,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.65
- },
- "sb06": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
  },
  "sb07": {
   "name": "Contadino",
@@ -989,11 +985,9 @@ export const STARTER_CARDS = {
   "value": 1.5
  },
  "sb08": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
   "swords": 0,
   "coins": 1,
   "cost": 0,
@@ -1002,10 +996,10 @@ export const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 0.75
  },
  "sb09": {
-  "name": "Mercante di vino",
+  "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -1013,28 +1007,30 @@ export const STARTER_CARDS = {
   "cost": 0,
   "supply": 1,
   "effects": [
-   "ORO_HILL"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "ottieni 1 oro per ogni collina che controlli",
-  "value": 2.5
+  "text": "Ottieni 1 oro",
+  "value": 3.25
  },
  "sb10": {
-  "name": "Barcaiolo",
+  "name": "Esploratore",
   "type": "Speciale",
-  "icons": {},
+  "icons": {
+   "J": 1
+  },
   "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [
-   "DRAW_LAKE"
+   "ORO1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "pesca 1 carta per ogni territorio che controlli adiacente a un lago",
-  "value": 1.84
+  "text": "Ottieni 1 oro e 1 Jolly da usare in un piazzamento di questo turno",
+  "value": 3.25
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1056,17 +1052,8 @@ export const JUNK_CARDS = {
  }
 };
 export const EFFECTS = {
- "DRAW_EDGE": {
-  "name": "Pesca"
- },
- "ORO_FOREST": {
-  "name": "Oro"
- },
- "ORO_HILL": {
-  "name": "Oro"
- },
- "DRAW_LAKE": {
-  "name": "Pesca"
+ "ORO1": {
+  "name": "Oro 1"
  },
  "ELIMINA1": {
   "name": "Elimina 1"
@@ -1085,9 +1072,6 @@ export const EFFECTS = {
  },
  "SCRUTA": {
   "name": "Scruta"
- },
- "ORO1": {
-  "name": "Oro 1"
  },
  "ORO2": {
   "name": "Oro 2"
@@ -1136,8 +1120,5 @@ export const EFFECTS = {
  },
  "RINFORZA3": {
   "name": "Rinforza 3"
- },
- "LAGO_ICONS": {
-  "name": "Lago"
  }
 };
