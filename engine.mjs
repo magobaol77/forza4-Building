@@ -28,6 +28,8 @@ export const REFRESH_COST = 1;
 export const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
 export const START_ORO = [0, 2];
+/** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
+export const START_BORGHI = [4, 3];
 export const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
@@ -227,11 +229,16 @@ export function newGame(random = Math.random, mode = 'hotseat', grid = null, siz
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  // Borghi: dischi neutrali messi a caso su caselle che non sono laghi.
-  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i)), random);
+  // Preparazione (mazzo v1.17): 1 Borgo su un Campo e 1 su una Foresta, scelti a caso.
+  for (const terrain of START_BORGHI) {
+    const options = state.board.map((c, i) => i).filter((i) => state.grid[i] === terrain && !state.board[i].stack.length);
+    if (options.length) state.board[options[Math.floor(random() * options.length)]].stack.push(NEUTRAL);
+  }
+  // Variante: Borghi in più, a caso su caselle libere che non sono laghi.
+  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i) && !state.board[i].stack.length), random);
   for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
   state.borghi = borghi;
-  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro.${borghi ? ` Sulla plancia ${borghi} Borghi.` : ''}`);
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. Sulla plancia un Borgo su un Campo e uno su una Foresta${borghi ? `, più ${borghi} a caso` : ''}.`);
   return state;
 }
 

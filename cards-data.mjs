@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.16.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.17.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -668,7 +668,7 @@ export const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
+  "coins": 2,
   "cost": 4,
   "supply": 2,
   "effects": [
@@ -677,14 +677,14 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 3.65
+  "value": 4
  },
  "m43": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
+  "coins": 2,
   "cost": 6,
   "supply": 1,
   "effects": [
@@ -693,7 +693,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 4.85
+  "value": 5.25
  }
 };
 export const STARTER_CARDS = {

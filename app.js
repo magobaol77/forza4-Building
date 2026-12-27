@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.16.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.17.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -669,7 +669,7 @@ const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
+  "coins": 2,
   "cost": 4,
   "supply": 2,
   "effects": [
@@ -678,14 +678,14 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 3.65
+  "value": 4
  },
  "m43": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
+  "coins": 2,
   "cost": 6,
   "supply": 1,
   "effects": [
@@ -694,7 +694,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 4.85
+  "value": 5.25
  }
 };
 const STARTER_CARDS = {
@@ -1135,6 +1135,8 @@ const REFRESH_COST = 1;
 const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
 const START_ORO = [0, 2];
+/** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
+const START_BORGHI = [4, 3];
 const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
@@ -1334,11 +1336,16 @@ function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, 
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  // Borghi: dischi neutrali messi a caso su caselle che non sono laghi.
-  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i)), random);
+  // Preparazione (mazzo v1.17): 1 Borgo su un Campo e 1 su una Foresta, scelti a caso.
+  for (const terrain of START_BORGHI) {
+    const options = state.board.map((c, i) => i).filter((i) => state.grid[i] === terrain && !state.board[i].stack.length);
+    if (options.length) state.board[options[Math.floor(random() * options.length)]].stack.push(NEUTRAL);
+  }
+  // Variante: Borghi in più, a caso su caselle libere che non sono laghi.
+  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i) && !state.board[i].stack.length), random);
   for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
   state.borghi = borghi;
-  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro.${borghi ? ` Sulla plancia ${borghi} Borghi.` : ''}`);
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. Sulla plancia un Borgo su un Campo e uno su una Foresta${borghi ? `, più ${borghi} a caso` : ''}.`);
   return state;
 }
 
@@ -3344,7 +3351,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.16 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.17 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
