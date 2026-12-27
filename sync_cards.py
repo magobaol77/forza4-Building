@@ -7,7 +7,7 @@ Le colonne si leggono per nome d'intestazione: si possono aggiungere colonne sen
 
 - Foglio «Mazzo iniziale»: la prima tabella è il mazzo del primo giocatore, la seconda del secondo.
 - Foglio «Mercato»: le righe con 0 copie restano fuori.
-- Colonne numeriche: Spade, Pesca, Oro, Elimina, Sabota, Sabota in cima. Permanente (sì) e Scudi.
+- Colonne numeriche: Spade, Pesca, Oro, Elimina, Scarta, Sabota, Sabota in cima. Permanente (sì) e Scudi.
 - «Effetto speciale»: il testo si traduce in un codice del motore (tabella SPECIAL qui sotto).
 """
 import json
@@ -59,7 +59,7 @@ SPECIAL = [
     ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'), ('2 piazzamenti ma salti', 'PLACE_ANY'),
     ('ottieni 1 oro', 'ORO1'),  # dopo «oro per ogni …», che hanno la precedenza
 ]
-NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
+NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta', 'SCARTA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
          'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
@@ -109,8 +109,8 @@ def card_from(row, starter=False):
     for code in codes:
         base = re.sub(r'\d+$', '', code)
         n = re.search(r'(\d+)$', code)
-        label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
-        effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SABOTA', 'SABOTA_TOP') else label})
+        label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SCARTA': 'Scarta', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
+        effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SCARTA', 'SABOTA', 'SABOTA_TOP') else label})
     ic = icons(row)
     if lake:
         ic['L'] = int(lake.group(1))  # icona Lago: si usa solo sui laghi
