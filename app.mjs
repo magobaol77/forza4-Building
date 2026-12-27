@@ -359,7 +359,8 @@ function summaryHTML(records, { title = '', withGames = false, withHuman = false
   const reasons = Object.entries(s.reasons).sort((a, b) => b[1] - a[1]);
   const kpi = (big, small) => `<div class="kpi"><b>${big}</b><small>${small}</small></div>`;
   return `<section class="stats-block">${title ? `<h3>${title}</h3>` : ''}
-    <div class="kpis">${kpi(s.n, s.n === 1 ? 'partita' : 'partite')}${kpi(fmt(s.avgRounds), `round in media (${s.minRounds}–${s.maxRounds})`)}${kpi(pct(s.firstWins, s.n), `vince il primo (${s.firstWins})`)}${kpi(pct(s.n - s.firstWins, s.n), `vince il secondo (${s.n - s.firstWins})`)}${kpi(fmt(s.avgShuffles), `rimescolamenti del mazzo a testa (primo ${fmt(s.avgShufflesFirst)}, secondo ${fmt(s.avgShufflesSecond)}; chi vince ${fmt(s.avgShufflesWinner)}, chi perde ${fmt(s.avgShufflesLoser)})`)}${withHuman && s.automaGames ? kpi(pct(s.humanWins, s.automaGames), `vittorie contro l’automa (${s.humanWins}/${s.automaGames})`) : ''}</div>
+    <div class="kpis">${kpi(s.n, s.n === 1 ? 'partita' : 'partite')}${kpi(fmt(s.avgRounds), `round in media (${s.minRounds}–${s.maxRounds})`)}${kpi(pct(s.firstWins, s.n), `vince il primo (${s.firstWins})`)}${kpi(pct(s.n - s.firstWins, s.n), `vince il secondo (${s.n - s.firstWins})`)}${s.shuffleGames ? kpi(fmt(s.avgShuffles), 'rimescolamenti del mazzo a testa') : ''}${withHuman && s.automaGames ? kpi(pct(s.humanWins, s.automaGames), `vittorie contro l’automa (${s.humanWins}/${s.automaGames})`) : ''}</div>
+    <h4>Rimescolamenti del mazzo</h4>${s.shuffleGames ? `<table class="stats-table shuffle-table"><thead><tr><th></th><th class="num">Primo giocatore</th><th class="num">Secondo giocatore</th><th class="num">Chi vince</th><th class="num">Chi perde</th><th class="num">Massimo</th></tr></thead><tbody><tr><td>Media a partita</td><td class="num">${fmt(s.avgShufflesFirst)}</td><td class="num">${fmt(s.avgShufflesSecond)}</td><td class="num">${fmt(s.avgShufflesWinner)}</td><td class="num">${fmt(s.avgShufflesLoser)}</td><td class="num">${s.maxShuffles}</td></tr></tbody></table>${s.shuffleGames < s.n ? `<p class="stats-empty">Calcolato su ${s.shuffleGames} ${s.shuffleGames === 1 ? "partita" : "partite"} su ${s.n}: quelle registrate prima della v0.23 non hanno il dato.</p>` : ''}` : '<p class="stats-empty">Nessuna partita con il dato: si registra dalle partite giocate con la v0.23 in poi.</p>'}
     <div class="stats-cols">
       <div><h4>Modi di vittoria</h4><table class="stats-table"><tbody>${reasons.map(([r, k]) => `<tr><td>${esc(r)}</td><td class="num">${k}</td><td class="num">${pct(k, s.n)}</td></tr>`).join('')}</tbody></table></div>
       <div><h4>Carte acquistate</h4><table class="stats-table"><thead><tr><th>Carta</th><th class="num">Acquisti</th><th class="num">dal primo</th><th class="num">dal secondo</th><th class="num" title="Quota di acquisti fatti da chi poi ha vinto">da chi vince</th><th class="num">Round medio</th></tr></thead><tbody>${
@@ -891,7 +892,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.18 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.19 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

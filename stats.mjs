@@ -34,8 +34,12 @@ export function summarize(records) {
   out.avgRounds = rounds.reduce((a, b) => a + b, 0) / n;
   out.minRounds = Math.min(...rounds);
   out.maxRounds = Math.max(...rounds);
-  const sh = (r) => [r.shufflesFirst ?? 0, r.shufflesSecond ?? 0];
-  const avg = (f) => records.reduce((a, r) => a + f(r), 0) / n;
+  // Rimescolamenti: solo le partite che hanno il dato (registrate dalla v0.23).
+  const withSh = records.filter((r) => Number.isInteger(r.shufflesFirst));
+  out.shuffleGames = withSh.length;
+  const sh = (r) => [r.shufflesFirst, r.shufflesSecond];
+  const avg = (f) => (withSh.length ? withSh.reduce((a, r) => a + f(r), 0) / withSh.length : 0);
+  out.maxShuffles = withSh.length ? Math.max(...withSh.flatMap(sh)) : 0;
   out.avgShufflesFirst = avg((r) => sh(r)[0]);
   out.avgShufflesSecond = avg((r) => sh(r)[1]);
   out.avgShuffles = (out.avgShufflesFirst + out.avgShufflesSecond) / 2;
