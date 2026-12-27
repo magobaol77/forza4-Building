@@ -34,7 +34,9 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].icons.J && CARDS[k].effects.includes('ORO1')).length, 1);
+  // Esploratore: 1 Jolly e monete, senza effetto; Cercatore d'oro: ottieni 1 oro.
+  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
+  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('ORO1')));
   assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
 });
 
@@ -168,13 +170,15 @@ test('acquisti negli scarti, registro acquisti e rinnovo del mercato', () => {
 
 test('doppio piazzamento: vincoli della carta', () => {
   const g = fresh();
-  const ids = give(g, keyFx('PLACE_MONT'), icon(1, 1), icon(1, 1));
+  // Colono (v1.16): due territori qualsiasi, ma niente controllo della vittoria in questo turno.
+  const ids = give(g, keyFx('PLACE_ANY'), icon(1, 1), icon(2, 1));
   playSpecial(g, ids[0]);
+  assert.equal(g.t.skipWin, true);
   deploy(g, [ids[1]], 0); buildAction(g, 'place'); finishBuild(g);
-  assert.ok(!secondPlacementOk(g, 6));
-  assert.ok(secondPlacementOk(g, 3));
-  deploy(g, [ids[2]], 3); buildAction(g, 'place'); finishBuild(g);
-  assert.equal(topOf(g.board[3]), 0);
+  assert.ok(!secondPlacementOk(g, 0));
+  assert.ok(secondPlacementOk(g, 6));
+  deploy(g, [ids[2]], 6); buildAction(g, 'place'); finishBuild(g);
+  assert.equal(topOf(g.board[6]), 0);
 });
 
 test('il turno dell’automa si registra passo per passo', () => {
@@ -237,7 +241,7 @@ test('statistiche: record, riepilogo e CSV', async () => {
   assert.ok(csv.startsWith('\ufeffdata;'));
 });
 
-test('Jolly: da solo non piazza; il Cercatore d’oro dà 1 oro e 1 Jolly per il turno', () => {
+test('Jolly: da solo non piazza; una carta Speciale con Jolly lo dà per il turno', () => {
   const g = fresh();
   const jolly = keyWith((c) => c.icons.J && Object.keys(c.icons).length === 1 && !c.effects.length && c.type !== 'Speciale');
   assert.throws(() => deploy(g, give(g, jolly), 6), /Jolly da solo/);
@@ -246,7 +250,9 @@ test('Jolly: da solo non piazza; il Cercatore d’oro dà 1 oro e 1 Jolly per il
   deploy(h, ids, 6);
   assert.equal(h.build.icons, 1 + CARDS[jolly].icons.J);
   const k = fresh();
-  const cercatore = Object.keys(CARDS).find((key) => CARDS[key].icons.J && CARDS[key].effects.includes('ORO1'));
+  // Nessuna carta del mazzo v1.16 lo fa più, ma il motore lo gestisce: carta di prova.
+  CARDS.prova_jolly = { name: 'Prova', type: 'Speciale', icons: { J: 1 }, coins: 1, cost: 0, supply: 0, effects: ['ORO1'], text: '' };
+  const cercatore = 'prova_jolly';
   const before = k.players[0].oro;
   const [c, v] = give(k, cercatore, icon(2, 1));
   playSpecial(k, c);
@@ -289,4 +295,14 @@ test('carte terreno e carte Borgo del mercato v1.14', () => {
   chooseTarget(h, 6);
   assert.deepEqual(h.board[6].stack, [1, E.NEUTRAL]);
   assert.equal(topOf(h.board[6]), E.NEUTRAL);
+});
+
+test('Brigante: 1 Sabotatore per ogni Montagna che controlli', () => {
+  const g = fresh();
+  const mounts = g.board.map((c, i) => i).filter((i) => E.terrainAt(i) === 1).slice(0, 2);
+  for (const i of mounts) put(g, i, 0);
+  const other = g.players[1];
+  const before = other.discard.length;
+  playSpecial(g, give(g, keyFx('SABOTA_MOUNT'))[0]);
+  assert.equal(other.discard.length, before + 2);
 });

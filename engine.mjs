@@ -314,6 +314,7 @@ export function secondPlacementOk(state, index) {
     case 'PLACE_HILL': return a === 2 && b === 2;
     case 'PLACE_EDGE': return a === b && oppositeEdges(first, index);
     case 'PLACE_DIFF': return a !== b;
+    case 'PLACE_ANY': return true; // Colono v1.16: due territori qualsiasi
     default: return false;
   }
 }
@@ -475,20 +476,23 @@ function startEffect(state, item) {
       if (!t.winMods.includes(item.code)) t.winMods.push(item.code);
       log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[item.code].toLowerCase()}.`);
       return false;
-    case 'PLACE_MONT': case 'PLACE_HILL': case 'PLACE_EDGE': case 'PLACE_DIFF':
+    case 'PLACE_MONT': case 'PLACE_HILL': case 'PLACE_EDGE': case 'PLACE_DIFF': case 'PLACE_ANY':
       t.placeLimit = 2; t.placeRule = item.code;
-      if (item.code === 'PLACE_DIFF') t.skipWin = true;
+      if (item.code === 'PLACE_DIFF' || item.code === 'PLACE_ANY') t.skipWin = true;
       log(state, `${player.name} può piazzare in due territori (${item.source}).`);
       return false;
-    case 'SABOTA': case 'SABOTA_TOP': {
+    case 'SABOTA': case 'SABOTA_TOP': case 'SABOTA_MOUNT': {
       const other = rival(state);
+      const top = kind === 'SABOTA_TOP';
+      // Brigante: 1 Sabotatore per ogni Montagna che controlli.
+      const count = kind === 'SABOTA_MOUNT' ? countControlled(state, (i) => terrainAt(i) === 1) : n;
       let given = 0;
-      for (let i = 0; i < n && state.junkPile > 0 && JUNK_KEY; i += 1) {
+      for (let i = 0; i < count && state.junkPile > 0 && JUNK_KEY; i += 1) {
         const junk = newCard(state, JUNK_KEY);
-        if (kind === 'SABOTA') other.discard.push(junk); else other.deck.push(junk);
+        if (top) other.deck.push(junk); else other.discard.push(junk);
         state.junkPile -= 1; given += 1;
       }
-      log(state, given ? `${player.name} mette ${given} ${given === 1 ? 'Sabotatore' : 'Sabotatori'} ${kind === 'SABOTA' ? 'negli scarti' : 'in cima al mazzo'} di ${other.name}.` : 'Non ci sono più Sabotatori.');
+      log(state, given ? `${player.name} mette ${given} ${given === 1 ? 'Sabotatore' : 'Sabotatori'} ${top ? 'in cima al mazzo' : 'negli scarti'} di ${other.name}.` : (count ? 'Non ci sono più Sabotatori.' : `${player.name} non controlla Montagne: nessun Sabotatore.`));
       return false;
     }
     default: break;

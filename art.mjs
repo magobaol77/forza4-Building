@@ -139,6 +139,11 @@ const SHEET = {
   Fattore: [4, 1, 'biondo', true, 'paglia', '#8a6a3a', '#c9a45a', false, 'forcone', 'monete'],
   Tribuno: ['S', 2, 'nero', true, 'nessuno', '#7a2e2e', '#a4554a', false, 'lettera', 'nessuno'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
+  Bracciante: [4, 2, 'castano', false, 'fazzoletto', '#b05a3a', '#c9b48a', false, 'zappa', 'nessuno'],
+  Muratore: ['S', 1, 'castano', true, 'berretto', '#8a8478', '#a49a8a', true, 'squadra', 'pietre'],
+  Fondatore: ['S', 0, 'grigio', true, 'tesa', '#4a5a6a', '#6a7a8a', false, 'mappa', 'nessuno'],
+  Sobillatore: ['S', 2, 'nero', true, 'cappuccio', '#5a2e2e', '#6b3a3a', false, 'torcia', 'nessuno'],
+  Mulattiere: [1, 1, 'castano', true, 'tesa', '#6b5a44', '#8a6a4a', false, 'bastone', 'nessuno'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
 };
 
