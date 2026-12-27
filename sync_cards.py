@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.11, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.18, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -7,7 +7,7 @@ Le colonne si leggono per nome d'intestazione: si possono aggiungere colonne sen
 
 - Foglio «Mazzo iniziale»: la prima tabella è il mazzo del primo giocatore, la seconda del secondo.
 - Foglio «Mercato»: le righe con 0 copie restano fuori.
-- Colonne numeriche: Spade, Pesca, Oro, Elimina, Sabota, Sabota in cima. Permanente (sì) e Scudi.
+- Colonne numeriche: Spade, Pesca, Oro, Elimina, Scarta, Sabota, Sabota in cima. Permanente (sì) e Scudi.
 - «Effetto speciale»: il testo si traduce in un codice del motore (tabella SPECIAL qui sotto).
 """
 import json
@@ -30,6 +30,10 @@ book = openpyxl.load_workbook(source, data_only=True)
 
 # Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
 SPECIAL = [
+    ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
+    ('che ne ha uno solo', 'ABBATTI_SOLO'), ('senza nessun disco sopra', 'ABBATTI_SOLO'),
+    ('scarta 1 carta', 'SCARTA1'), ('scarta 2 carte', 'SCARTA2'),
+    ('oro per ogni campo', 'ORO_FIELD'), ('sabota 1 per ogni montagna', 'SABOTA_MOUNT'),
     ('pesca 1 carta per ogni collina', 'DRAW_HILL'),
     ('sul bordo', 'DRAW_EDGE'),
     ('adiacente a un lago', 'DRAW_LAKE'),
@@ -46,22 +50,22 @@ SPECIAL = [
     ('sposta 1 tuo disco', 'SPOSTA'),
     ('ribalta', 'RIBALTA'),
     ('rimuovi 1 disco in cima', 'ABBATTI'),
-    ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
+    ('metti 1 disco in un territorio', 'RINFORZA1'), ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
     ('7 ori', 'WIN_TRIS7'),
     ('vincere con un tris', 'WIN_TRIS'),
     ('agli angoli', 'WIN_CORNERS'), ('3 angoli', 'WIN_CORNERS'),
     ('connesse', 'WIN_CONN4'),
     ('stessa tipologia', 'WIN_SAME3'),
     ('siano montagne', 'PLACE_MONT'), ('siano colline', 'PLACE_HILL'),
-    ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'),
+    ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'), ('2 piazzamenti ma salti', 'PLACE_ANY'),
     ('ottieni 1 oro', 'ORO1'),  # dopo «oro per ogni …», che hanno la precedenza
 ]
-NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
+NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta', 'SCARTA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
-         'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro',
+         'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
          'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria',
-         'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento'}
+         'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento', 'PLACE_ANY': 'Doppio piazzamento'}
 
 def clean(text):
     return re.sub(r'\s+', ' ', str(text or '')).strip()
@@ -93,26 +97,29 @@ def tables(sheet):
         r += 1
 
 def icons(row):
-    keys = {'Montagna': '1', 'Collina': '2', 'Foresta': '3', 'Campo': '4', 'Jolly': 'J'}
+    keys = {'Montagna': '1', 'Collina': '2', 'Foresta': '3', 'Campo': '4', 'Jolly': 'J', 'Lago': 'L'}
     return {k: num(row.get(h)) for h, k in keys.items() if num(row.get(h))}
 
 effects = {}
 def card_from(row, starter=False):
     name = clean(row['Carta'])
     codes = [f'{code}{num(row.get(col))}' for col, code in NUMERIC if num(row.get(col))]
-    if row.get('Effetto speciale'):
+    lake = re.search(r'(\d+)\s+icon[ae]\s+lago', clean(row.get('Effetto speciale')).lower())
+    if row.get('Effetto speciale') and not lake:
         codes.append(special_code(row['Effetto speciale'], name))
     for code in codes:
         base = re.sub(r'\d+$', '', code)
         n = re.search(r'(\d+)$', code)
-        label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
-        effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SABOTA', 'SABOTA_TOP') else label})
+        label = NAMES.get(code) or {'PESCA': 'Pesca', 'ORO': 'Oro', 'ELIMINA': 'Elimina', 'SCARTA': 'Scarta', 'SABOTA': 'Sabota', 'SABOTA_TOP': 'Sabota in cima'}.get(base, code)
+        effects.setdefault(code, {'name': f'{label} {n.group(1)}' if n and base in ('PESCA', 'ORO', 'ELIMINA', 'SCARTA', 'SABOTA', 'SABOTA_TOP') else label})
     ic = icons(row)
+    if lake:
+        ic['L'] = int(lake.group(1))  # icona Lago: si usa solo sui laghi
     swords = num(row.get('Spade'))
     permanent = clean(row.get('Permanente')).lower() in ('sì', 'si', 'x', 'yes')
     kind = clean(row.get('Tipo')) or ('Icone' if ic else 'Speciale')
-    if not ic and not swords and not permanent:
-        kind = 'Speciale'
+    if (not ic and not swords and not permanent) or (codes and not permanent):
+        kind = 'Speciale'  # una carta con effetto si gioca: le sue icone Jolly diventano un bonus del turno
     text = clean(row.get('Testo carta')) or clean(row.get('Effetto speciale'))
     value = row.get('Valore carta')
     return {

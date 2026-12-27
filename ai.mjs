@@ -53,6 +53,7 @@ function simulateBuild(board, index, me, icons) {
   let reserve = DISCS - discsOnBoard(b, me);
   const steps = [];
   while (reserve > 0 && left >= placeCost(b, index)) {
+    if (isLake(index) && b[index].stack.length && b[index].stack[b[index].stack.length - 1] === me) break; // il lago è già tuo
     left -= placeCost(b, index);
     b[index].stack.push(me);
     reserve -= 1;
@@ -81,6 +82,7 @@ export function planDeploy(state) {
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
       const ic = CARDS[item.key].icons;
+      if (!terrain) return ic.L;
       return ic.J || ic[terrain] || [1, 2, 3, 4].some((t) => t !== terrain && state.t.conv[t] > 0 && ic[t]);
     });
     for (const cards of subsets(usable)) {
@@ -138,6 +140,12 @@ function resolveEffect(state) {
     if (!pick || (total <= 9 && cardWorth(pick.key) > 0) || cardWorth(pick.key) > 1.6) return skipEffect(state);
     return chooseTarget(state, pick.id);
   }
+  if (e.kind === 'SCARTA') {
+    // Scarta dalla mano la carta peggiore, se vale poco; altrimenti salta.
+    const pick = player.hand.filter((item) => targets.includes(item.id)).sort((a, b) => cardWorth(a.key) - cardWorth(b.key))[0];
+    if (!pick || cardWorth(pick.key) > 1) return skipEffect(state);
+    return chooseTarget(state, pick.id);
+  }
   if (e.kind === 'SCRUTA') {
     const pick = [...e.cards].sort((a, b) => cardWorth(b.key) - cardWorth(a.key))[0];
     return chooseTarget(state, pick.id);
@@ -181,6 +189,9 @@ function specialGain(state, item) {
   if (kinds.includes('DRAW_HILL') || kinds.includes('ORO_HILL')) return count((i) => terrainAt(i) === 2) * 1.5 - 0.7;
   if (kinds.includes('DRAW_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.5 - 0.7;
   if (kinds.includes('ORO_FOREST')) return count((i) => terrainAt(i) === 3) * 1.5 - 0.7;
+  if (kinds.includes('ORO_FIELD')) return count((i) => terrainAt(i) === 4) * 1.5 - 0.7;
+  if (kinds.includes('SCARTA')) return 0.5;
+  if (kinds.includes('SABOTA_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.6 - 0.7;
   if (kinds.includes('DRAW_EDGE')) return count(isEdge) * 1.5 - 0.7;
   if (kinds.includes('DRAW_LAKE')) return count(adjacentToLake) * 1.5 - 0.7;
   if (kinds.includes('WIN_TRIS7')) return state.players[p].oro >= 6 ? 3 : 0.3;

@@ -34,7 +34,9 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].effects.includes('ORO1')).length, 2);
+  // Esploratore: 1 Jolly e monete, senza effetto; Cercatore d'oro: ottieni 1 oro.
+  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
+  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('ORO1')));
   assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
 });
 
@@ -46,12 +48,14 @@ test('costo crescente e lago vietato al piazzamento normale', () => {
   assert.throws(() => buildAction(g, 'place'), /non è possibile/);
   finishBuild(g);
   const h = fresh();
-  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /Pescatore/);
+  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /icone Lago/);
 });
 
 test('Pescatore: un disco sul lago e niente piazzamento; il lago occupato conta nelle file', () => {
   const g = fresh();
-  const ids = give(g, keyFx('LAGO'), icon(1, 1));
+  // Il vecchio Pescatore non è più nel mazzo: l'effetto resta nel motore e lo provo con una carta di prova.
+  CARDS.prova_pescatore = { name: 'Prova pescatore', type: 'Speciale', icons: {}, coins: 0, cost: 0, supply: 0, effects: ['LAGO'], text: '' };
+  const ids = give(g, 'prova_pescatore', icon(1, 1));
   playSpecial(g, ids[0]);
   assert.deepEqual(effectTargets(g), [2, 11, 12]);
   chooseTarget(g, 2);
@@ -90,7 +94,7 @@ test('Reggia: tris solo con almeno 7 oro a fine turno', () => {
   assert.equal(h.winner, 0);
 });
 
-test('carte nuove: tuttofare, Esattore, Barcaiolo, pescatore2', () => {
+test('carte nuove: tuttofare, Esattore, effetto lago, icone Lago', () => {
   const g = fresh();
   put(g, 6, 0); put(g, 8, 1);
   playSpecial(g, give(g, keyFx('RINFORZA2'))[0]);
@@ -112,14 +116,28 @@ test('carte nuove: tuttofare, Esattore, Barcaiolo, pescatore2', () => {
   const barca = 'prova_lago';
   playSpecial(h, give(h, barca)[0]);
   assert.equal(h.players[0].hand.length, 2);
-  // pescatore2: 3 icone identiche per un disco sul lago, che conta come piazzamento.
+  // Icone Lago: 1 icona su un lago vuoto; per coprire il disco dell'avversario ne servono 2.
+  const barcaiolo = keyWith((c) => c.icons.L === 1);
+  // Nel mazzo v1.13 non c'è più una carta con 2 icone Lago: per coprire servono due Barcaioli.
+  const traghettatore = barcaiolo;
   const l = fresh();
-  const ids = give(l, keyFx('LAGO_ICONS'), icon(2, 2), icon(2, 1));
-  playSpecial(l, ids[0]);
-  deploy(l, [ids[1], ids[2]], 2);
-  assert.equal(l.build.icons, 3);
-  buildAction(l, 'place'); finishBuild(l);
+  deploy(l, give(l, barcaiolo), 2);
+  buildAction(l, 'place');
+  assert.throws(() => buildAction(l, 'place'), /non è possibile/);
+  finishBuild(l);
   assert.deepEqual(l.board[2].stack, [0]);
+  const m = fresh();
+  put(m, 11, 1); put(m, 12, 0);
+  assert.throws(() => deploy(m, give(m, traghettatore), 12), /già tuo/);
+  deploy(m, give(m, barcaiolo), 11);
+  assert.equal(E.buildOptions(m)[0].enabled, false);
+  const o = fresh();
+  put(o, 11, 1);
+  deploy(o, give(o, barcaiolo, barcaiolo), 11);
+  buildAction(o, 'place');
+  assert.deepEqual(o.board[11].stack, [1, 0]);
+  const q = fresh();
+  assert.throws(() => deploy(q, give(q, barcaiolo), 6), /Ogni carta/);
 });
 
 test('vittorie dei permanenti: tris, 4 collegati, 3 angoli', () => {
@@ -152,13 +170,15 @@ test('acquisti negli scarti, registro acquisti e rinnovo del mercato', () => {
 
 test('doppio piazzamento: vincoli della carta', () => {
   const g = fresh();
-  const ids = give(g, keyFx('PLACE_MONT'), icon(1, 1), icon(1, 1));
+  // Colono (v1.16): due territori qualsiasi, ma niente controllo della vittoria in questo turno.
+  const ids = give(g, keyFx('PLACE_ANY'), icon(1, 1), icon(2, 1));
   playSpecial(g, ids[0]);
+  assert.equal(g.t.skipWin, true);
   deploy(g, [ids[1]], 0); buildAction(g, 'place'); finishBuild(g);
-  assert.ok(!secondPlacementOk(g, 6));
-  assert.ok(secondPlacementOk(g, 3));
-  deploy(g, [ids[2]], 3); buildAction(g, 'place'); finishBuild(g);
-  assert.equal(topOf(g.board[3]), 0);
+  assert.ok(!secondPlacementOk(g, 0));
+  assert.ok(secondPlacementOk(g, 6));
+  deploy(g, [ids[2]], 6); buildAction(g, 'place'); finishBuild(g);
+  assert.equal(topOf(g.board[6]), 0);
 });
 
 test('il turno dell’automa si registra passo per passo', () => {
@@ -206,12 +226,15 @@ test('plancia 4×4: partite automa contro automa finiscono', () => {
   }
 });
 
+const s0shuffle = (records) => records.some((r) => r.shufflesFirst + r.shufflesSecond > 0);
 test('statistiche: record, riepilogo e CSV', async () => {
   const { simulateGame, summarize, toCSV } = await import('./stats.mjs');
   const records = [simulateGame(5, seeded(3)), simulateGame(4, seeded(4))].filter(Boolean);
   assert.equal(records.length, 2);
   assert.equal(records[1].size, 4);
   assert.ok(records.every((r) => r.rounds > 0 && r.reason && Array.isArray(r.purchases)));
+  assert.ok(records.every((r) => Number.isInteger(r.shufflesFirst) && Number.isInteger(r.shufflesSecond)));
+  assert.ok(s0shuffle(records));
   const s = summarize(records);
   assert.equal(s.n, 2);
   assert.equal(Object.values(s.reasons).reduce((a, b) => a + b, 0), 2);
@@ -219,4 +242,106 @@ test('statistiche: record, riepilogo e CSV', async () => {
   const csv = toCSV(records);
   assert.equal(csv.split('\r\n').length, 3);
   assert.ok(csv.startsWith('\ufeffdata;'));
+});
+
+test('Jolly: da solo non piazza; una carta Speciale con Jolly lo dà per il turno', () => {
+  const g = fresh();
+  const jolly = keyWith((c) => c.icons.J && Object.keys(c.icons).length === 1 && !c.effects.length && c.type !== 'Speciale');
+  assert.throws(() => deploy(g, give(g, jolly), 6), /Jolly da solo/);
+  const h = fresh();
+  const ids = give(h, jolly, icon(2, 1));
+  deploy(h, ids, 6);
+  assert.equal(h.build.icons, 1 + CARDS[jolly].icons.J);
+  const k = fresh();
+  // Nessuna carta del mazzo v1.16 lo fa più, ma il motore lo gestisce: carta di prova.
+  CARDS.prova_jolly = { name: 'Prova', type: 'Speciale', icons: { J: 1 }, coins: 1, cost: 0, supply: 0, effects: ['ORO1'], text: '' };
+  const cercatore = 'prova_jolly';
+  const before = k.players[0].oro;
+  const [c, v] = give(k, cercatore, icon(2, 1));
+  playSpecial(k, c);
+  assert.equal(k.players[0].oro, before + 1);
+  assert.equal(k.t.jolly, 1);
+  deploy(k, [v], 6);
+  assert.equal(k.build.icons, 2);
+  assert.equal(k.t.jolly, 0);
+});
+
+test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
+  // Preparazione: 1 Borgo su un Campo e 1 su una Foresta, più i Borghi della variante.
+  const base = newGame(seeded(5), 'hotseat', null, 5);
+  const start = base.board.map((c, i) => i).filter((i) => base.board[i].stack.includes(E.NEUTRAL));
+  assert.deepEqual(start.map((i) => base.grid[i]).sort(), [3, 4]);
+  const small = newGame(seeded(6), 'hotseat', null, 4);
+  assert.equal(small.board.filter((c) => c.stack.includes(E.NEUTRAL)).length, 2);
+  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 });
+  const cells = g.board.map((c, i) => i).filter((i) => g.board[i].stack.includes(E.NEUTRAL));
+  assert.equal(cells.length, 5);
+  assert.ok(cells.every((i) => !E.isLake(i)));
+  assert.equal(E.placeCost(g.board, cells[0]), 2);
+  for (let t = 0; t < 400 && g.winner === null; t += 1) { useBoard(g); playAutoTurn(g); }
+  assert.notEqual(g.winner, null);
+});
+
+test('carte terreno e carte Borgo del mercato v1.14', () => {
+  const g = fresh();
+  for (const i of [3, 4, 9]) put(g, i, 0);   // territori controllati dal giocatore 0
+  const fattore = keyFx('ORO_FIELD');
+  const campi = [3, 4, 9].filter((i) => E.terrainAt(i) === 4).length;
+  const before = g.players[0].oro;
+  playSpecial(g, give(g, fattore)[0]);
+  assert.equal(g.players[0].oro, before + campi);
+  // Capomastro: Borgo solo su territori vuoti, mai sui laghi.
+  const h = fresh();
+  put(h, 6, 1);
+  playSpecial(h, give(h, keyFx('BORGO'))[0]);
+  const targets = effectTargets(h);
+  assert.ok(!targets.includes(6) && !targets.includes(2) && targets.includes(0));
+  chooseTarget(h, 0);
+  assert.deepEqual(h.board[0].stack, [E.NEUTRAL]);
+  // Tribuno: Borgo sopra un disco dell'avversario.
+  playSpecial(h, give(h, keyFx('BORGO_TOP'))[0]);
+  assert.deepEqual(effectTargets(h), [6]);
+  chooseTarget(h, 6);
+  assert.deepEqual(h.board[6].stack, [1, E.NEUTRAL]);
+  assert.equal(topOf(h.board[6]), E.NEUTRAL);
+});
+
+test('Brigante: 1 Sabotatore per ogni Montagna che controlli', () => {
+  const g = fresh();
+  const mounts = g.board.map((c, i) => i).filter((i) => E.terrainAt(i) === 1).slice(0, 2);
+  for (const i of mounts) put(g, i, 0);
+  const other = g.players[1];
+  const before = other.discard.length;
+  playSpecial(g, give(g, keyFx('SABOTA_MOUNT'))[0]);
+  assert.equal(other.discard.length, before + 2);
+});
+
+test('Scarta: dalla mano (e ripeschi) o dal mercato (e si riempie)', () => {
+  CARDS.prova_scarta = { name: 'Prova scarta', type: 'Speciale', icons: {}, coins: 0, cost: 0, supply: 0, effects: ['SCARTA1'], text: '' };
+  const g = fresh();
+  const [s, v] = give(g, 'prova_scarta', icon(1, 1));
+  const handBefore = g.players[0].hand.length;
+  playSpecial(g, s);
+  assert.equal(g.phase, 'effect');
+  assert.ok(effectTargets(g).includes(v) && effectTargets(g).includes(-1));
+  chooseTarget(g, v);
+  assert.equal(g.players[0].hand.length, handBefore - 1);      // la carta speciale giocata e quella scartata escono, ne entra 1
+  assert.ok(g.players[0].discard.some((c) => c.id === v));
+  const h = fresh();
+  const [s2] = give(h, 'prova_scarta');
+  const first = h.market[0];
+  playSpecial(h, s2);
+  chooseTarget(h, -1);
+  assert.equal(h.market.length, 5);
+  assert.ok(h.marketDiscard.includes(first));
+});
+
+test('Predone: rimuove solo un disco solitario', () => {
+  const g = fresh();
+  put(g, 0, 1); put(g, 1, 1, 0);
+  playSpecial(g, give(g, keyFx('ABBATTI_SOLO'))[0]);
+  const t = effectTargets(g);
+  assert.ok(t.includes(0) && !t.includes(1));
+  chooseTarget(g, 0);
+  assert.equal(g.board[0].stack.length, 0);
 });
