@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.18.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.19.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -543,7 +543,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 6,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "ABBATTI"
@@ -551,7 +551,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "rimuovi 1 disco in cima a 1 pila",
-  "value": 4.75
+  "value": 5.5
  },
  "m35": {
   "name": "Mulattiere",
@@ -703,7 +703,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ABBATTI_SOLO"
@@ -711,7 +711,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
-  "value": 3
+  "value": 4.5
  },
  "m45": {
   "name": "Ambulante",

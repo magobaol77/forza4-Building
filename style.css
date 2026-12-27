@@ -268,3 +268,4 @@ body{background:
 .pile .disc{width:var(--d);margin-bottom:0}
 /* ogni disco sale di un passo fisso rispetto al suo spessore: niente sfalsamenti al variare della finestra */
 .pile .disc+.disc{margin-bottom:calc(var(--d) * -0.17)}
+.shuffle-table{max-width:720px}
