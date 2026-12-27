@@ -1354,6 +1354,8 @@ function draw(state, player, amount) {
     if (player.deck.length === 0 && player.discard.length) {
       player.deck = shuffle(player.discard);
       player.discard = [];
+      player.shuffles = (player.shuffles || 0) + 1; // statistiche: quante volte il mazzo si rimescola
+      log(state, `${player.name} rimescola gli scarti: è il suo ${player.shuffles}° rimescolamento.`);
     }
     if (player.deck.length === 0) break;
     player.hand.push(player.deck.pop());
@@ -2509,6 +2511,8 @@ function gameRecord(state, source = 'giocata') {
     size,
     borghi: state.borghi || 0,
     rounds: state.turn,
+    shufflesFirst: state.players[state.first].shuffles || 0,
+    shufflesSecond: state.players[1 - state.first].shuffles || 0,
     winnerFirst: state.winner === state.first,
     winnerName: state.players[state.winner]?.name || '',
     reason: state.endReason || '',
@@ -2523,12 +2527,19 @@ const reasonLabel = (reason) => reason.replace(/\s*\(.*\)\s*$/, '') || '—';
 /** Numeri aggregati di un insieme di partite. */
 function summarize(records) {
   const n = records.length;
-  const out = { n, avgRounds: 0, minRounds: 0, maxRounds: 0, firstWins: 0, reasons: {}, cards: [], humanWins: 0, automaGames: 0 };
+  const out = { n, avgRounds: 0, minRounds: 0, maxRounds: 0, firstWins: 0, reasons: {}, cards: [], humanWins: 0, automaGames: 0, avgShuffles: 0, avgShufflesFirst: 0, avgShufflesSecond: 0, avgShufflesWinner: 0, avgShufflesLoser: 0 };
   if (!n) return out;
   const rounds = records.map((r) => r.rounds);
   out.avgRounds = rounds.reduce((a, b) => a + b, 0) / n;
   out.minRounds = Math.min(...rounds);
   out.maxRounds = Math.max(...rounds);
+  const sh = (r) => [r.shufflesFirst ?? 0, r.shufflesSecond ?? 0];
+  const avg = (f) => records.reduce((a, r) => a + f(r), 0) / n;
+  out.avgShufflesFirst = avg((r) => sh(r)[0]);
+  out.avgShufflesSecond = avg((r) => sh(r)[1]);
+  out.avgShuffles = (out.avgShufflesFirst + out.avgShufflesSecond) / 2;
+  out.avgShufflesWinner = avg((r) => (r.winnerFirst ? sh(r)[0] : sh(r)[1]));
+  out.avgShufflesLoser = avg((r) => (r.winnerFirst ? sh(r)[1] : sh(r)[0]));
   const cards = new Map();
   for (const r of records) {
     if (r.winnerFirst) out.firstWins += 1;
@@ -2563,10 +2574,10 @@ function toCSV(records) {
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const buys = (r, first) => r.purchases.filter((p) => p.first === first).map((p) => `T${p.turn} ${p.name}`).join(' | ');
-  const head = ['data', 'tipo', 'modalità', 'plancia', 'borghi', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
+  const head = ['data', 'tipo', 'modalità', 'plancia', 'borghi', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'rimescolamenti primo', 'rimescolamenti secondo', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
   const rows = records.map((r) => [
     localDate(r.date), r.source, { hotseat: 'stesso dispositivo', automa: 'contro automa', online: 'online' }[r.mode] || r.mode,
-    `${r.size}×${r.size}`, r.borghi ?? 0, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '',
+    `${r.size}×${r.size}`, r.borghi ?? 0, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '', r.shufflesFirst ?? '', r.shufflesSecond ?? '',
     buys(r, true), buys(r, false),
   ]);
   return `\ufeff${[head, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}`;
@@ -2934,15 +2945,15 @@ function summaryHTML(records, { title = '', withGames = false, withHuman = false
   const reasons = Object.entries(s.reasons).sort((a, b) => b[1] - a[1]);
   const kpi = (big, small) => `<div class="kpi"><b>${big}</b><small>${small}</small></div>`;
   return `<section class="stats-block">${title ? `<h3>${title}</h3>` : ''}
-    <div class="kpis">${kpi(s.n, s.n === 1 ? 'partita' : 'partite')}${kpi(fmt(s.avgRounds), `round in media (${s.minRounds}–${s.maxRounds})`)}${kpi(pct(s.firstWins, s.n), `vince il primo (${s.firstWins})`)}${kpi(pct(s.n - s.firstWins, s.n), `vince il secondo (${s.n - s.firstWins})`)}${withHuman && s.automaGames ? kpi(pct(s.humanWins, s.automaGames), `vittorie contro l’automa (${s.humanWins}/${s.automaGames})`) : ''}</div>
+    <div class="kpis">${kpi(s.n, s.n === 1 ? 'partita' : 'partite')}${kpi(fmt(s.avgRounds), `round in media (${s.minRounds}–${s.maxRounds})`)}${kpi(pct(s.firstWins, s.n), `vince il primo (${s.firstWins})`)}${kpi(pct(s.n - s.firstWins, s.n), `vince il secondo (${s.n - s.firstWins})`)}${kpi(fmt(s.avgShuffles), `rimescolamenti del mazzo a testa (primo ${fmt(s.avgShufflesFirst)}, secondo ${fmt(s.avgShufflesSecond)}; chi vince ${fmt(s.avgShufflesWinner)}, chi perde ${fmt(s.avgShufflesLoser)})`)}${withHuman && s.automaGames ? kpi(pct(s.humanWins, s.automaGames), `vittorie contro l’automa (${s.humanWins}/${s.automaGames})`) : ''}</div>
     <div class="stats-cols">
       <div><h4>Modi di vittoria</h4><table class="stats-table"><tbody>${reasons.map(([r, k]) => `<tr><td>${esc(r)}</td><td class="num">${k}</td><td class="num">${pct(k, s.n)}</td></tr>`).join('')}</tbody></table></div>
       <div><h4>Carte acquistate</h4><table class="stats-table"><thead><tr><th>Carta</th><th class="num">Acquisti</th><th class="num">dal primo</th><th class="num">dal secondo</th><th class="num" title="Quota di acquisti fatti da chi poi ha vinto">da chi vince</th><th class="num">Round medio</th></tr></thead><tbody>${
         s.cards.map((c) => `<tr><td>${esc(c.name)}</td><td class="num">${c.bought}</td><td class="num">${c.byFirst}</td><td class="num">${c.bought - c.byFirst}</td><td class="num">${pct(c.byWinner, c.bought)}</td><td class="num">${fmt(c.avgTurn)}</td></tr>`).join('') || '<tr><td colspan="6">Nessun acquisto.</td></tr>'
       }</tbody></table></div>
     </div>
-    ${withGames ? `<h4>Ultime partite</h4><table class="stats-table games"><thead><tr><th>Data</th><th>Modalità</th><th>Plancia</th><th class="num">Borghi</th><th class="num">Round</th><th>Vince</th><th>Modo</th><th class="num">Acquisti</th></tr></thead><tbody>${
-      [...records].reverse().slice(0, 30).map((r) => `<tr><td>${new Date(r.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ hotseat: 'stesso dispositivo', automa: `contro automa (${r.automa})`, online: 'online' }[r.mode] || r.mode}</td><td>${r.size}×${r.size}</td><td class="num">${r.borghi ?? 0}</td><td class="num">${r.rounds}</td><td>${r.winnerFirst ? 'primo' : 'secondo'} · ${esc(r.winnerName)}</td><td>${esc(reasonLabel(r.reason))}</td><td class="num">${r.purchases.length}</td></tr>`).join('')
+    ${withGames ? `<h4>Ultime partite</h4><table class="stats-table games"><thead><tr><th>Data</th><th>Modalità</th><th>Plancia</th><th class="num">Borghi</th><th class="num">Round</th><th class="num" title="Rimescolamenti del mazzo: primo / secondo giocatore">Rimescol.</th><th>Vince</th><th>Modo</th><th class="num">Acquisti</th></tr></thead><tbody>${
+      [...records].reverse().slice(0, 30).map((r) => `<tr><td>${new Date(r.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ hotseat: 'stesso dispositivo', automa: `contro automa (${r.automa})`, online: 'online' }[r.mode] || r.mode}</td><td>${r.size}×${r.size}</td><td class="num">${r.borghi ?? 0}</td><td class="num">${r.rounds}</td><td class="num">${r.shufflesFirst ?? '–'} / ${r.shufflesSecond ?? '–'}</td><td>${r.winnerFirst ? 'primo' : 'secondo'} · ${esc(r.winnerName)}</td><td>${esc(reasonLabel(r.reason))}</td><td class="num">${r.purchases.length}</td></tr>`).join('')
     }</tbody></table>` : ''}
   </section>`;
 }

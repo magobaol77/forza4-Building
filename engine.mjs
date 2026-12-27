@@ -170,6 +170,8 @@ function draw(state, player, amount) {
     if (player.deck.length === 0 && player.discard.length) {
       player.deck = shuffle(player.discard);
       player.discard = [];
+      player.shuffles = (player.shuffles || 0) + 1; // statistiche: quante volte il mazzo si rimescola
+      log(state, `${player.name} rimescola gli scarti: è il suo ${player.shuffles}° rimescolamento.`);
     }
     if (player.deck.length === 0) break;
     player.hand.push(player.deck.pop());

@@ -226,12 +226,15 @@ test('plancia 4×4: partite automa contro automa finiscono', () => {
   }
 });
 
+const s0shuffle = (records) => records.some((r) => r.shufflesFirst + r.shufflesSecond > 0);
 test('statistiche: record, riepilogo e CSV', async () => {
   const { simulateGame, summarize, toCSV } = await import('./stats.mjs');
   const records = [simulateGame(5, seeded(3)), simulateGame(4, seeded(4))].filter(Boolean);
   assert.equal(records.length, 2);
   assert.equal(records[1].size, 4);
   assert.ok(records.every((r) => r.rounds > 0 && r.reason && Array.isArray(r.purchases)));
+  assert.ok(records.every((r) => Number.isInteger(r.shufflesFirst) && Number.isInteger(r.shufflesSecond)));
+  assert.ok(s0shuffle(records));
   const s = summarize(records);
   assert.equal(s.n, 2);
   assert.equal(Object.values(s.reasons).reduce((a, b) => a + b, 0), 2);

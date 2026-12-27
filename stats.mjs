@@ -12,6 +12,8 @@ export function gameRecord(state, source = 'giocata') {
     size,
     borghi: state.borghi || 0,
     rounds: state.turn,
+    shufflesFirst: state.players[state.first].shuffles || 0,
+    shufflesSecond: state.players[1 - state.first].shuffles || 0,
     winnerFirst: state.winner === state.first,
     winnerName: state.players[state.winner]?.name || '',
     reason: state.endReason || '',
@@ -26,12 +28,19 @@ export const reasonLabel = (reason) => reason.replace(/\s*\(.*\)\s*$/, '') || '�
 /** Numeri aggregati di un insieme di partite. */
 export function summarize(records) {
   const n = records.length;
-  const out = { n, avgRounds: 0, minRounds: 0, maxRounds: 0, firstWins: 0, reasons: {}, cards: [], humanWins: 0, automaGames: 0 };
+  const out = { n, avgRounds: 0, minRounds: 0, maxRounds: 0, firstWins: 0, reasons: {}, cards: [], humanWins: 0, automaGames: 0, avgShuffles: 0, avgShufflesFirst: 0, avgShufflesSecond: 0, avgShufflesWinner: 0, avgShufflesLoser: 0 };
   if (!n) return out;
   const rounds = records.map((r) => r.rounds);
   out.avgRounds = rounds.reduce((a, b) => a + b, 0) / n;
   out.minRounds = Math.min(...rounds);
   out.maxRounds = Math.max(...rounds);
+  const sh = (r) => [r.shufflesFirst ?? 0, r.shufflesSecond ?? 0];
+  const avg = (f) => records.reduce((a, r) => a + f(r), 0) / n;
+  out.avgShufflesFirst = avg((r) => sh(r)[0]);
+  out.avgShufflesSecond = avg((r) => sh(r)[1]);
+  out.avgShuffles = (out.avgShufflesFirst + out.avgShufflesSecond) / 2;
+  out.avgShufflesWinner = avg((r) => (r.winnerFirst ? sh(r)[0] : sh(r)[1]));
+  out.avgShufflesLoser = avg((r) => (r.winnerFirst ? sh(r)[1] : sh(r)[0]));
   const cards = new Map();
   for (const r of records) {
     if (r.winnerFirst) out.firstWins += 1;
@@ -66,10 +75,10 @@ export function toCSV(records) {
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const buys = (r, first) => r.purchases.filter((p) => p.first === first).map((p) => `T${p.turn} ${p.name}`).join(' | ');
-  const head = ['data', 'tipo', 'modalità', 'plancia', 'borghi', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
+  const head = ['data', 'tipo', 'modalità', 'plancia', 'borghi', 'round', 'vince', 'vincitore', 'modo di vittoria', 'automa', 'rimescolamenti primo', 'rimescolamenti secondo', 'acquisti primo giocatore', 'acquisti secondo giocatore'];
   const rows = records.map((r) => [
     localDate(r.date), r.source, { hotseat: 'stesso dispositivo', automa: 'contro automa', online: 'online' }[r.mode] || r.mode,
-    `${r.size}×${r.size}`, r.borghi ?? 0, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '',
+    `${r.size}×${r.size}`, r.borghi ?? 0, r.rounds, r.winnerFirst ? 'primo' : 'secondo', r.winnerName, r.reason, r.automa || '', r.shufflesFirst ?? '', r.shufflesSecond ?? '',
     buys(r, true), buys(r, false),
   ]);
   return `\ufeff${[head, ...rows].map((row) => row.map(cell).join(';')).join('\r\n')}`;
