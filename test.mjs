@@ -332,3 +332,13 @@ test('Scarta: dalla mano (e ripeschi) o dal mercato (e si riempie)', () => {
   assert.equal(h.market.length, 5);
   assert.ok(h.marketDiscard.includes(first));
 });
+
+test('Predone: rimuove solo un disco solitario', () => {
+  const g = fresh();
+  put(g, 0, 1); put(g, 1, 1, 0);
+  playSpecial(g, give(g, keyFx('ABBATTI_SOLO'))[0]);
+  const t = effectTargets(g);
+  assert.ok(t.includes(0) && !t.includes(1));
+  chooseTarget(g, 0);
+  assert.equal(g.board[0].stack.length, 0);
+});

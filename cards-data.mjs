@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.17.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.18.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -41,7 +41,7 @@ export const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 2,
   "effects": [],
   "permanent": false,
@@ -315,15 +315,16 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 5,
   "supply": 1,
   "effects": [
-   "ORO2"
+   "ORO2",
+   "SCARTA1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Oro 2.",
-  "value": 4
+  "text": "Oro 2. Scarta 1.",
+  "value": 4.38
  },
  "m21": {
   "name": "Banchiere",
@@ -346,16 +347,17 @@ export const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
-  "cost": 1,
-  "supply": 1,
+  "coins": 2,
+  "cost": 2,
+  "supply": 2,
   "effects": [
-   "ELIMINA1"
+   "ELIMINA1",
+   "SCARTA1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Elimina 1.",
-  "value": 1.5
+  "text": "Elimina 1. Scarta 1.",
+  "value": 2.62
  },
  "m23": {
   "name": "Frate elemosiniere",
@@ -668,8 +670,8 @@ export const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 4,
+  "coins": 3,
+  "cost": 5,
   "supply": 2,
   "effects": [
    "BORGO"
@@ -677,15 +679,15 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 4
+  "value": 4.75
  },
  "m43": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 6,
+  "coins": 3,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "BORGO_TOP"
@@ -693,7 +695,73 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 5.25
+  "value": 6
+ },
+ "m44": {
+  "name": "Predone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "ABBATTI_SOLO"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Rimuovi il disco da un territorio che ne ha uno solo",
+  "value": 3
+ },
+ "m45": {
+  "name": "Ambulante",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 1,
+  "effects": [
+   "SCARTA2"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Scarta 2.",
+  "value": 1.5
+ },
+ "m46": {
+  "name": "Contrabbandiere",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "SCARTA2",
+   "SABOTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Scarta 2. Sabota 1.",
+  "value": 3.25
+ },
+ "m47": {
+  "name": "Robivecchi",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 2,
+  "supply": 1,
+  "effects": [
+   "ELIMINA1",
+   "SCARTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Elimina 1. Scarta 1.",
+  "value": 2.62
  }
 };
 export const STARTER_CARDS = {
@@ -1053,6 +1121,9 @@ export const EFFECTS = {
  "ORO2": {
   "name": "Oro 2"
  },
+ "SCARTA1": {
+  "name": "Scarta 1"
+ },
  "ORO3": {
   "name": "Oro 3"
  },
@@ -1103,5 +1174,11 @@ export const EFFECTS = {
  },
  "BORGO_TOP": {
   "name": "Borgo"
+ },
+ "ABBATTI_SOLO": {
+  "name": "Abbatti"
+ },
+ "SCARTA2": {
+  "name": "Scarta 2"
  }
 };

@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.17.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.18.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -42,7 +42,7 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 2,
   "effects": [],
   "permanent": false,
@@ -316,15 +316,16 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 5,
   "supply": 1,
   "effects": [
-   "ORO2"
+   "ORO2",
+   "SCARTA1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Oro 2.",
-  "value": 4
+  "text": "Oro 2. Scarta 1.",
+  "value": 4.38
  },
  "m21": {
   "name": "Banchiere",
@@ -347,16 +348,17 @@ const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 1,
-  "cost": 1,
-  "supply": 1,
+  "coins": 2,
+  "cost": 2,
+  "supply": 2,
   "effects": [
-   "ELIMINA1"
+   "ELIMINA1",
+   "SCARTA1"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Elimina 1.",
-  "value": 1.5
+  "text": "Elimina 1. Scarta 1.",
+  "value": 2.62
  },
  "m23": {
   "name": "Frate elemosiniere",
@@ -669,8 +671,8 @@ const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 4,
+  "coins": 3,
+  "cost": 5,
   "supply": 2,
   "effects": [
    "BORGO"
@@ -678,15 +680,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 4
+  "value": 4.75
  },
  "m43": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 6,
+  "coins": 3,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "BORGO_TOP"
@@ -694,7 +696,73 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 5.25
+  "value": 6
+ },
+ "m44": {
+  "name": "Predone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "ABBATTI_SOLO"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Rimuovi il disco da un territorio che ne ha uno solo",
+  "value": 3
+ },
+ "m45": {
+  "name": "Ambulante",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 1,
+  "supply": 1,
+  "effects": [
+   "SCARTA2"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Scarta 2.",
+  "value": 1.5
+ },
+ "m46": {
+  "name": "Contrabbandiere",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 3,
+  "supply": 1,
+  "effects": [
+   "SCARTA2",
+   "SABOTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Scarta 2. Sabota 1.",
+  "value": 3.25
+ },
+ "m47": {
+  "name": "Robivecchi",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 2,
+  "cost": 2,
+  "supply": 1,
+  "effects": [
+   "ELIMINA1",
+   "SCARTA1"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Elimina 1. Scarta 1.",
+  "value": 2.62
  }
 };
 const STARTER_CARDS = {
@@ -1054,6 +1122,9 @@ const EFFECTS = {
  "ORO2": {
   "name": "Oro 2"
  },
+ "SCARTA1": {
+  "name": "Scarta 1"
+ },
  "ORO3": {
   "name": "Oro 3"
  },
@@ -1104,6 +1175,12 @@ const EFFECTS = {
  },
  "BORGO_TOP": {
   "name": "Borgo"
+ },
+ "ABBATTI_SOLO": {
+  "name": "Abbatti"
+ },
+ "SCARTA2": {
+  "name": "Scarta 2"
  }
 };
 
@@ -1550,6 +1627,8 @@ function effectTargets(state) {
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
     case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
     case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Predone: solo un disco solitario (territorio con un solo disco, non un Borgo).
+    case 'ABBATTI_SOLO': return cells.filter(({ cell }) => cell.stack.length === 1 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
@@ -1701,7 +1780,7 @@ function chooseTarget(state, target) {
       state.t.noPlace = true;
       log(state, `${player.name} ribalta la pila in ${coordOf(target)}.`);
       break;
-    case 'ABBATTI': {
+    case 'ABBATTI': case 'ABBATTI_SOLO': {
       const owner = board[target].stack.pop();
       log(state, `${player.name} rimuove il disco di ${state.players[owner].name} in cima a ${coordOf(target)}.`);
       break;
@@ -2287,6 +2366,10 @@ const SHEET = {
   Fattore: [4, 1, 'biondo', true, 'paglia', '#8a6a3a', '#c9a45a', false, 'forcone', 'monete'],
   Tribuno: ['S', 2, 'nero', true, 'nessuno', '#7a2e2e', '#a4554a', false, 'lettera', 'nessuno'],
   Spia: ['S', 1, 'nero', false, 'cappuccio', '#2b2b38', '#3a3a48', false, 'lettera', 'nessuno'],
+  Predone: ['S', 2, 'nero', true, 'cappuccio', '#3a3330', '#5a4a3e', false, 'spada', 'nessuno'],
+  Ambulante: ['S', 1, 'castano', false, 'tesa', '#7a5a3a', '#9c7a5a', false, 'fagotto', 'nessuno'],
+  Contrabbandiere: ['S', 1, 'nero', true, 'berretto', '#2e3a3a', '#4a5a5a', false, 'sacco', 'barca'],
+  Robivecchi: ['S', 2, 'grigio', true, 'berretto', '#6b5a44', '#8a7a68', false, 'sacco', 'nessuno'],
   Bracciante: [4, 2, 'castano', false, 'fazzoletto', '#b05a3a', '#c9b48a', false, 'zappa', 'nessuno'],
   Muratore: ['S', 1, 'castano', true, 'berretto', '#8a8478', '#a49a8a', true, 'squadra', 'pietre'],
   Fondatore: ['S', 0, 'grigio', true, 'tesa', '#4a5a6a', '#6a7a8a', false, 'mappa', 'nessuno'],
@@ -2720,6 +2803,7 @@ function renderActions() {
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
+      ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
@@ -3382,7 +3466,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.17 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.18 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

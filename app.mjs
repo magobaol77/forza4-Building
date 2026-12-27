@@ -228,6 +228,7 @@ function renderActions() {
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
+      ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
@@ -890,7 +891,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.17 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.18 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

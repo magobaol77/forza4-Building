@@ -443,6 +443,8 @@ export function effectTargets(state) {
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
     case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
     case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Predone: solo un disco solitario (territorio con un solo disco, non un Borgo).
+    case 'ABBATTI_SOLO': return cells.filter(({ cell }) => cell.stack.length === 1 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
@@ -594,7 +596,7 @@ export function chooseTarget(state, target) {
       state.t.noPlace = true;
       log(state, `${player.name} ribalta la pila in ${coordOf(target)}.`);
       break;
-    case 'ABBATTI': {
+    case 'ABBATTI': case 'ABBATTI_SOLO': {
       const owner = board[target].stack.pop();
       log(state, `${player.name} rimuove il disco di ${state.players[owner].name} in cima a ${coordOf(target)}.`);
       break;
