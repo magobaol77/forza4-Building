@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.10, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.11, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -54,6 +54,7 @@ SPECIAL = [
     ('stessa tipologia', 'WIN_SAME3'),
     ('siano montagne', 'PLACE_MONT'), ('siano colline', 'PLACE_HILL'),
     ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'),
+    ('ottieni 1 oro', 'ORO1'),  # dopo «oro per ogni …», che hanno la precedenza
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',

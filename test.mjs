@@ -21,7 +21,7 @@ const icon = (terrain, n = 1) => keyWith((c) => !c.swords && !c.effects.length &
 const fresh = () => { const g = newGame(() => 0.1, 'hotseat', GRID); g.current = 0; g.first = 0; return g; };
 const put = (game, index, ...owners) => { game.board[index].stack = owners; };
 
-test('plancia modulare, mazzi iniziali asimmetrici, mercato senza carte a 0 copie', () => {
+test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie', () => {
   const g = newGame(() => 0.4);
   assert.equal(g.grid.length, 25);
   assert.deepEqual([...g.grid].sort(), [...TILES].sort());
@@ -32,8 +32,9 @@ test('plancia modulare, mazzi iniziali asimmetrici, mercato senza carte a 0 copi
     assert.equal(player.hand.length, side === 0 ? 4 : 5);
     assert.equal(player.oro, START_ORO[side]);
   }
-  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('DRAW_EDGE')));
-  assert.ok(STARTER_DECKS[1].some((k) => CARDS[k].effects.includes('DRAW_LAKE')));
+  const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
+  assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
+  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].effects.includes('ORO1')).length, 2);
   assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
 });
 
@@ -106,7 +107,9 @@ test('carte nuove: tuttofare, Esattore, Barcaiolo, pescatore2', () => {
   const h = fresh();
   h.players[0].deck = Array.from({ length: 8 }, () => ({ id: nextId++, key: icon(1, 1) }));
   put(h, 1, 0); put(h, 6, 0); put(h, 24, 0);
-  const barca = Object.keys(CARDS).find((k) => CARDS[k].effects.includes('DRAW_LAKE'));
+  // Nessuna carta lo usa più, ma l'effetto resta nel motore: lo provo con una carta di prova.
+  CARDS.prova_lago = { name: 'Prova lago', type: 'Speciale', icons: {}, coins: 0, cost: 0, supply: 0, effects: ['DRAW_LAKE'], text: '' };
+  const barca = 'prova_lago';
   playSpecial(h, give(h, barca)[0]);
   assert.equal(h.players[0].hand.length, 2);
   // pescatore2: 3 icone identiche per un disco sul lago, che conta come piazzamento.
