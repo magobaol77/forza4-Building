@@ -31,6 +31,7 @@ book = openpyxl.load_workbook(source, data_only=True)
 # Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
 SPECIAL = [
     ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
+    ('scarta 1 carta', 'SCARTA1'), ('scarta 2 carte', 'SCARTA2'),
     ('oro per ogni campo', 'ORO_FIELD'), ('sabota 1 per ogni montagna', 'SABOTA_MOUNT'),
     ('pesca 1 carta per ogni collina', 'DRAW_HILL'),
     ('sul bordo', 'DRAW_EDGE'),
@@ -60,7 +61,7 @@ SPECIAL = [
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
-         'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
+         'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
          'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria',
          'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento', 'PLACE_ANY': 'Doppio piazzamento'}

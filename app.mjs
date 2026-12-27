@@ -92,7 +92,7 @@ function deployPreview(index) {
   try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
 function renderBoard() {
-  const cardEffect = ['ELIMINA', 'SCRUTA'].includes(state.effect?.kind);
+  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA'].includes(state.effect?.kind);
   const targets = state.phase === 'effect' && !isLocked() && !cardEffect ? effectTargets(state) : [];
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
@@ -231,11 +231,16 @@ function renderActions() {
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
+      SCARTA: `Scegli una carta da scartare: dalla mano (ne peschi un’altra) o dal mercato (si riempie). Ancora ${e.n - e.done}.`,
       SCRUTA: 'Scegli la carta da prendere in mano; le altre tornano in cima al mazzo.',
     };
     summary.innerHTML = `<strong>${e.name}</strong> (${e.source}). ${prompts[e.kind] || ''}`;
     bar.innerHTML = `<button class="secondary-button" type="button" data-action="skip-effect">${e.done ? 'Fine' : 'Salta effetto'}</button>`;
-    if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
+    if (e.kind === 'SCARTA') {
+      const p = player();
+      const slot = (id, key, where) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(key)}" data-choice="${id}" data-zoom-key="${key}" title="${esc(CARDS[key].name)}">${cardFace(key)}</button><span class="choice-where">${where}</span></span>`;
+      extra.innerHTML = `<div class="choice-row">${p.hand.map((item) => slot(item.id, item.key, 'mano')).join('')}${state.market.map((key, i) => slot(-(i + 1), key, 'mercato')).join('')}</div>`;
+    } else if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
       const p = player();
       const pool = e.kind === 'SCRUTA' ? e.cards : [...p.hand, ...p.discard];
       const fromDiscard = new Set(p.discard.map((item) => item.id));

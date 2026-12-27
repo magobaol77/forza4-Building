@@ -312,3 +312,23 @@ test('Brigante: 1 Sabotatore per ogni Montagna che controlli', () => {
   playSpecial(g, give(g, keyFx('SABOTA_MOUNT'))[0]);
   assert.equal(other.discard.length, before + 2);
 });
+
+test('Scarta: dalla mano (e ripeschi) o dal mercato (e si riempie)', () => {
+  CARDS.prova_scarta = { name: 'Prova scarta', type: 'Speciale', icons: {}, coins: 0, cost: 0, supply: 0, effects: ['SCARTA1'], text: '' };
+  const g = fresh();
+  const [s, v] = give(g, 'prova_scarta', icon(1, 1));
+  const handBefore = g.players[0].hand.length;
+  playSpecial(g, s);
+  assert.equal(g.phase, 'effect');
+  assert.ok(effectTargets(g).includes(v) && effectTargets(g).includes(-1));
+  chooseTarget(g, v);
+  assert.equal(g.players[0].hand.length, handBefore - 1);      // la carta speciale giocata e quella scartata escono, ne entra 1
+  assert.ok(g.players[0].discard.some((c) => c.id === v));
+  const h = fresh();
+  const [s2] = give(h, 'prova_scarta');
+  const first = h.market[0];
+  playSpecial(h, s2);
+  chooseTarget(h, -1);
+  assert.equal(h.market.length, 5);
+  assert.ok(h.marketDiscard.includes(first));
+});

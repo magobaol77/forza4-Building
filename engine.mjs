@@ -436,6 +436,8 @@ export function effectTargets(state) {
   switch (e.kind) {
     case 'ELIMINA': return [...player.hand, ...player.discard].map((item) => item.id);
     case 'SCRUTA': return e.cards.map((item) => item.id);
+    // Scarta: una carta della mano (id) oppure una carta del mercato (-1, -2, … per posizione).
+    case 'SCARTA': return [...player.hand.map((item) => item.id), ...state.market.map((key, i) => -(i + 1))];
     case 'LAGO': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => isLake(i) && !cell.stack.length).map(({ i }) => i) : [];
     // Il Borgo (disco neutro) non si muove: niente scambi, ribaltamenti o abbattimenti che lo spostano.
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
@@ -551,6 +553,23 @@ export function chooseTarget(state, target) {
       log(state, `${player.name} elimina ${CARDS[card.key].name} dal mazzo.`);
       break;
     }
+    case 'SCARTA': {
+      if (target < 0) {
+        const key = state.market.splice(-target - 1, 1)[0];
+        state.marketDiscard.push(key);
+        refillMarket(state);
+        state.secret += 1;
+        log(state, `${player.name} scarta ${CARDS[key].name} dal mercato, che si riempie.`);
+      } else {
+        const card = player.hand.find((item) => item.id === target);
+        player.hand = player.hand.filter((item) => item.id !== target);
+        player.discard.push(card);
+        draw(state, player, 1);
+        state.secret += 1;
+        log(state, `${player.name} scarta ${CARDS[card.key].name} dalla mano e pesca 1 carta.`);
+      }
+      break;
+    }
     case 'SCRUTA': {
       const card = e.cards.find((item) => item.id === target);
       player.hand.push(card);
@@ -603,7 +622,7 @@ export function chooseTarget(state, target) {
     default: break;
   }
   e.done += 1;
-  if (e.kind === 'ELIMINA' && e.done < e.n && effectTargets(state).length) return state;
+  if (['ELIMINA', 'SCARTA'].includes(e.kind) && e.done < e.n && effectTargets(state).length) return state;
   closeEffect(state);
   return state;
 }

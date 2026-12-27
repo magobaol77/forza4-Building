@@ -1543,6 +1543,8 @@ function effectTargets(state) {
   switch (e.kind) {
     case 'ELIMINA': return [...player.hand, ...player.discard].map((item) => item.id);
     case 'SCRUTA': return e.cards.map((item) => item.id);
+    // Scarta: una carta della mano (id) oppure una carta del mercato (-1, -2, … per posizione).
+    case 'SCARTA': return [...player.hand.map((item) => item.id), ...state.market.map((key, i) => -(i + 1))];
     case 'LAGO': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => isLake(i) && !cell.stack.length).map(({ i }) => i) : [];
     // Il Borgo (disco neutro) non si muove: niente scambi, ribaltamenti o abbattimenti che lo spostano.
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
@@ -1658,6 +1660,23 @@ function chooseTarget(state, target) {
       log(state, `${player.name} elimina ${CARDS[card.key].name} dal mazzo.`);
       break;
     }
+    case 'SCARTA': {
+      if (target < 0) {
+        const key = state.market.splice(-target - 1, 1)[0];
+        state.marketDiscard.push(key);
+        refillMarket(state);
+        state.secret += 1;
+        log(state, `${player.name} scarta ${CARDS[key].name} dal mercato, che si riempie.`);
+      } else {
+        const card = player.hand.find((item) => item.id === target);
+        player.hand = player.hand.filter((item) => item.id !== target);
+        player.discard.push(card);
+        draw(state, player, 1);
+        state.secret += 1;
+        log(state, `${player.name} scarta ${CARDS[card.key].name} dalla mano e pesca 1 carta.`);
+      }
+      break;
+    }
     case 'SCRUTA': {
       const card = e.cards.find((item) => item.id === target);
       player.hand.push(card);
@@ -1710,7 +1729,7 @@ function chooseTarget(state, target) {
     default: break;
   }
   e.done += 1;
-  if (e.kind === 'ELIMINA' && e.done < e.n && effectTargets(state).length) return state;
+  if (['ELIMINA', 'SCARTA'].includes(e.kind) && e.done < e.n && effectTargets(state).length) return state;
   closeEffect(state);
   return state;
 }
@@ -1987,6 +2006,12 @@ function resolveEffect(state) {
     if (!pick || (total <= 9 && cardWorth(pick.key) > 0) || cardWorth(pick.key) > 1.6) return skipEffect(state);
     return chooseTarget(state, pick.id);
   }
+  if (e.kind === 'SCARTA') {
+    // Scarta dalla mano la carta peggiore, se vale poco; altrimenti salta.
+    const pick = player.hand.filter((item) => targets.includes(item.id)).sort((a, b) => cardWorth(a.key) - cardWorth(b.key))[0];
+    if (!pick || cardWorth(pick.key) > 1) return skipEffect(state);
+    return chooseTarget(state, pick.id);
+  }
   if (e.kind === 'SCRUTA') {
     const pick = [...e.cards].sort((a, b) => cardWorth(b.key) - cardWorth(a.key))[0];
     return chooseTarget(state, pick.id);
@@ -2031,6 +2056,7 @@ function specialGain(state, item) {
   if (kinds.includes('DRAW_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.5 - 0.7;
   if (kinds.includes('ORO_FOREST')) return count((i) => terrainAt(i) === 3) * 1.5 - 0.7;
   if (kinds.includes('ORO_FIELD')) return count((i) => terrainAt(i) === 4) * 1.5 - 0.7;
+  if (kinds.includes('SCARTA')) return 0.5;
   if (kinds.includes('SABOTA_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.6 - 0.7;
   if (kinds.includes('DRAW_EDGE')) return count(isEdge) * 1.5 - 0.7;
   if (kinds.includes('DRAW_LAKE')) return count(adjacentToLake) * 1.5 - 0.7;
@@ -2558,7 +2584,7 @@ function deployPreview(index) {
   try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
 function renderBoard() {
-  const cardEffect = ['ELIMINA', 'SCRUTA'].includes(state.effect?.kind);
+  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA'].includes(state.effect?.kind);
   const targets = state.phase === 'effect' && !isLocked() && !cardEffect ? effectTargets(state) : [];
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
@@ -2697,11 +2723,16 @@ function renderActions() {
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
+      SCARTA: `Scegli una carta da scartare: dalla mano (ne peschi un’altra) o dal mercato (si riempie). Ancora ${e.n - e.done}.`,
       SCRUTA: 'Scegli la carta da prendere in mano; le altre tornano in cima al mazzo.',
     };
     summary.innerHTML = `<strong>${e.name}</strong> (${e.source}). ${prompts[e.kind] || ''}`;
     bar.innerHTML = `<button class="secondary-button" type="button" data-action="skip-effect">${e.done ? 'Fine' : 'Salta effetto'}</button>`;
-    if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
+    if (e.kind === 'SCARTA') {
+      const p = player();
+      const slot = (id, key, where) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(key)}" data-choice="${id}" data-zoom-key="${key}" title="${esc(CARDS[key].name)}">${cardFace(key)}</button><span class="choice-where">${where}</span></span>`;
+      extra.innerHTML = `<div class="choice-row">${p.hand.map((item) => slot(item.id, item.key, 'mano')).join('')}${state.market.map((key, i) => slot(-(i + 1), key, 'mercato')).join('')}</div>`;
+    } else if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
       const p = player();
       const pool = e.kind === 'SCRUTA' ? e.cards : [...p.hand, ...p.discard];
       const fromDiscard = new Set(p.discard.map((item) => item.id));
