@@ -206,7 +206,7 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
   const state = {
-    version: 17, mode, nextId: 1, secret: 0,
+    version: 18, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -450,6 +450,8 @@ export function effectTargets(state) {
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
+    // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
+    case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -613,9 +615,11 @@ export function chooseTarget(state, target) {
       board[target].stack.push(board[e.from].stack.pop());
       log(state, `${player.name} sposta il disco di ${rival(state).name} da ${coordOf(e.from)} a ${coordOf(target)}.`);
       break;
-    case 'BORGO': case 'BORGO_TOP':
+    case 'BORGO': case 'BORGO_TOP': case 'BORGO_ANY': {
+      const under = topOf(board[target]);
       board[target].stack.push(NEUTRAL);
-      log(state, `${player.name} mette un Borgo ${e.kind === 'BORGO' ? 'su' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+      log(state, `${player.name} mette un Borgo ${under === null ? 'su' : under === state.current ? 'sopra un suo disco in' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+    }
       break;
     case 'RINFORZA': {
       const n = Math.min(e.n, reserveLeft(board, state.current));

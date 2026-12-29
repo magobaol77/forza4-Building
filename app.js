@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.19.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.21.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -15,7 +15,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.4
+  "value": 4.27
  },
  "m02": {
   "name": "Capraio",
@@ -32,7 +32,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.41
+  "value": 2.93
  },
  "m03": {
   "name": "Vasaio",
@@ -42,13 +42,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.6
+  "value": 5.07
  },
  "m04": {
   "name": "Dissodatore",
@@ -59,13 +59,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 1,
-  "cost": 1,
+  "cost": 2,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.66
+  "value": 3.9
  },
  "m05": {
   "name": "Minatore",
@@ -75,13 +75,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.85
+  "value": 5.83
  },
  "m06": {
   "name": "Frantoiano",
@@ -91,13 +91,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.15
+  "value": 7.03
  },
  "m07": {
   "name": "Boscaiolo",
@@ -107,13 +107,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.8
+  "value": 5.84
  },
  "m08": {
   "name": "Mietitore",
@@ -123,13 +123,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3
+  "value": 6.62
  },
  "m09": {
   "name": "Mezzadro",
@@ -140,13 +140,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 5,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.33
+  "value": 7.79
  },
  "m10": {
   "name": "Carbonaio",
@@ -156,13 +156,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 6,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.45
+  "value": 8.19
  },
  "m11": {
   "name": "Mugnaio",
@@ -172,13 +172,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 7,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 4.5
+  "value": 9.93
  },
  "m12": {
   "name": "Viandante",
@@ -194,7 +194,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.5
+  "value": 4.29
  },
  "m13": {
   "name": "Pellegrino",
@@ -204,13 +204,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 5,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.5
+  "value": 7.42
  },
  "m14": {
   "name": "Ricettatore",
@@ -218,7 +218,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ELIMINA1",
@@ -227,7 +227,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Sabota 1.",
-  "value": 4
+  "value": 4.86
  },
  "m15": {
   "name": "Spia",
@@ -235,7 +235,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "PESCA1",
@@ -244,7 +244,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 1. Sabota 1.",
-  "value": 4.25
+  "value": 5.05
  },
  "m16": {
   "name": "Cantastorie",
@@ -252,7 +252,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "PESCA2"
@@ -260,7 +260,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 2.",
-  "value": 3.5
+  "value": 4.27
  },
  "m17": {
   "name": "Reclutatore",
@@ -268,7 +268,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 8,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "PESCA3"
@@ -276,7 +276,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 3.",
-  "value": 6
+  "value": 6.99
  },
  "m18": {
   "name": "Indovina",
@@ -284,7 +284,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "SCRUTA"
@@ -292,7 +292,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Guarda le prime 3 carte del tuo mazzo: mettine 1 in mano, le altre tornano in cima.",
-  "value": 2.5
+  "value": 3.11
  },
  "m19": {
   "name": "Mercante",
@@ -308,7 +308,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1.",
-  "value": 1.62
+  "value": 1.95
  },
  "m20": {
   "name": "Cambiavalute",
@@ -316,7 +316,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO2",
@@ -325,7 +325,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 2. Scarta 1.",
-  "value": 4.38
+  "value": 5.16
  },
  "m21": {
   "name": "Banchiere",
@@ -333,7 +333,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 7,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ORO3"
@@ -341,7 +341,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 3.",
-  "value": 5.62
+  "value": 6.72
  },
  "m22": {
   "name": "Straccivendolo",
@@ -349,7 +349,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 1,
   "supply": 2,
   "effects": [
    "ELIMINA1",
@@ -358,7 +358,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.62
+  "value": 3.21
  },
  "m23": {
   "name": "Frate elemosiniere",
@@ -366,7 +366,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "ELIMINA2"
@@ -374,7 +374,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 2.",
-  "value": 3
+  "value": 3.5
  },
  "m24": {
   "name": "Reggia",
@@ -382,7 +382,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 6,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "WIN_TRIS7"
@@ -390,7 +390,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Se in questo turno hai 7 ori puoi vincere con un tris",
-  "value": 5
+  "value": 6.23
  },
  "m25": {
   "name": "Torri di confine",
@@ -398,7 +398,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 6,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
@@ -406,7 +406,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "In questo turno puoi vincere se controlli almeno 3 angoli",
-  "value": 5
+  "value": 6.23
  },
  "m26": {
   "name": "Mura",
@@ -414,7 +414,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 6,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "WIN_CONN4"
@@ -422,7 +422,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "In questo turno puoi vincere se hai 4 caselle connesse ortogonali",
-  "value": 5
+  "value": 6.23
  },
  "m27": {
   "name": "Brigante",
@@ -430,7 +430,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "SABOTA_MOUNT"
@@ -438,7 +438,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Sabota 1 per ogni montagna che controlli",
-  "value": 2.5
+  "value": 3.11
  },
  "m28": {
   "name": "Oste",
@@ -446,7 +446,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "DRAW_HILL"
@@ -454,7 +454,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 1 carta per ogni collina che controlli",
-  "value": 3.25
+  "value": 3.88
  },
  "m29": {
   "name": "Colono",
@@ -462,7 +462,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 3,
+  "cost": 2,
   "supply": 2,
   "effects": [
    "PLACE_ANY"
@@ -470,7 +470,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "In questo turno puoi effettuare 2 piazzamenti ma salti il check vittoria.",
-  "value": 3
+  "value": 4.09
  },
  "m30": {
   "name": "Biblioteca",
@@ -478,7 +478,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "PESCA1"
@@ -486,7 +486,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Ogni tuo turno: Pesca 1.",
-  "value": 6
+  "value": 6.98
  },
  "m31": {
   "name": "Tesoreria",
@@ -494,7 +494,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 7,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ORO1"
@@ -502,7 +502,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Ogni tuo turno: Oro 1.",
-  "value": 5.25
+  "value": 6.14
  },
  "m32": {
   "name": "Rigattiere",
@@ -510,7 +510,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO1",
@@ -519,7 +519,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Elimina 1.",
-  "value": 3.12
+  "value": 3.7
  },
  "m33": {
   "name": "Usuraio",
@@ -527,7 +527,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO1",
@@ -536,7 +536,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Sabota 1.",
-  "value": 3.38
+  "value": 4.09
  },
  "m34": {
   "name": "Sobillatore",
@@ -544,7 +544,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 7,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ABBATTI"
@@ -552,7 +552,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "rimuovi 1 disco in cima a 1 pila",
-  "value": 5.5
+  "value": 6.81
  },
  "m35": {
   "name": "Mulattiere",
@@ -560,7 +560,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "SPOSTA"
@@ -568,7 +568,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
-  "value": 3.75
+  "value": 4.67
  },
  "m36": {
   "name": "Esattore",
@@ -576,7 +576,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "SPOSTA_OPP"
@@ -584,7 +584,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "sposta 1 disco avversario in un teritorio adiacente",
-  "value": 2.75
+  "value": 5.84
  },
  "m37": {
   "name": "Muratore",
@@ -592,7 +592,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "RINFORZA1"
@@ -600,7 +600,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 disco in un territorio che controlli",
-  "value": 3
+  "value": 3.5
  },
  "m38": {
   "name": "Capomastro",
@@ -608,7 +608,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "RINFORZA2"
@@ -616,7 +616,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 2 dischi in un territorio che controlli",
-  "value": 4.5
+  "value": 5.25
  },
  "m39": {
   "name": "Pescatore",
@@ -626,13 +626,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 2,
   "supply": 3,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.5
+  "value": 4.29
  },
  "m40": {
   "name": "Mercante di legname",
@@ -640,7 +640,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO_FOREST"
@@ -648,7 +648,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro per ogni foresta che controlli",
-  "value": 3.25
+  "value": 3.9
  },
  "m41": {
   "name": "Fattore",
@@ -656,7 +656,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO_FIELD"
@@ -664,47 +664,31 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro per ogni campo che controlli",
-  "value": 4.66
+  "value": 5.51
  },
  "m42": {
-  "name": "Fondatore",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 3,
-  "cost": 5,
-  "supply": 2,
-  "effects": [
-   "BORGO"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 4.75
- },
- "m43": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 7,
+  "cost": 5,
   "supply": 1,
   "effects": [
-   "BORGO_TOP"
+   "BORGO_ANY"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 6
+  "text": "Metti 1 Borgo dove vuoi (non su un lago)",
+  "value": 7.59
  },
- "m44": {
+ "m43": {
   "name": "Predone",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 5,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ABBATTI_SOLO"
@@ -712,9 +696,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
-  "value": 4.5
+  "value": 5.84
  },
- "m45": {
+ "m44": {
   "name": "Ambulante",
   "type": "Speciale",
   "icons": {},
@@ -728,15 +712,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2.",
-  "value": 1.5
+  "value": 1.75
  },
- "m46": {
+ "m45": {
   "name": "Contrabbandiere",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "SCARTA2",
@@ -745,15 +729,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2. Sabota 1.",
-  "value": 3.25
+  "value": 3.89
  },
- "m47": {
+ "m46": {
   "name": "Robivecchi",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "ELIMINA1",
@@ -762,7 +746,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.62
+  "value": 3.21
  }
 };
 const STARTER_CARDS = {
@@ -780,39 +764,9 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 2.14
  },
  "sa02": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
- },
- "sa03": {
-  "name": "Garzone",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.75
- },
- "sa04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -826,47 +780,47 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 2.54
  },
- "sa05": {
+ "sa03": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
    "3": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.4
+  "value": 2.35
  },
- "sa06": {
-  "name": "Cacciatore",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.4
- },
- "sa07": {
-  "name": "Bracciante",
+ "sa04": {
+  "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.73
+ },
+ "sa05": {
+  "name": "Esploratore",
+  "type": "Icone",
+  "icons": {
+   "J": 1
+  },
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
@@ -874,7 +828,35 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 3.71
+ },
+ "sa06": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
+ },
+ "sa07": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
  },
  "sa08": {
   "name": "Garzone",
@@ -888,9 +870,23 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 0.75
+  "value": 1.17
  },
  "sa09": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
+ },
+ "sa10": {
   "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
@@ -904,23 +900,7 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro",
-  "value": 2.38
- },
- "sa10": {
-  "name": "Esploratore",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "swords": 0,
-  "coins": 2,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 2.5
+  "value": 3.02
  },
  "sb01": {
   "name": "Pastore",
@@ -936,39 +916,9 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 2.14
  },
  "sb02": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
- },
- "sb03": {
-  "name": "Garzone",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.75
- },
- "sb04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -982,47 +932,47 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 2.54
  },
- "sb05": {
+ "sb03": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
    "3": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.4
+  "value": 2.35
  },
- "sb06": {
-  "name": "Cacciatore",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.4
- },
- "sb07": {
-  "name": "Bracciante",
+ "sb04": {
+  "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.73
+ },
+ "sb05": {
+  "name": "Esploratore",
+  "type": "Icone",
+  "icons": {
+   "J": 1
+  },
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
@@ -1030,7 +980,35 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 3.71
+ },
+ "sb06": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
+ },
+ "sb07": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
  },
  "sb08": {
   "name": "Garzone",
@@ -1044,9 +1022,23 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 0.75
+  "value": 1.17
  },
  "sb09": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.17
+ },
+ "sb10": {
   "name": "Cercatore d'oro",
   "type": "Speciale",
   "icons": {},
@@ -1060,23 +1052,7 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro",
-  "value": 2.38
- },
- "sb10": {
-  "name": "Esploratore",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "swords": 0,
-  "coins": 2,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 2.5
+  "value": 3.02
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1170,10 +1146,7 @@ const EFFECTS = {
  "ORO_FIELD": {
   "name": "Oro"
  },
- "BORGO": {
-  "name": "Borgo"
- },
- "BORGO_TOP": {
+ "BORGO_ANY": {
   "name": "Borgo"
  },
  "ABBATTI_SOLO": {
@@ -1390,7 +1363,7 @@ const freshTurn = () => ({
 
 function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
   const state = {
-    version: 17, mode, nextId: 1, secret: 0,
+    version: 18, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -1634,6 +1607,8 @@ function effectTargets(state) {
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
+    // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
+    case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -1797,9 +1772,11 @@ function chooseTarget(state, target) {
       board[target].stack.push(board[e.from].stack.pop());
       log(state, `${player.name} sposta il disco di ${rival(state).name} da ${coordOf(e.from)} a ${coordOf(target)}.`);
       break;
-    case 'BORGO': case 'BORGO_TOP':
+    case 'BORGO': case 'BORGO_TOP': case 'BORGO_ANY': {
+      const under = topOf(board[target]);
       board[target].stack.push(NEUTRAL);
-      log(state, `${player.name} mette un Borgo ${e.kind === 'BORGO' ? 'su' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+      log(state, `${player.name} mette un Borgo ${under === null ? 'su' : under === state.current ? 'sopra un suo disco in' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+    }
       break;
     case 'RINFORZA': {
       const n = Math.min(e.n, reserveLeft(board, state.current));
@@ -2602,7 +2579,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 17 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 18 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2819,6 +2796,7 @@ function renderActions() {
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
+      BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
@@ -3482,7 +3460,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.19 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.21 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

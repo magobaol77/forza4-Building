@@ -282,7 +282,7 @@ test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
   assert.notEqual(g.winner, null);
 });
 
-test('carte terreno e carte Borgo del mercato v1.14', () => {
+test('carte terreno e carta Borgo del mercato v1.21', () => {
   const g = fresh();
   for (const i of [3, 4, 9]) put(g, i, 0);   // territori controllati dal giocatore 0
   const fattore = keyFx('ORO_FIELD');
@@ -290,17 +290,17 @@ test('carte terreno e carte Borgo del mercato v1.14', () => {
   const before = g.players[0].oro;
   playSpecial(g, give(g, fattore)[0]);
   assert.equal(g.players[0].oro, before + campi);
-  // Capomastro: Borgo solo su territori vuoti, mai sui laghi.
+  // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco; mai sui laghi né sopra un altro Borgo.
   const h = fresh();
   put(h, 6, 1);
-  playSpecial(h, give(h, keyFx('BORGO'))[0]);
+  put(h, 7, 0);
+  playSpecial(h, give(h, keyFx('BORGO_ANY'))[0]);
   const targets = effectTargets(h);
-  assert.ok(!targets.includes(6) && !targets.includes(2) && targets.includes(0));
+  assert.ok(targets.includes(6) && targets.includes(7) && targets.includes(0) && !targets.includes(2));
   chooseTarget(h, 0);
   assert.deepEqual(h.board[0].stack, [E.NEUTRAL]);
-  // Tribuno: Borgo sopra un disco dell'avversario.
-  playSpecial(h, give(h, keyFx('BORGO_TOP'))[0]);
-  assert.deepEqual(effectTargets(h), [6]);
+  playSpecial(h, give(h, keyFx('BORGO_ANY'))[0]);
+  assert.ok(!effectTargets(h).includes(0));
   chooseTarget(h, 6);
   assert.deepEqual(h.board[6].stack, [1, E.NEUTRAL]);
   assert.equal(topOf(h.board[6]), E.NEUTRAL);
