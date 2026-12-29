@@ -34,9 +34,14 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  // Esploratore: 1 Jolly e monete, senza effetto; Cercatore d'oro: ottieni 1 oro.
+  // Mazzo v1.24: 5 Garzoni, 1 icona per terreno, 1 Jolly (Esploratore); 7 monete in tutto.
   assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
-  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('ORO1')));
+  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Garzone').length, 5);
+  assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 7);
+  // Mazzo speciale: 3 carte scoperte, fuori dal mercato.
+  assert.equal(g.special.length, 3);
+  assert.ok(g.special.every((k) => CARDS[k].special && CARDS[k].cost >= 8));
+  assert.ok(g.market.concat(g.marketDeck).every((k) => !CARDS[k].special));
   assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
 });
 
@@ -344,4 +349,48 @@ test('Predone: rimuove solo un disco solitario', () => {
   assert.ok(t.includes(0) && !t.includes(1));
   chooseTarget(g, 0);
   assert.equal(g.board[0].stack.length, 0);
+});
+
+test('Mazzo speciale: pool comune, la carta comprata resta a tavola e la vittoria vale per sempre', () => {
+  const g = fresh();
+  const mura = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('WIN_CONN4'));
+  const lib = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('PESCA1'));
+  g.special = [mura, lib];
+  g.players[0].deck = Array.from({ length: 12 }, () => ({ id: nextId++, key: icon(1, 1) }));
+  g.players[0].oro = 30;
+  for (const i of [0, 1, 5]) put(g, i, 0);            // tre territori collegati, senza fila di quattro
+  toPurchase(g);
+  const budget = g.coins + g.players[0].oro;
+  assert.throws(() => E.buySpecial(g, 'm01'), /non disponibile/);
+  E.buySpecial(g, mura);
+  E.buySpecial(g, lib);
+  assert.deepEqual(g.special, []);
+  assert.equal(g.players[0].table.length, 2);
+  assert.equal(g.coins + g.players[0].oro, budget - CARDS[mura].cost - CARDS[lib].cost);
+  assert.ok([...g.players[0].deck, ...g.players[0].discard, ...g.players[0].hand].every((c) => !CARDS[c.key].special));
+  finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, null);
+  g.phase = 'end'; endTurn(g);                        // torna il giocatore 0: la Biblioteca fa pescare, le Mura valgono ancora
+  assert.equal(g.players[0].hand.length, 6);
+  put(g, 6, 0);                                        // quarto territorio collegato
+  toPurchase(g); finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, 0);
+  assert.match(g.endReason, /Mura/);
+});
+
+test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
+  const g = fresh();
+  for (const i of [2, 11, 12]) put(g, i, 0);
+  assert.equal(winningShape(g.board, 0), null);
+  assert.match(winningShape(g.board, 0, ['WIN_LAKES']).reason, /laghi/);
+  const h = fresh();
+  for (const i of [0, 1, 6, 10, 15, 17, 8]) put(h, i, 1);  // 2 Montagne, 2 Colline, 2 Foreste, 1 Campo
+  assert.equal(winningShape(h.board, 1, ['WIN_FOUR']), null);
+  put(h, 13, 1);
+  assert.match(winningShape(h.board, 1, ['WIN_FOUR']).reason, /Quattro Terre/);
+  const k = fresh();
+  put(k, 0, 0, 0, 0); put(k, 6, 1, 0, 0); put(k, 20, 0, 0);
+  assert.equal(winningShape(k.board, 0, ['WIN_TOWERS']), null);
+  put(k, 20, 0, 0, 0);
+  assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadelle/);
 });

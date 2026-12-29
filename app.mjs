@@ -1,7 +1,7 @@
 import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, terrainAt, isLake, coordOf, topOf, reserveLeft, controlledCount,
   placeCost, newGame, useBoard, playSpecial, canDeploy, secondPlacementOk, deploy, deployBudget, buildOptions, buildAction, finishBuild,
   effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
-  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, NEUTRAL, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
+  canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, NEUTRAL, STARTER_DECKS, MARKET_KEYS, JUNK_KEY, SPECIAL_KEYS, canBuySpecial, buySpecial } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
 import { cardFace, frameOf, discSvg } from './card-face.mjs';
 import { gameRecord, summarize, toCSV, simulateGame, reasonLabel } from './stats.mjs';
@@ -12,7 +12,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 18 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 19 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -268,6 +268,12 @@ function renderMarket() {
     const affordable = !isLocked() && canBuy(state, key);
     return `<button type="button" class="tcard market f${frameOf(key)} ${affordable ? 'affordable' : ''}" data-market="${key}" data-slot="${i}" ${affordable ? '' : 'aria-disabled="true"'}>${cardFace(key)}</button>`;
   }).join('');
+  const pool = state.special || [];
+  $('#special').innerHTML = pool.length ? [...pool].sort((a, b) => CARDS[a].cost - CARDS[b].cost).map((key) => {
+    const affordable = !isLocked() && canBuySpecial(state, key);
+    return `<button type="button" class="tcard market f${frameOf(key)} ${affordable ? 'affordable' : ''}" data-special="${key}" data-zoom-key="${key}" ${affordable ? '' : 'aria-disabled="true"'}>${cardFace(key)}</button>`;
+  }).join('') : '<p class="action-hint">Tutte le carte speciali sono state comprate.</p>';
+  $('#specialInfo').textContent = `${pool.length} su 3 ancora da comprare · chi compra la tiene per sempre`;
   $('#marketInfo').textContent = `${state.marketDeck.length} carte nel mazzo mercato · ${state.marketDiscard.length} scartate`;
 }
 const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>';
@@ -305,7 +311,7 @@ function renderScore() {
     const owners = state.players.map((p, i) => (ownedWinCodes(p).includes(code) ? i : null)).filter((i) => i !== null);
     const card = Object.values(CARDS).find((c) => c.supply && c.effects.includes(code));
     return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${esc(card.name)} · ${WIN_TEXT[code]}</strong><em>${WIN_LONG[code]}</em></span></li>`;
-  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale solo nel turno in cui la giochi; la Reggia solo se a fine turno hai almeno 7 oro.</li>';
+  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta: vale per sempre, a fine di ogni suo turno. La Reggia solo se a fine turno hai almeno 7 oro.</li>';
   $('#log').innerHTML = state.log.slice(0, 10).map((entry) => `<li>${entry}</li>`).join('');
 }
 function render() {
@@ -527,6 +533,8 @@ document.addEventListener('click', (event) => {
   }
   const build = event.target.closest('[data-build]');
   if (build) { act(() => buildAction(state, build.dataset.build)); return; }
+  const special = event.target.closest('[data-special]');
+  if (special && special.getAttribute('aria-disabled') !== 'true') { act(() => buySpecial(state, special.dataset.special)); return; }
   const market = event.target.closest('[data-market]');
   if (market && market.getAttribute('aria-disabled') !== 'true') { act(() => buy(state, market.dataset.market)); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
@@ -563,7 +571,7 @@ function showZoom(node) {
   zoom.style.left = `${left}px`; zoom.style.top = `${top}px`;
 }
 document.addEventListener('mouseover', (event) => {
-  const node = event.target.closest('[data-card-id],[data-market],[data-zoom-key]');
+  const node = event.target.closest('[data-card-id],[data-market],[data-special],[data-zoom-key]');
   if (node) showZoom(node); else $('#cardZoom').classList.add('hidden');
 });
 document.addEventListener('scroll', () => $('#cardZoom').classList.add('hidden'), true);
@@ -845,6 +853,7 @@ function deckGroups(forPrint = false) {
         ? [{ title: 'Mazzo iniziale · giocatore 1', note: '', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale · giocatore 2', note: '', keys: STARTER_DECKS[1] }]
         : [{ title: 'Mazzo iniziale 1', note: 'del primo giocatore', keys: STARTER_DECKS[0] }, { title: 'Mazzo iniziale 2', note: 'del secondo giocatore', keys: STARTER_DECKS[1] }]),
     { title: 'Mercato', note: 'in ordine di costo', keys: byCost },
+    ...(SPECIAL_KEYS.length ? [{ title: 'Mazzo speciale', note: 'se ne scoprono 3 a partita: chi le compra le tiene davanti a sé per sempre', keys: [...SPECIAL_KEYS].sort((a, b) => CARDS[a].cost - CARDS[b].cost) }] : []),
     ...(JUNK_KEY ? [{ title: 'Sabotatori', note: 'entrano nel mazzo dell’avversario', keys: [JUNK_KEY] }] : []),
   ];
 }
@@ -893,7 +902,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.23 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.24 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

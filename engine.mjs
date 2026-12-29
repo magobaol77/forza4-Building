@@ -1,4 +1,4 @@
-import { MARKET_CARDS, STARTER_CARDS, STARTER_DECKS, JUNK_CARDS, EFFECTS } from './cards-data.mjs';
+import { MARKET_CARDS, STARTER_CARDS, STARTER_DECKS, JUNK_CARDS, SPECIAL_CARDS, EFFECTS } from './cards-data.mjs';
 
 // Giro di regole 1.3 · mazzo v1.10: plancia modulare, permanenti sempre in gioco, vittorie da un turno.
 // Tessere della plancia: mescolate a ogni partita (4 Montagne, 5 Colline, 6 Foreste, 7 Campi, 3 Laghi).
@@ -17,7 +17,10 @@ export const TERRAINS = {
   L: { name: 'Lago', icon: '≈', className: 'lake' },
 };
 
-export const CARDS = { ...STARTER_CARDS, ...MARKET_CARDS, ...JUNK_CARDS };
+export const CARDS = { ...STARTER_CARDS, ...MARKET_CARDS, ...JUNK_CARDS, ...SPECIAL_CARDS };
+/** Mazzo speciale: permanenti e condizioni di vittoria. Tre carte scoperte a inizio partita, pool comune. */
+export const SPECIAL_KEYS = Object.keys(SPECIAL_CARDS);
+export const SPECIAL_SIZE = 3;
 export const JUNK_KEY = Object.keys(JUNK_CARDS)[0] || null;
 export { EFFECTS, STARTER_DECKS };
 export const MARKET_KEYS = Object.keys(MARKET_CARDS);
@@ -27,13 +30,13 @@ export const MARKET_SIZE = 5;
 export const REFRESH_COST = 1;
 export const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
-export const START_ORO = [0, 2];
+export const START_ORO = [1, 2];
 /** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
 export const START_BORGHI = [4, 3];
 export const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
-export const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3'];
+export const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3', 'WIN_LAKES', 'WIN_FOUR', 'WIN_TOWERS'];
 export const REGGIA_ORO = 7;
 export const WIN_TEXT = {
   WIN_TRIS7: 'Tris con 7 oro',
@@ -41,6 +44,9 @@ export const WIN_TEXT = {
   WIN_CONN4: '4 territori collegati',
   WIN_CORNERS: '3 angoli',
   WIN_SAME3: '3 territori dello stesso terreno',
+  WIN_LAKES: 'Tutti i laghi',
+  WIN_FOUR: '2 territori per terreno',
+  WIN_TOWERS: '3 pile da 3 dischi',
 };
 export const WIN_LONG = {
   WIN_TRIS7: '3 territori tuoi in fila, se a fine turno hai almeno 7 oro.',
@@ -48,6 +54,9 @@ export const WIN_LONG = {
   WIN_CONN4: '4 territori tuoi collegati in orizzontale o verticale, in qualsiasi forma.',
   WIN_CORNERS: '3 dei 4 angoli della plancia.',
   WIN_SAME3: '3 territori tuoi dello stesso terreno.',
+  WIN_LAKES: 'Tutti i laghi della plancia sono tuoi.',
+  WIN_FOUR: '2 Montagne, 2 Colline, 2 Foreste e 2 Campi tuoi.',
+  WIN_TOWERS: '3 territori tuoi con una pila di almeno 3 dischi.',
 };
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
@@ -137,11 +146,23 @@ function connected(board, p, size) {
 export function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
-  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Reggia)' }; }
+  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
   if (mods.includes('WIN_SAME3')) {
     for (const t of [1, 2, 3, 4]) { const s = board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p); if (s.length >= 3) return { shape: s, reason: '3 territori dello stesso terreno' }; }
+  }
+  if (mods.includes('WIN_LAKES')) {
+    const lakes = board.map((cell, i) => i).filter(isLake);
+    if (lakes.length && lakes.every((i) => topOf(board[i]) === p)) return { shape: lakes, reason: 'tutti i laghi (Signore dei laghi)' };
+  }
+  if (mods.includes('WIN_FOUR')) {
+    const mine = [1, 2, 3, 4].map((t) => board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p));
+    if (mine.every((s) => s.length >= 2)) return { shape: mine.flat(), reason: '2 territori per terreno (Quattro Terre)' };
+  }
+  if (mods.includes('WIN_TOWERS')) {
+    const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
+    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadelle)' };
   }
   if (reserveLeft(board, p) === 0) return { shape: [], reason: 'dischi finiti' };
   return null;
@@ -206,10 +227,10 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
   const state = {
-    version: 18, mode, nextId: 1, secret: 0,
+    version: 19, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
-    market: [], marketDeck: [], marketDiscard: [],
+    market: [], marketDeck: [], marketDiscard: [], special: [],
     junkPile: JUNK_KEY ? JUNK_CARDS[JUNK_KEY].supply : 0, resumePhase: 'actions', boughtThisTurn: false,
     players: [0, 1].map((index) => ({
       name: index === 1 && mode === 'automa' ? 'Automa' : PLAYER_NAMES[index],
@@ -223,6 +244,7 @@ export function newGame(random = Math.random, mode = 'hotseat', grid = null, siz
   state.first = state.current;
   state.marketDeck = shuffle(MARKET_KEYS.flatMap((key) => Array(CARDS[key].supply).fill(key)), random);
   state.market = state.marketDeck.splice(0, MARKET_SIZE);
+  state.special = shuffle(SPECIAL_KEYS, random).slice(0, SPECIAL_SIZE);
   state.players.forEach((player, index) => {
     const side = index === state.first ? 0 : 1;
     player.deckSide = side;
@@ -261,7 +283,7 @@ export function playSpecial(state, id) {
   if (data.permanent) {
     player.table.push(card);
     state.t.permSwords += data.swords || 0;
-    log(state, `${player.name} mette a tavola ${data.name} (${data.shields} ${data.shields === 1 ? 'scudo' : 'scudi'}).`);
+    log(state, `${player.name} mette a tavola ${data.name}.`);
   } else {
     player.played.push(card);
     log(state, `${player.name} gioca ${data.name}.`);
@@ -487,7 +509,8 @@ function startEffect(state, item) {
     case 'PESCA': drawN(n); return false;
     case 'ORO': gainOro(n); return false;
     case 'JOLLY': t.conv[n] += 1; log(state, `In questo turno 1 icona ${TERRAINS[n].name} vale come Jolly.`); return false;
-    case 'WIN_TRIS': case 'WIN_TRIS7': case 'WIN_CONN4': case 'WIN_CORNERS': case 'WIN_SAME3':
+    // parseEffect toglie la cifra finale: WIN_CONN4 e WIN_SAME3 arrivano qui come WIN_CONN e WIN_SAME.
+    case 'WIN_TRIS': case 'WIN_CONN': case 'WIN_CORNERS': case 'WIN_SAME': case 'WIN_LAKES': case 'WIN_FOUR': case 'WIN_TOWERS':
       if (!t.winMods.includes(item.code)) t.winMods.push(item.code);
       log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[item.code].toLowerCase()}.`);
       return false;
@@ -692,6 +715,28 @@ export function buy(state, key) {
   refillMarket(state);
   state.boughtThisTurn = true;
   log(state, `${player.name} acquista ${CARDS[key].name} per ${CARDS[key].cost}: va negli scarti.`);
+  return state;
+}
+/** Carte del Mazzo speciale: pool comune, non si rimpiazzano. Chi compra tiene la carta davanti a sé per sempre. */
+export function canBuySpecial(state, key) {
+  return state.phase === 'purchase' && (state.special || []).includes(key) && budgetOf(state) >= CARDS[key].cost;
+}
+export function buySpecial(state, key) {
+  if (state.phase !== 'purchase') throw new Error('Ora non puoi acquistare.');
+  if (!(state.special || []).includes(key)) throw new Error('Carta non disponibile nel Mazzo speciale.');
+  const player = me(state);
+  const data = CARDS[key];
+  pay(state, data.cost);
+  player.table.push(newCard(state, key));
+  state.special.splice(state.special.indexOf(key), 1);
+  (state.purchases ||= []).push({ seat: state.current, first: state.current === state.first, key, turn: state.turn });
+  state.boughtThisTurn = true;
+  log(state, `${player.name} acquista ${data.name} per ${data.cost}: resta davanti a lui per tutta la partita.`);
+  // Le condizioni di vittoria valgono subito; Pesca e Oro partono dal prossimo turno.
+  for (const code of data.effects.filter((c) => c.startsWith('WIN_'))) {
+    if (!state.t.winMods.includes(code)) state.t.winMods.push(code);
+    log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[code].toLowerCase()}.`);
+  }
   return state;
 }
 export function refreshMarket(state) {
