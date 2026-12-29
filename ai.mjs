@@ -1,7 +1,7 @@
 import { LINES, CARDS, DISCS, parseEffect, terrainAt, isLake, topOf, discsOnBoard, reserveLeft, placeCost, winningShape, useBoard,
   secondPlacementOk, canDeploy, deploy, deployBudget, buildAction, finishBuild, playSpecial, effectTargets, chooseTarget, skipEffect,
   canAttack, attack, attackTargets, swordsOf, hasIcons, isPermanent, isPlayable, tableWinCodes, winModsFor, adjacentToLake, isEdge,
-  toPurchase, buy, canBuy, finishPurchase, endTurn , canBuySpecial, buySpecial } from './engine.mjs';
+  toPurchase, buy, canBuy, finishPurchase, endTurn } from './engine.mjs';
 
 // Automa per le regole 1.3: file di quattro, altezza delle pile, spade e permanenti.
 const LINE_OURS = [0, 1, 5, 30, 1000];
@@ -262,17 +262,9 @@ export function playAutoTurn(state, record = () => {}) {
   toPurchase(state);
   settle(state);
   if (spent.length) step(`spende ${spent.length} ${spent.length === 1 ? 'carta' : 'carte'}: ${state.coins} monete`, spent);
-  // Mazzo speciale: la compra appena può (prima le condizioni di vittoria). Finché ce n'è una nel pool, tiene l'oro da parte.
-  const wanted = [...(state.special || [])].sort((x, y) => CARDS[x].cost - CARDS[y].cost);
-  for (const key of wanted) {
-    if (!canBuySpecial(state, key)) continue;
-    buySpecial(state, key);
-    step(`compra ${CARDS[key].name} dal Mazzo speciale`, [key]);
-  }
-  const saving = (state.special || []).length > 0;
   for (let guard = 0; guard < 10; guard += 1) {
     const options = state.market.filter((key) => canBuy(state, key))
-      .filter((key) => CARDS[key].cost <= state.coins || (!saving && cardWorth(key) >= 3.5))
+      .filter((key) => CARDS[key].cost <= state.coins || cardWorth(key) >= 3.5)
       .sort((a, b) => cardWorth(b) - cardWorth(a) || CARDS[b].cost - CARDS[a].cost);
     if (!options.length) break;
     buy(state, options[0]);

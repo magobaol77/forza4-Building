@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.24, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.28, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -8,7 +8,6 @@ Le colonne si leggono per nome d'intestazione: si possono aggiungere colonne sen
 - Foglio «Mazzo iniziale»: la prima tabella è il mazzo del primo giocatore, la seconda del secondo.
 - Foglio «Mercato»: le righe con 0 copie restano fuori.
 - Colonne numeriche: Spade, Pesca, Oro, Elimina, Scarta, Sabota, Sabota in cima. Permanente (sì) e Scudi.
-- Foglio «Mazzo speciale»: permanenti e condizioni di vittoria, con Tipo, Effetto e Costo.
 - «Effetto speciale»: il testo si traduce in un codice del motore (tabella SPECIAL qui sotto).
 """
 import json
@@ -54,7 +53,7 @@ SPECIAL = [
     ('metti 1 disco in un territorio', 'RINFORZA1'), ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
     ('7 ori', 'WIN_TRIS7'),
     ('vincere con un tris', 'WIN_TRIS'), ('hai un tris', 'WIN_TRIS'),
-    ('vinci la partita', 'WIN_NOW'), ('tutti i laghi', 'WIN_LAKES'), ('per ciascuno dei quattro terreni', 'WIN_FOUR'), ('pila di almeno 3', 'WIN_TOWERS'),
+    ('almeno 10 ori', 'WIN_GOLD'), ('tutti i laghi', 'WIN_LAKES'), ('per ciascuno dei quattro terreni', 'WIN_FOUR'), ('pila di almeno 3', 'WIN_TOWERS'),
     ('ogni tuo turno: pesca 1', 'PESCA1'), ('ogni tuo turno: oro 1', 'ORO1'),
     ('agli angoli', 'WIN_CORNERS'), ('3 angoli', 'WIN_CORNERS'),
     ('connesse', 'WIN_CONN4'), ('connessi', 'WIN_CONN4'),
@@ -67,7 +66,7 @@ NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta'
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
          'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo', 'BORGO_ANY': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
-         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_NOW': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',
+         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_GOLD': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',
          'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento', 'PLACE_ANY': 'Doppio piazzamento'}
 
 def clean(text):
@@ -148,20 +147,6 @@ for row in next(tables('Mercato')):
         continue
     market[f'm{len(market) + 1:02d}'] = card_from(row)
 
-# Mazzo speciale (mazzo v1.24): permanenti e condizioni di vittoria. Non entrano nel mercato né nei mazzi.
-special = {}
-if 'Mazzo speciale' in book.sheetnames:
-    for row in next(tables('Mazzo speciale')):
-        if not row.get('Carta'):
-            continue
-        name, text = clean(row['Carta']), clean(row.get('Effetto'))
-        code = special_code(text, name)
-        effects.setdefault(code, {'name': NAMES.get(code) or {'PESCA1': 'Pesca 1', 'ORO1': 'Oro 1'}.get(code, code)})
-        special[f'p{len(special) + 1:02d}'] = {
-            'name': name, 'type': 'Speciale', 'icons': {}, 'swords': 0, 'coins': 0, 'cost': num(row.get('Costo')), 'supply': 1,
-            'effects': [code], 'permanent': True, 'shields': 0, 'special': True, 'kind': clean(row.get('Tipo')), 'text': text, 'value': None,
-        }
-
 junk = {}
 if 'Sabotatori' in book.sheetnames:
     for i, row in enumerate(next(tables('Sabotatori')), 1):
@@ -177,8 +162,6 @@ with out.open('w', encoding='utf-8') as fh:
     fh.write('// Mazzo del primo giocatore e mazzo del secondo giocatore.\n')
     fh.write('export const STARTER_DECKS = ' + json.dumps(decks, ensure_ascii=False) + ';\n')
     fh.write('export const JUNK_CARDS = ' + json.dumps(junk, ensure_ascii=False, indent=1) + ';\n')
-    fh.write('// Mazzo speciale: 3 carte scoperte a inizio partita, pool comune.\n')
-    fh.write('export const SPECIAL_CARDS = ' + json.dumps(special, ensure_ascii=False, indent=1) + ';\n')
     fh.write('export const EFFECTS = ' + json.dumps(effects, ensure_ascii=False, indent=1) + ';\n')
 count = lambda keys: sum(starter[k]['supply'] for k in keys)
 print(f'{source.name}: {len(market)} carte mercato ({sum(c["supply"] for c in market.values())} copie, '

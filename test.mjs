@@ -38,11 +38,10 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
   assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Garzone').length, 5);
   assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 7);
-  // Mazzo speciale: 3 carte scoperte, fuori dal mercato.
-  assert.equal(g.special.length, 3);
-  assert.ok(g.special.every((k) => CARDS[k].special && CARDS[k].cost >= 8 && CARDS[k].effects.every((e) => e.startsWith('WIN_'))));
-  assert.ok(g.market.concat(g.marketDeck).every((k) => !CARDS[k].special));
-  assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
+  // Mazzo v1.28: le quattro carte Vittoria sono nel mercato, permanenti.
+  const wins = E.MARKET_KEYS.filter((k) => CARDS[k].effects.some((e) => e.startsWith('WIN_')));
+  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadelle 8', 'Torri di confine 8', 'Trono 10', 'Zecca 9']);
+  assert.ok(wins.every((k) => CARDS[k].permanent));
 });
 
 test('costo crescente e lago vietato al piazzamento normale', () => {
@@ -354,29 +353,34 @@ test('Predone: rimuove solo un disco solitario', () => {
   assert.equal(g.board[0].stack.length, 0);
 });
 
-test('Mazzo speciale: pool comune, la carta comprata resta a tavola e la vittoria vale per sempre', () => {
+test('carte Vittoria: si comprano negli scarti, giocate dalla mano restano a tavola e valgono ogni turno', () => {
   const g = fresh();
-  const mura = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('WIN_CONN4'));
-  const torri = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('WIN_CORNERS'));
-  g.special = [mura, torri];
+  const trono = keyFx('WIN_TRIS');
   g.players[0].deck = Array.from({ length: 12 }, () => ({ id: nextId++, key: icon(1, 1) }));
-  g.players[0].oro = 30;
-  for (const i of [0, 1, 5]) put(g, i, 0);            // tre territori collegati, senza fila di quattro
-  toPurchase(g);
-  const budget = g.coins + g.players[0].oro;
-  assert.throws(() => E.buySpecial(g, 'm01'), /non disponibile/);
-  E.buySpecial(g, mura);
-  assert.deepEqual(g.special, [torri]);
-  assert.equal(g.players[0].table.length, 1);
-  assert.equal(g.coins + g.players[0].oro, budget - CARDS[mura].cost);
-  assert.ok([...g.players[0].deck, ...g.players[0].discard, ...g.players[0].hand].every((c) => !CARDS[c.key].special));
-  finishPurchase(g); endTurn(g);
-  assert.equal(g.winner, null);
-  g.phase = 'end'; endTurn(g);                        // torna il giocatore 0: le Mura valgono ancora
-  put(g, 6, 0);                                        // quarto territorio collegato
-  toPurchase(g); finishPurchase(g); endTurn(g);
-  assert.equal(g.winner, 0);
-  assert.match(g.endReason, /Mura/);
+  g.market[0] = trono; g.players[0].oro = 20;
+  for (const i of [5, 6, 7]) put(g, i, 0);
+  toPurchase(g); buy(g, trono); finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, null);                        // comprata ma non ancora giocata: non vale
+  const h = fresh();
+  h.players[0].deck = Array.from({ length: 12 }, () => ({ id: nextId++, key: icon(1, 1) }));
+  playSpecial(h, give(h, trono)[0]);
+  assert.equal(h.players[0].table.length, 1);
+  toPurchase(h); finishPurchase(h); endTurn(h);
+  h.phase = 'end'; endTurn(h);                         // torna il giocatore 0: vale ancora
+  for (const i of [5, 6, 7]) put(h, i, 0);
+  toPurchase(h); finishPurchase(h); endTurn(h);
+  assert.equal(h.winner, 0);
+  assert.match(h.endReason, /Trono/);
+});
+
+test('Zecca: vince solo con almeno 10 oro a fine turno', () => {
+  for (const [oro, winner] of [[9, null], [10, 0]]) {
+    const g = fresh();
+    playSpecial(g, give(g, keyFx('WIN_GOLD'))[0]);
+    g.players[0].oro = oro;
+    g.phase = 'end'; endTurn(g);
+    assert.equal(g.winner, winner);
+  }
 });
 
 test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
@@ -394,14 +398,4 @@ test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
   assert.equal(winningShape(k.board, 0, ['WIN_TOWERS']), null);
   put(k, 20, 0, 0, 0);
   assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadelle/);
-});
-
-test('Corona: chi la compra vince a fine turno', () => {
-  const g = fresh();
-  const corona = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('WIN_NOW'));
-  g.special = [corona];
-  g.players[0].oro = 20;
-  toPurchase(g); E.buySpecial(g, corona); finishPurchase(g); endTurn(g);
-  assert.equal(g.winner, 0);
-  assert.equal(g.endReason, 'Corona');
 });
