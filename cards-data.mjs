@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.25.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.26.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -424,6 +424,38 @@ export const MARKET_CARDS = {
   "value": 3.51
  },
  "m27": {
+  "name": "Biblioteca",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 7,
+  "supply": 1,
+  "effects": [
+   "PESCA1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Pesca 1.",
+  "value": 10.5
+ },
+ "m28": {
+  "name": "Tesoreria",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 4,
+  "supply": 1,
+  "effects": [
+   "ORO1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Oro 1.",
+  "value": 5.25
+ },
+ "m29": {
   "name": "Rigattiere",
   "type": "Speciale",
   "icons": {},
@@ -440,7 +472,7 @@ export const MARKET_CARDS = {
   "text": "Oro 1. Elimina 1.",
   "value": 3
  },
- "m28": {
+ "m30": {
   "name": "Usuraio",
   "type": "Speciale",
   "icons": {},
@@ -457,7 +489,7 @@ export const MARKET_CARDS = {
   "text": "Oro 1. Sabota 1.",
   "value": 3.33
  },
- "m29": {
+ "m31": {
   "name": "Sobillatore",
   "type": "Speciale",
   "icons": {},
@@ -473,7 +505,7 @@ export const MARKET_CARDS = {
   "text": "rimuovi 1 disco in cima a 1 pila",
   "value": 5.84
  },
- "m30": {
+ "m32": {
   "name": "Mulattiere",
   "type": "Speciale",
   "icons": {},
@@ -489,7 +521,7 @@ export const MARKET_CARDS = {
   "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
   "value": 4.0
  },
- "m31": {
+ "m33": {
   "name": "Esattore",
   "type": "Speciale",
   "icons": {},
@@ -505,7 +537,7 @@ export const MARKET_CARDS = {
   "text": "sposta 1 disco avversario in un teritorio adiacente",
   "value": 5.51
  },
- "m32": {
+ "m34": {
   "name": "Muratore",
   "type": "Speciale",
   "icons": {},
@@ -521,7 +553,7 @@ export const MARKET_CARDS = {
   "text": "Metti 1 disco in un territorio che controlli",
   "value": 3
  },
- "m33": {
+ "m35": {
   "name": "Capomastro",
   "type": "Speciale",
   "icons": {},
@@ -537,7 +569,7 @@ export const MARKET_CARDS = {
   "text": "Metti 2 dischi in un territorio che controlli",
   "value": 4.5
  },
- "m34": {
+ "m36": {
   "name": "Pescatore",
   "type": "Icone",
   "icons": {
@@ -553,7 +585,7 @@ export const MARKET_CARDS = {
   "text": "",
   "value": 3.67
  },
- "m35": {
+ "m37": {
   "name": "Mercante di legname",
   "type": "Speciale",
   "icons": {},
@@ -569,7 +601,7 @@ export const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni foresta che controlli",
   "value": 3.34
  },
- "m36": {
+ "m38": {
   "name": "Fattore",
   "type": "Speciale",
   "icons": {},
@@ -585,7 +617,7 @@ export const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni campo che controlli",
   "value": 4.72
  },
- "m37": {
+ "m39": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
@@ -601,7 +633,7 @@ export const MARKET_CARDS = {
   "text": "Metti 1 Borgo dove vuoi (non su un lago)",
   "value": 7.01
  },
- "m38": {
+ "m40": {
   "name": "Predone",
   "type": "Speciale",
   "icons": {},
@@ -617,7 +649,7 @@ export const MARKET_CARDS = {
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
   "value": 5.01
  },
- "m39": {
+ "m41": {
   "name": "Ambulante",
   "type": "Speciale",
   "icons": {},
@@ -633,7 +665,7 @@ export const MARKET_CARDS = {
   "text": "Scarta 2.",
   "value": 1.5
  },
- "m40": {
+ "m42": {
   "name": "Contrabbandiere",
   "type": "Speciale",
   "icons": {},
@@ -650,7 +682,7 @@ export const MARKET_CARDS = {
   "text": "Scarta 2. Sabota 1.",
   "value": 3.33
  },
- "m41": {
+ "m43": {
   "name": "Robivecchi",
   "type": "Speciale",
   "icons": {},
@@ -991,42 +1023,6 @@ export const JUNK_CARDS = {
 // Mazzo speciale: 3 carte scoperte a inizio partita, pool comune.
 export const SPECIAL_CARDS = {
  "p01": {
-  "name": "Biblioteca",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 8,
-  "supply": 1,
-  "effects": [
-   "PESCA1"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Permanente",
-  "text": "Ogni tuo turno: Pesca 1.",
-  "value": null
- },
- "p02": {
-  "name": "Tesoreria",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 8,
-  "supply": 1,
-  "effects": [
-   "ORO1"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Permanente",
-  "text": "Ogni tuo turno: Oro 1.",
-  "value": null
- },
- "p03": {
   "name": "Signore dei laghi",
   "type": "Speciale",
   "icons": {},
@@ -1044,8 +1040,8 @@ export const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli tutti i laghi della plancia.",
   "value": null
  },
- "p04": {
-  "name": "Reggia",
+ "p02": {
+  "name": "Cittadelle",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -1053,16 +1049,16 @@ export const SPECIAL_CARDS = {
   "cost": 8,
   "supply": 1,
   "effects": [
-   "WIN_TRIS7"
+   "WIN_TOWERS"
   ],
   "permanent": true,
   "shields": 0,
   "special": true,
   "kind": "Vittoria",
-  "text": "Vinci se a fine turno hai un tris e almeno 7 ori.",
+  "text": "Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
   "value": null
  },
- "p05": {
+ "p03": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
@@ -1080,43 +1076,7 @@ export const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli almeno 3 angoli.",
   "value": null
  },
- "p06": {
-  "name": "Quattro Terre",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 9,
-  "supply": 1,
-  "effects": [
-   "WIN_FOUR"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Vittoria",
-  "text": "Vinci se a fine turno controlli 2 territori per ciascuno dei quattro terreni.",
-  "value": null
- },
- "p07": {
-  "name": "Cittadelle",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 9,
-  "supply": 1,
-  "effects": [
-   "WIN_TOWERS"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Vittoria",
-  "text": "Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
-  "value": null
- },
- "p08": {
+ "p04": {
   "name": "Mura",
   "type": "Speciale",
   "icons": {},
@@ -1131,10 +1091,28 @@ export const SPECIAL_CARDS = {
   "shields": 0,
   "special": true,
   "kind": "Vittoria",
-  "text": "Vinci se a fine turno controlli 4 territori connessi in orizzontale o verticale.",
+  "text": "Vinci se a fine turno controlli 4 territori connessi ortogonalmente.",
   "value": null
  },
- "p09": {
+ "p05": {
+  "name": "Quattro Terre",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 11,
+  "supply": 1,
+  "effects": [
+   "WIN_FOUR"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "special": true,
+  "kind": "Vittoria",
+  "text": "Vinci se a fine turno controlli 1 territorio per ciascuno dei quattro terreni.",
+  "value": null
+ },
+ "p06": {
   "name": "Trono",
   "type": "Speciale",
   "icons": {},
@@ -1152,7 +1130,7 @@ export const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno hai un tris.",
   "value": null
  },
- "p10": {
+ "p07": {
   "name": "Corona",
   "type": "Speciale",
   "icons": {},
@@ -1247,19 +1225,16 @@ export const EFFECTS = {
  "WIN_LAKES": {
   "name": "Vittoria"
  },
- "WIN_TRIS7": {
+ "WIN_TOWERS": {
   "name": "Vittoria"
  },
  "WIN_CORNERS": {
   "name": "Vittoria"
  },
- "WIN_FOUR": {
-  "name": "Vittoria"
- },
- "WIN_TOWERS": {
-  "name": "Vittoria"
- },
  "WIN_CONN4": {
+  "name": "Vittoria"
+ },
+ "WIN_FOUR": {
   "name": "Vittoria"
  },
  "WIN_TRIS": {

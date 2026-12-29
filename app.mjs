@@ -311,7 +311,7 @@ function renderScore() {
     const owners = state.players.map((p, i) => (ownedWinCodes(p).includes(code) ? i : null)).filter((i) => i !== null);
     const card = Object.values(CARDS).find((c) => c.supply && c.effects.includes(code));
     return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${esc(card.name)} · ${WIN_TEXT[code]}</strong><em>${WIN_LONG[code]}</em></span></li>`;
-  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta: vale per sempre, a fine di ogni suo turno. La Reggia solo se a fine turno hai almeno 7 oro.</li>';
+  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta: vale per sempre, a fine di ogni suo turno.</li>';
   $('#log').innerHTML = state.log.slice(0, 10).map((entry) => `<li>${entry}</li>`).join('');
 }
 function render() {
@@ -902,7 +902,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.25 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.26 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

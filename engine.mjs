@@ -45,7 +45,7 @@ export const WIN_TEXT = {
   WIN_CORNERS: '3 angoli',
   WIN_SAME3: '3 territori dello stesso terreno',
   WIN_LAKES: 'Tutti i laghi',
-  WIN_FOUR: '2 territori per terreno',
+  WIN_FOUR: '1 territorio per terreno',
   WIN_TOWERS: '3 pile da 3 dischi',
   WIN_NOW: 'Vittoria secca',
 };
@@ -56,7 +56,7 @@ export const WIN_LONG = {
   WIN_CORNERS: '3 dei 4 angoli della plancia.',
   WIN_SAME3: '3 territori tuoi dello stesso terreno.',
   WIN_LAKES: 'Tutti i laghi della plancia sono tuoi.',
-  WIN_FOUR: '2 Montagne, 2 Colline, 2 Foreste e 2 Campi tuoi.',
+  WIN_FOUR: 'Almeno 1 Montagna, 1 Collina, 1 Foresta e 1 Campo tuoi.',
   WIN_TOWERS: '3 territori tuoi con una pila di almeno 3 dischi.',
   WIN_NOW: 'Chi compra la Corona vince a fine turno, senza altri requisiti.',
 };
@@ -161,7 +161,7 @@ export function winningShape(board, p, mods = []) {
   }
   if (mods.includes('WIN_FOUR')) {
     const mine = [1, 2, 3, 4].map((t) => board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p));
-    if (mine.every((s) => s.length >= 2)) return { shape: mine.flat(), reason: '2 territori per terreno (Quattro Terre)' };
+    if (mine.every((s) => s.length >= 1)) return { shape: mine.flat(), reason: '1 territorio per terreno (Quattro Terre)' };
   }
   if (mods.includes('WIN_TOWERS')) {
     const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
