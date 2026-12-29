@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.24.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.25.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -1045,6 +1045,24 @@ export const SPECIAL_CARDS = {
   "value": null
  },
  "p04": {
+  "name": "Reggia",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 8,
+  "supply": 1,
+  "effects": [
+   "WIN_TRIS7"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "special": true,
+  "kind": "Vittoria",
+  "text": "Vinci se a fine turno hai un tris e almeno 7 ori.",
+  "value": null
+ },
+ "p05": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
@@ -1062,7 +1080,7 @@ export const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli almeno 3 angoli.",
   "value": null
  },
- "p05": {
+ "p06": {
   "name": "Quattro Terre",
   "type": "Speciale",
   "icons": {},
@@ -1080,7 +1098,7 @@ export const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli 2 territori per ciascuno dei quattro terreni.",
   "value": null
  },
- "p06": {
+ "p07": {
   "name": "Cittadelle",
   "type": "Speciale",
   "icons": {},
@@ -1096,24 +1114,6 @@ export const SPECIAL_CARDS = {
   "special": true,
   "kind": "Vittoria",
   "text": "Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
-  "value": null
- },
- "p07": {
-  "name": "Reggia",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 10,
-  "supply": 1,
-  "effects": [
-   "WIN_TRIS7"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Vittoria",
-  "text": "Vinci se a fine turno hai un tris e almeno 7 ori.",
   "value": null
  },
  "p08": {
@@ -1140,7 +1140,7 @@ export const SPECIAL_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 15,
+  "cost": 12,
   "supply": 1,
   "effects": [
    "WIN_TRIS"
@@ -1150,6 +1150,24 @@ export const SPECIAL_CARDS = {
   "special": true,
   "kind": "Vittoria",
   "text": "Vinci se a fine turno hai un tris.",
+  "value": null
+ },
+ "p10": {
+  "name": "Corona",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 14,
+  "supply": 1,
+  "effects": [
+   "WIN_NOW"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "special": true,
+  "kind": "Vittoria",
+  "text": "Vinci la partita.",
   "value": null
  }
 };
@@ -1229,6 +1247,9 @@ export const EFFECTS = {
  "WIN_LAKES": {
   "name": "Vittoria"
  },
+ "WIN_TRIS7": {
+  "name": "Vittoria"
+ },
  "WIN_CORNERS": {
   "name": "Vittoria"
  },
@@ -1238,13 +1259,13 @@ export const EFFECTS = {
  "WIN_TOWERS": {
   "name": "Vittoria"
  },
- "WIN_TRIS7": {
-  "name": "Vittoria"
- },
  "WIN_CONN4": {
   "name": "Vittoria"
  },
  "WIN_TRIS": {
+  "name": "Vittoria"
+ },
+ "WIN_NOW": {
   "name": "Vittoria"
  }
 };

@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.24.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.25.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -1046,6 +1046,24 @@ const SPECIAL_CARDS = {
   "value": null
  },
  "p04": {
+  "name": "Reggia",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 8,
+  "supply": 1,
+  "effects": [
+   "WIN_TRIS7"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "special": true,
+  "kind": "Vittoria",
+  "text": "Vinci se a fine turno hai un tris e almeno 7 ori.",
+  "value": null
+ },
+ "p05": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
@@ -1063,7 +1081,7 @@ const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli almeno 3 angoli.",
   "value": null
  },
- "p05": {
+ "p06": {
   "name": "Quattro Terre",
   "type": "Speciale",
   "icons": {},
@@ -1081,7 +1099,7 @@ const SPECIAL_CARDS = {
   "text": "Vinci se a fine turno controlli 2 territori per ciascuno dei quattro terreni.",
   "value": null
  },
- "p06": {
+ "p07": {
   "name": "Cittadelle",
   "type": "Speciale",
   "icons": {},
@@ -1097,24 +1115,6 @@ const SPECIAL_CARDS = {
   "special": true,
   "kind": "Vittoria",
   "text": "Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
-  "value": null
- },
- "p07": {
-  "name": "Reggia",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 0,
-  "cost": 10,
-  "supply": 1,
-  "effects": [
-   "WIN_TRIS7"
-  ],
-  "permanent": true,
-  "shields": 0,
-  "special": true,
-  "kind": "Vittoria",
-  "text": "Vinci se a fine turno hai un tris e almeno 7 ori.",
   "value": null
  },
  "p08": {
@@ -1141,7 +1141,7 @@ const SPECIAL_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 15,
+  "cost": 12,
   "supply": 1,
   "effects": [
    "WIN_TRIS"
@@ -1151,6 +1151,24 @@ const SPECIAL_CARDS = {
   "special": true,
   "kind": "Vittoria",
   "text": "Vinci se a fine turno hai un tris.",
+  "value": null
+ },
+ "p10": {
+  "name": "Corona",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 14,
+  "supply": 1,
+  "effects": [
+   "WIN_NOW"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "special": true,
+  "kind": "Vittoria",
+  "text": "Vinci la partita.",
   "value": null
  }
 };
@@ -1230,6 +1248,9 @@ const EFFECTS = {
  "WIN_LAKES": {
   "name": "Vittoria"
  },
+ "WIN_TRIS7": {
+  "name": "Vittoria"
+ },
  "WIN_CORNERS": {
   "name": "Vittoria"
  },
@@ -1239,13 +1260,13 @@ const EFFECTS = {
  "WIN_TOWERS": {
   "name": "Vittoria"
  },
- "WIN_TRIS7": {
-  "name": "Vittoria"
- },
  "WIN_CONN4": {
   "name": "Vittoria"
  },
  "WIN_TRIS": {
+  "name": "Vittoria"
+ },
+ "WIN_NOW": {
   "name": "Vittoria"
  }
 };
@@ -1286,7 +1307,7 @@ const START_BORGHI = [4, 3];
 const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
-const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3', 'WIN_LAKES', 'WIN_FOUR', 'WIN_TOWERS'];
+const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3', 'WIN_LAKES', 'WIN_FOUR', 'WIN_TOWERS', 'WIN_NOW'];
 const REGGIA_ORO = 7;
 const WIN_TEXT = {
   WIN_TRIS7: 'Tris con 7 oro',
@@ -1297,6 +1318,7 @@ const WIN_TEXT = {
   WIN_LAKES: 'Tutti i laghi',
   WIN_FOUR: '2 territori per terreno',
   WIN_TOWERS: '3 pile da 3 dischi',
+  WIN_NOW: 'Vittoria secca',
 };
 const WIN_LONG = {
   WIN_TRIS7: '3 territori tuoi in fila, se a fine turno hai almeno 7 oro.',
@@ -1307,6 +1329,7 @@ const WIN_LONG = {
   WIN_LAKES: 'Tutti i laghi della plancia sono tuoi.',
   WIN_FOUR: '2 Montagne, 2 Colline, 2 Foreste e 2 Campi tuoi.',
   WIN_TOWERS: '3 territori tuoi con una pila di almeno 3 dischi.',
+  WIN_NOW: 'Chi compra la Corona vince a fine turno, senza altri requisiti.',
 };
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
@@ -1396,6 +1419,7 @@ function connected(board, p, size) {
 function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
+  if (mods.includes('WIN_NOW')) return { shape: [], reason: 'Corona' };
   if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
@@ -1760,7 +1784,7 @@ function startEffect(state, item) {
     case 'ORO': gainOro(n); return false;
     case 'JOLLY': t.conv[n] += 1; log(state, `In questo turno 1 icona ${TERRAINS[n].name} vale come Jolly.`); return false;
     // parseEffect toglie la cifra finale: WIN_CONN4 e WIN_SAME3 arrivano qui come WIN_CONN e WIN_SAME.
-    case 'WIN_TRIS': case 'WIN_CONN': case 'WIN_CORNERS': case 'WIN_SAME': case 'WIN_LAKES': case 'WIN_FOUR': case 'WIN_TOWERS':
+    case 'WIN_TRIS': case 'WIN_CONN': case 'WIN_CORNERS': case 'WIN_SAME': case 'WIN_LAKES': case 'WIN_FOUR': case 'WIN_TOWERS': case 'WIN_NOW':
       if (!t.winMods.includes(item.code)) t.winMods.push(item.code);
       log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[item.code].toLowerCase()}.`);
       return false;
@@ -3615,7 +3639,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.24 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.25 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

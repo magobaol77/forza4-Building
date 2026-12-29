@@ -54,7 +54,7 @@ SPECIAL = [
     ('metti 1 disco in un territorio', 'RINFORZA1'), ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
     ('7 ori', 'WIN_TRIS7'),
     ('vincere con un tris', 'WIN_TRIS'), ('hai un tris', 'WIN_TRIS'),
-    ('tutti i laghi', 'WIN_LAKES'), ('per ciascuno dei quattro terreni', 'WIN_FOUR'), ('pila di almeno 3', 'WIN_TOWERS'),
+    ('vinci la partita', 'WIN_NOW'), ('tutti i laghi', 'WIN_LAKES'), ('per ciascuno dei quattro terreni', 'WIN_FOUR'), ('pila di almeno 3', 'WIN_TOWERS'),
     ('ogni tuo turno: pesca 1', 'PESCA1'), ('ogni tuo turno: oro 1', 'ORO1'),
     ('agli angoli', 'WIN_CORNERS'), ('3 angoli', 'WIN_CORNERS'),
     ('connesse', 'WIN_CONN4'), ('connessi', 'WIN_CONN4'),
@@ -67,7 +67,7 @@ NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta'
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
          'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo', 'BORGO_ANY': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
-         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',
+         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_NOW': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',
          'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento', 'PLACE_ANY': 'Doppio piazzamento'}
 
 def clean(text):

@@ -394,3 +394,13 @@ test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
   put(k, 20, 0, 0, 0);
   assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadelle/);
 });
+
+test('Corona: chi la compra vince a fine turno', () => {
+  const g = fresh();
+  const corona = Object.keys(CARDS).find((k) => CARDS[k].special && CARDS[k].effects.includes('WIN_NOW'));
+  g.special = [corona];
+  g.players[0].oro = 20;
+  toPurchase(g); E.buySpecial(g, corona); finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, 0);
+  assert.equal(g.endReason, 'Corona');
+});
