@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.26.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.27.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -217,7 +217,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ELIMINA1",
@@ -226,7 +226,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Sabota 1.",
-  "value": 4.17
+  "value": 5.25
  },
  "m15": {
   "name": "Spia",
@@ -234,7 +234,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "PESCA1",
@@ -243,7 +243,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 1. Sabota 1.",
-  "value": 4.83
+  "value": 5.76
  },
  "m16": {
   "name": "Cantastorie",
@@ -324,7 +324,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 2. Scarta 1.",
-  "value": 4.25
+  "value": 4.31
  },
  "m21": {
   "name": "Banchiere",
@@ -332,7 +332,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 4,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ORO3"
@@ -348,7 +348,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 2,
   "effects": [
    "ELIMINA1",
@@ -357,7 +357,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.75
+  "value": 3.13
  },
  "m23": {
   "name": "Frate elemosiniere",
@@ -365,7 +365,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ELIMINA2"
@@ -373,7 +373,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 2.",
-  "value": 3
+  "value": 4.0
  },
  "m24": {
   "name": "Brigante",
@@ -381,7 +381,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "SABOTA_MOUNT"
@@ -389,7 +389,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Sabota 1 per ogni montagna che controlli",
-  "value": 2.67
+  "value": 3.25
  },
  "m25": {
   "name": "Oste",
@@ -461,7 +461,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO1",
@@ -470,7 +470,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Elimina 1.",
-  "value": 3
+  "value": 3.5
  },
  "m30": {
   "name": "Usuraio",
@@ -478,7 +478,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO1",
@@ -487,7 +487,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Sabota 1.",
-  "value": 3.33
+  "value": 4.26
  },
  "m31": {
   "name": "Sobillatore",
@@ -495,7 +495,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ABBATTI"
@@ -503,7 +503,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "rimuovi 1 disco in cima a 1 pila",
-  "value": 5.84
+  "value": 7.01
  },
  "m32": {
   "name": "Mulattiere",
@@ -527,7 +527,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "SPOSTA_OPP"
@@ -535,7 +535,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "sposta 1 disco avversario in un teritorio adiacente",
-  "value": 5.51
+  "value": 7.02
  },
  "m34": {
   "name": "Muratore",
@@ -543,7 +543,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "RINFORZA1"
@@ -551,7 +551,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 disco in un territorio che controlli",
-  "value": 3
+  "value": 4.0
  },
  "m35": {
   "name": "Capomastro",
@@ -559,7 +559,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 3,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "RINFORZA2"
@@ -567,7 +567,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 2 dischi in un territorio che controlli",
-  "value": 4.5
+  "value": 7.51
  },
  "m36": {
   "name": "Pescatore",
@@ -639,7 +639,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ABBATTI_SOLO"
@@ -647,7 +647,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
-  "value": 5.01
+  "value": 5.51
  },
  "m41": {
   "name": "Ambulante",
@@ -663,7 +663,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2.",
-  "value": 1.5
+  "value": 1.75
  },
  "m42": {
   "name": "Contrabbandiere",
@@ -671,7 +671,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "SCARTA2",
@@ -680,7 +680,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2. Sabota 1.",
-  "value": 3.33
+  "value": 4.51
  },
  "m43": {
   "name": "Robivecchi",
@@ -688,7 +688,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 1,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ELIMINA1",
@@ -697,7 +697,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.75
+  "value": 3.13
  }
 };
 export const STARTER_CARDS = {
