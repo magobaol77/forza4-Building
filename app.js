@@ -1277,8 +1277,9 @@ const REFRESH_COST = 1;
 const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
 const START_ORO = [1, 2];
-/** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
-const START_BORGHI = [4, 3];
+/** Borghi della preparazione, da 0 a 4: uno per terreno, a partire dal terreno con più tessere (Campo, Foresta, Collina, Montagna). */
+const START_BORGHI = [4, 3, 2, 1];
+const DEFAULT_BORGHI = 2;
 const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
@@ -1474,7 +1475,7 @@ const freshTurn = () => ({
   permSwords: 0, attacked: false, lakeIcons: false, jolly: 0,
 });
 
-function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
+function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
     version: 19, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
@@ -1502,16 +1503,14 @@ function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, 
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  // Preparazione (mazzo v1.17): 1 Borgo su un Campo e 1 su una Foresta, scelti a caso.
-  for (const terrain of START_BORGHI) {
+  // Preparazione: da 0 a 4 Borghi, uno per terreno. 1 = Campo; 2 = Campo e Foresta; 3 = anche Collina; 4 = anche Montagna.
+  const terrains = START_BORGHI.slice(0, Math.max(0, Math.min(START_BORGHI.length, borghi)));
+  for (const terrain of terrains) {
     const options = state.board.map((c, i) => i).filter((i) => state.grid[i] === terrain && !state.board[i].stack.length);
     if (options.length) state.board[options[Math.floor(random() * options.length)]].stack.push(NEUTRAL);
   }
-  // Variante: Borghi in più, a caso su caselle libere che non sono laghi.
-  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i) && !state.board[i].stack.length), random);
-  for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
-  state.borghi = borghi;
-  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. Sulla plancia un Borgo su un Campo e uno su una Foresta${borghi ? `, più ${borghi} a caso` : ''}.`);
+  state.borghi = terrains.length;
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. ${terrains.length ? `Sulla plancia ${terrains.length === 1 ? 'un Borgo' : `${terrains.length} Borghi`}: ${terrains.map((t) => TERRAINS[t].name).join(', ')}.` : 'Nessun Borgo sulla plancia.'}`);
   return state;
 }
 
@@ -2710,7 +2709,7 @@ function toCSV(records) {
 }
 
 /** Una partita automa contro automa fino alla fine. */
-function simulateGame(size = 5, random = Math.random, borghi = 0) {
+function simulateGame(size = 5, random = Math.random, borghi = 2) {
   const state = newGame(random, 'hotseat', null, size, { borghi });
   let guard = 0;
   while (state.winner === null && guard < 400) { useBoard(state); playAutoTurn(state); guard += 1; }
@@ -3217,7 +3216,7 @@ function showMenu(id) {
   for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
 }
 const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
-const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 0);
+const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 2);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;

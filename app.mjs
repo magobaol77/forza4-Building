@@ -505,7 +505,7 @@ function showMenu(id) {
   for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
 }
 const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
-const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 0);
+const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 2);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;

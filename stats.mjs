@@ -89,7 +89,7 @@ export function toCSV(records) {
 }
 
 /** Una partita automa contro automa fino alla fine. */
-export function simulateGame(size = 5, random = Math.random, borghi = 0) {
+export function simulateGame(size = 5, random = Math.random, borghi = 2) {
   const state = newGame(random, 'hotseat', null, size, { borghi });
   let guard = 0;
   while (state.winner === null && guard < 400) { useBoard(state); playAutoTurn(state); guard += 1; }

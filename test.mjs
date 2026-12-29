@@ -273,15 +273,17 @@ test('Jolly: da solo non piazza; una carta Speciale con Jolly lo dà per il turn
 });
 
 test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
-  // Preparazione: 1 Borgo su un Campo e 1 su una Foresta, più i Borghi della variante.
-  const base = newGame(seeded(5), 'hotseat', null, 5);
-  const start = base.board.map((c, i) => i).filter((i) => base.board[i].stack.includes(E.NEUTRAL));
-  assert.deepEqual(start.map((i) => base.grid[i]).sort(), [3, 4]);
-  const small = newGame(seeded(6), 'hotseat', null, 4);
-  assert.equal(small.board.filter((c) => c.stack.includes(E.NEUTRAL)).length, 2);
-  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 });
+  // Preparazione: da 0 a 4 Borghi, uno per terreno a partire dal più frequente; di base 2 (Campo e Foresta).
+  const terrainsOf = (game) => game.board.map((c, i) => i).filter((i) => game.board[i].stack.includes(E.NEUTRAL)).map((i) => game.grid[i]).sort();
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5)), [3, 4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 0 })), []);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 1 })), [4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 })), [2, 3, 4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(6), 'hotseat', null, 4, { borghi: 4 })), [1, 2, 3, 4]);
+  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 4 });
   const cells = g.board.map((c, i) => i).filter((i) => g.board[i].stack.includes(E.NEUTRAL));
-  assert.equal(cells.length, 5);
+  assert.equal(cells.length, 4);
+  assert.equal(g.borghi, 4);
   assert.ok(cells.every((i) => !E.isLake(i)));
   assert.equal(E.placeCost(g.board, cells[0]), 2);
   for (let t = 0; t < 400 && g.winner === null; t += 1) { useBoard(g); playAutoTurn(g); }
