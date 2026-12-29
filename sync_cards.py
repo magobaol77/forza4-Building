@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.18, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.28, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -30,7 +30,7 @@ book = openpyxl.load_workbook(source, data_only=True)
 
 # Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
 SPECIAL = [
-    ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
+    ('borgo dove vuoi', 'BORGO_ANY'), ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
     ('che ne ha uno solo', 'ABBATTI_SOLO'), ('senza nessun disco sopra', 'ABBATTI_SOLO'),
     ('scarta 1 carta', 'SCARTA1'), ('scarta 2 carte', 'SCARTA2'),
     ('oro per ogni campo', 'ORO_FIELD'), ('sabota 1 per ogni montagna', 'SABOTA_MOUNT'),
@@ -52,9 +52,11 @@ SPECIAL = [
     ('rimuovi 1 disco in cima', 'ABBATTI'),
     ('metti 1 disco in un territorio', 'RINFORZA1'), ('metti 2 dischi', 'RINFORZA2'), ('metti 3 dischi', 'RINFORZA3'),
     ('7 ori', 'WIN_TRIS7'),
-    ('vincere con un tris', 'WIN_TRIS'),
+    ('vincere con un tris', 'WIN_TRIS'), ('hai un tris', 'WIN_TRIS'),
+    ('almeno 10 ori', 'WIN_GOLD'), ('tutti i laghi', 'WIN_LAKES'), ('per ciascuno dei quattro terreni', 'WIN_FOUR'), ('pila di almeno 3', 'WIN_TOWERS'),
+    ('ogni tuo turno: pesca 1', 'PESCA1'), ('ogni tuo turno: oro 1', 'ORO1'),
     ('agli angoli', 'WIN_CORNERS'), ('3 angoli', 'WIN_CORNERS'),
-    ('connesse', 'WIN_CONN4'),
+    ('connesse', 'WIN_CONN4'), ('connessi', 'WIN_CONN4'),
     ('stessa tipologia', 'WIN_SAME3'),
     ('siano montagne', 'PLACE_MONT'), ('siano colline', 'PLACE_HILL'),
     ('bordi opposti', 'PLACE_EDGE'), ('terreni diversi', 'PLACE_DIFF'), ('2 piazzamenti ma salti', 'PLACE_ANY'),
@@ -62,9 +64,9 @@ SPECIAL = [
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta', 'SCARTA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
 NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
-         'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo',
+         'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo', 'BORGO_ANY': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
-         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria',
+         'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_GOLD': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',
          'PLACE_MONT': 'Doppio piazzamento', 'PLACE_HILL': 'Doppio piazzamento', 'PLACE_EDGE': 'Doppio piazzamento', 'PLACE_DIFF': 'Doppio piazzamento', 'PLACE_ANY': 'Doppio piazzamento'}
 
 def clean(text):

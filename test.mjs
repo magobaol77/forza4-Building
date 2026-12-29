@@ -34,10 +34,14 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  // Esploratore: 1 Jolly e monete, senza effetto; Cercatore d'oro: ottieni 1 oro.
+  // Mazzo v1.24: 5 Garzoni, 1 icona per terreno, 1 Jolly (Esploratore); 7 monete in tutto.
   assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
-  assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].effects.includes('ORO1')));
-  assert.ok(g.market.concat(g.marketDeck).every((k) => CARDS[k].supply > 0));
+  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Garzone').length, 5);
+  assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 7);
+  // Mazzo v1.28: le quattro carte Vittoria sono nel mercato, permanenti.
+  const wins = E.MARKET_KEYS.filter((k) => CARDS[k].effects.some((e) => e.startsWith('WIN_')));
+  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadelle 8', 'Torri di confine 8', 'Trono 10', 'Zecca 9']);
+  assert.ok(wins.every((k) => CARDS[k].permanent));
 });
 
 test('costo crescente e lago vietato al piazzamento normale', () => {
@@ -79,15 +83,16 @@ test('permanenti: effetto subito e a ogni tuo turno, restano sempre in gioco', (
   assert.equal(g.players[0].table.length, 1);
 });
 
-test('Reggia: tris solo con almeno 7 oro a fine turno', () => {
+// La Reggia è uscita dal gioco nel mazzo v1.26: il motore conserva la regola, la prova usa direttamente la condizione.
+test('tris con 7 oro: vale solo con almeno 7 oro a fine turno', () => {
   const g = fresh();
-  playSpecial(g, give(g, keyFx('WIN_TRIS7'))[0]);
+  g.t.winMods.push('WIN_TRIS7');
   for (const i of [5, 6, 7]) put(g, i, 0);
   g.players[0].oro = 6;
   g.phase = 'end'; endTurn(g);
   assert.equal(g.winner, null);
   const h = fresh();
-  playSpecial(h, give(h, keyFx('WIN_TRIS7'))[0]);
+  h.t.winMods.push('WIN_TRIS7');
   for (const i of [5, 6, 7]) put(h, i, 0);
   h.players[0].oro = 7;
   h.phase = 'end'; endTurn(h);
@@ -267,22 +272,24 @@ test('Jolly: da solo non piazza; una carta Speciale con Jolly lo dà per il turn
 });
 
 test('Borghi: dischi neutrali fuori dai laghi, non si abbattono', () => {
-  // Preparazione: 1 Borgo su un Campo e 1 su una Foresta, più i Borghi della variante.
-  const base = newGame(seeded(5), 'hotseat', null, 5);
-  const start = base.board.map((c, i) => i).filter((i) => base.board[i].stack.includes(E.NEUTRAL));
-  assert.deepEqual(start.map((i) => base.grid[i]).sort(), [3, 4]);
-  const small = newGame(seeded(6), 'hotseat', null, 4);
-  assert.equal(small.board.filter((c) => c.stack.includes(E.NEUTRAL)).length, 2);
-  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 });
+  // Preparazione: da 0 a 4 Borghi, uno per terreno a partire dal più frequente; di base 2 (Campo e Foresta).
+  const terrainsOf = (game) => game.board.map((c, i) => i).filter((i) => game.board[i].stack.includes(E.NEUTRAL)).map((i) => game.grid[i]).sort();
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5)), [3, 4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 0 })), []);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 1 })), [4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(5), 'hotseat', null, 5, { borghi: 3 })), [2, 3, 4]);
+  assert.deepEqual(terrainsOf(newGame(seeded(6), 'hotseat', null, 4, { borghi: 4 })), [1, 2, 3, 4]);
+  const g = newGame(seeded(5), 'hotseat', null, 5, { borghi: 4 });
   const cells = g.board.map((c, i) => i).filter((i) => g.board[i].stack.includes(E.NEUTRAL));
-  assert.equal(cells.length, 5);
+  assert.equal(cells.length, 4);
+  assert.equal(g.borghi, 4);
   assert.ok(cells.every((i) => !E.isLake(i)));
   assert.equal(E.placeCost(g.board, cells[0]), 2);
   for (let t = 0; t < 400 && g.winner === null; t += 1) { useBoard(g); playAutoTurn(g); }
   assert.notEqual(g.winner, null);
 });
 
-test('carte terreno e carte Borgo del mercato v1.14', () => {
+test('carte terreno e carta Borgo del mercato v1.21', () => {
   const g = fresh();
   for (const i of [3, 4, 9]) put(g, i, 0);   // territori controllati dal giocatore 0
   const fattore = keyFx('ORO_FIELD');
@@ -290,17 +297,17 @@ test('carte terreno e carte Borgo del mercato v1.14', () => {
   const before = g.players[0].oro;
   playSpecial(g, give(g, fattore)[0]);
   assert.equal(g.players[0].oro, before + campi);
-  // Capomastro: Borgo solo su territori vuoti, mai sui laghi.
+  // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco; mai sui laghi né sopra un altro Borgo.
   const h = fresh();
   put(h, 6, 1);
-  playSpecial(h, give(h, keyFx('BORGO'))[0]);
+  put(h, 7, 0);
+  playSpecial(h, give(h, keyFx('BORGO_ANY'))[0]);
   const targets = effectTargets(h);
-  assert.ok(!targets.includes(6) && !targets.includes(2) && targets.includes(0));
+  assert.ok(targets.includes(6) && targets.includes(7) && targets.includes(0) && !targets.includes(2));
   chooseTarget(h, 0);
   assert.deepEqual(h.board[0].stack, [E.NEUTRAL]);
-  // Tribuno: Borgo sopra un disco dell'avversario.
-  playSpecial(h, give(h, keyFx('BORGO_TOP'))[0]);
-  assert.deepEqual(effectTargets(h), [6]);
+  playSpecial(h, give(h, keyFx('BORGO_ANY'))[0]);
+  assert.ok(!effectTargets(h).includes(0));
   chooseTarget(h, 6);
   assert.deepEqual(h.board[6].stack, [1, E.NEUTRAL]);
   assert.equal(topOf(h.board[6]), E.NEUTRAL);
@@ -344,4 +351,51 @@ test('Predone: rimuove solo un disco solitario', () => {
   assert.ok(t.includes(0) && !t.includes(1));
   chooseTarget(g, 0);
   assert.equal(g.board[0].stack.length, 0);
+});
+
+test('carte Vittoria: si comprano negli scarti, giocate dalla mano restano a tavola e valgono ogni turno', () => {
+  const g = fresh();
+  const trono = keyFx('WIN_TRIS');
+  g.players[0].deck = Array.from({ length: 12 }, () => ({ id: nextId++, key: icon(1, 1) }));
+  g.market[0] = trono; g.players[0].oro = 20;
+  for (const i of [5, 6, 7]) put(g, i, 0);
+  toPurchase(g); buy(g, trono); finishPurchase(g); endTurn(g);
+  assert.equal(g.winner, null);                        // comprata ma non ancora giocata: non vale
+  const h = fresh();
+  h.players[0].deck = Array.from({ length: 12 }, () => ({ id: nextId++, key: icon(1, 1) }));
+  playSpecial(h, give(h, trono)[0]);
+  assert.equal(h.players[0].table.length, 1);
+  toPurchase(h); finishPurchase(h); endTurn(h);
+  h.phase = 'end'; endTurn(h);                         // torna il giocatore 0: vale ancora
+  for (const i of [5, 6, 7]) put(h, i, 0);
+  toPurchase(h); finishPurchase(h); endTurn(h);
+  assert.equal(h.winner, 0);
+  assert.match(h.endReason, /Trono/);
+});
+
+test('Zecca: vince solo con almeno 10 oro a fine turno', () => {
+  for (const [oro, winner] of [[9, null], [10, 0]]) {
+    const g = fresh();
+    playSpecial(g, give(g, keyFx('WIN_GOLD'))[0]);
+    g.players[0].oro = oro;
+    g.phase = 'end'; endTurn(g);
+    assert.equal(g.winner, winner);
+  }
+});
+
+test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
+  const g = fresh();
+  for (const i of [2, 11, 12]) put(g, i, 0);
+  assert.equal(winningShape(g.board, 0), null);
+  assert.match(winningShape(g.board, 0, ['WIN_LAKES']).reason, /laghi/);
+  const h = fresh();
+  for (const i of [0, 1, 6, 15]) put(h, i, 1);  // 2 Montagne, 1 Collina, 1 Foresta: manca il Campo
+  assert.equal(winningShape(h.board, 1, ['WIN_FOUR']), null);
+  put(h, 13, 1);
+  assert.match(winningShape(h.board, 1, ['WIN_FOUR']).reason, /Quattro Terre/);
+  const k = fresh();
+  put(k, 0, 0, 0, 0); put(k, 6, 1, 0, 0); put(k, 20, 0, 0);
+  assert.equal(winningShape(k.board, 0, ['WIN_TOWERS']), null);
+  put(k, 20, 0, 0, 0);
+  assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadelle/);
 });

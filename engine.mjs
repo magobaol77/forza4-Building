@@ -27,20 +27,26 @@ export const MARKET_SIZE = 5;
 export const REFRESH_COST = 1;
 export const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
-export const START_ORO = [0, 2];
-/** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
-export const START_BORGHI = [4, 3];
+export const START_ORO = [1, 2];
+/** Borghi della preparazione, da 0 a 4: uno per terreno, a partire dal terreno con più tessere (Campo, Foresta, Collina, Montagna). */
+export const START_BORGHI = [4, 3, 2, 1];
+export const DEFAULT_BORGHI = 2;
 export const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
-export const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3'];
+export const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3', 'WIN_LAKES', 'WIN_FOUR', 'WIN_TOWERS', 'WIN_GOLD'];
 export const REGGIA_ORO = 7;
+export const ZECCA_ORO = 10;
 export const WIN_TEXT = {
   WIN_TRIS7: 'Tris con 7 oro',
   WIN_TRIS: 'Tris',
   WIN_CONN4: '4 territori collegati',
   WIN_CORNERS: '3 angoli',
   WIN_SAME3: '3 territori dello stesso terreno',
+  WIN_LAKES: 'Tutti i laghi',
+  WIN_FOUR: '1 territorio per terreno',
+  WIN_TOWERS: '3 pile da 3 dischi',
+  WIN_GOLD: '10 oro',
 };
 export const WIN_LONG = {
   WIN_TRIS7: '3 territori tuoi in fila, se a fine turno hai almeno 7 oro.',
@@ -48,6 +54,10 @@ export const WIN_LONG = {
   WIN_CONN4: '4 territori tuoi collegati in orizzontale o verticale, in qualsiasi forma.',
   WIN_CORNERS: '3 dei 4 angoli della plancia.',
   WIN_SAME3: '3 territori tuoi dello stesso terreno.',
+  WIN_LAKES: 'Tutti i laghi della plancia sono tuoi.',
+  WIN_FOUR: 'Almeno 1 Montagna, 1 Collina, 1 Foresta e 1 Campo tuoi.',
+  WIN_TOWERS: '3 territori tuoi con una pila di almeno 3 dischi.',
+  WIN_GOLD: 'Almeno 10 oro a fine turno.',
 };
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
@@ -137,11 +147,24 @@ function connected(board, p, size) {
 export function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
-  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Reggia)' }; }
+  if (mods.includes('GOLD_OK')) return { shape: [], reason: '10 oro (Zecca)' };
+  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Trono)' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
   if (mods.includes('WIN_SAME3')) {
     for (const t of [1, 2, 3, 4]) { const s = board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p); if (s.length >= 3) return { shape: s, reason: '3 territori dello stesso terreno' }; }
+  }
+  if (mods.includes('WIN_LAKES')) {
+    const lakes = board.map((cell, i) => i).filter(isLake);
+    if (lakes.length && lakes.every((i) => topOf(board[i]) === p)) return { shape: lakes, reason: 'tutti i laghi (Signore dei laghi)' };
+  }
+  if (mods.includes('WIN_FOUR')) {
+    const mine = [1, 2, 3, 4].map((t) => board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p));
+    if (mine.every((s) => s.length >= 1)) return { shape: mine.flat(), reason: '1 territorio per terreno (Quattro Terre)' };
+  }
+  if (mods.includes('WIN_TOWERS')) {
+    const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
+    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadelle)' };
   }
   if (reserveLeft(board, p) === 0) return { shape: [], reason: 'dischi finiti' };
   return null;
@@ -152,6 +175,7 @@ export function winModsFor(state, p) {
   if (p !== state.current) return [];
   const mods = [...state.t.winMods];
   if (mods.includes('WIN_TRIS7') && state.players[p].oro >= REGGIA_ORO) mods.push('WIN_TRIS');
+  if (mods.includes('WIN_GOLD') && state.players[p].oro >= ZECCA_ORO) mods.push('GOLD_OK');
   return mods;
 }
 
@@ -204,9 +228,9 @@ const freshTurn = () => ({
   permSwords: 0, attacked: false, lakeIcons: false, jolly: 0,
 });
 
-export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
+export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 17, mode, nextId: 1, secret: 0,
+    version: 20, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -231,16 +255,14 @@ export function newGame(random = Math.random, mode = 'hotseat', grid = null, siz
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  // Preparazione (mazzo v1.17): 1 Borgo su un Campo e 1 su una Foresta, scelti a caso.
-  for (const terrain of START_BORGHI) {
+  // Preparazione: da 0 a 4 Borghi, uno per terreno. 1 = Campo; 2 = Campo e Foresta; 3 = anche Collina; 4 = anche Montagna.
+  const terrains = START_BORGHI.slice(0, Math.max(0, Math.min(START_BORGHI.length, borghi)));
+  for (const terrain of terrains) {
     const options = state.board.map((c, i) => i).filter((i) => state.grid[i] === terrain && !state.board[i].stack.length);
     if (options.length) state.board[options[Math.floor(random() * options.length)]].stack.push(NEUTRAL);
   }
-  // Variante: Borghi in più, a caso su caselle libere che non sono laghi.
-  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i) && !state.board[i].stack.length), random);
-  for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
-  state.borghi = borghi;
-  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. Sulla plancia un Borgo su un Campo e uno su una Foresta${borghi ? `, più ${borghi} a caso` : ''}.`);
+  state.borghi = terrains.length;
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. ${terrains.length ? `Sulla plancia ${terrains.length === 1 ? 'un Borgo' : `${terrains.length} Borghi`}: ${terrains.map((t) => TERRAINS[t].name).join(', ')}.` : 'Nessun Borgo sulla plancia.'}`);
   return state;
 }
 
@@ -261,7 +283,7 @@ export function playSpecial(state, id) {
   if (data.permanent) {
     player.table.push(card);
     state.t.permSwords += data.swords || 0;
-    log(state, `${player.name} mette a tavola ${data.name} (${data.shields} ${data.shields === 1 ? 'scudo' : 'scudi'}).`);
+    log(state, `${player.name} mette a tavola ${data.name}.`);
   } else {
     player.played.push(card);
     log(state, `${player.name} gioca ${data.name}.`);
@@ -450,6 +472,8 @@ export function effectTargets(state) {
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
+    // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
+    case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -485,7 +509,8 @@ function startEffect(state, item) {
     case 'PESCA': drawN(n); return false;
     case 'ORO': gainOro(n); return false;
     case 'JOLLY': t.conv[n] += 1; log(state, `In questo turno 1 icona ${TERRAINS[n].name} vale come Jolly.`); return false;
-    case 'WIN_TRIS': case 'WIN_TRIS7': case 'WIN_CONN4': case 'WIN_CORNERS': case 'WIN_SAME3':
+    // parseEffect toglie la cifra finale: WIN_CONN4 e WIN_SAME3 arrivano qui come WIN_CONN e WIN_SAME.
+    case 'WIN_TRIS': case 'WIN_CONN': case 'WIN_CORNERS': case 'WIN_SAME': case 'WIN_LAKES': case 'WIN_FOUR': case 'WIN_TOWERS': case 'WIN_GOLD':
       if (!t.winMods.includes(item.code)) t.winMods.push(item.code);
       log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[item.code].toLowerCase()}.`);
       return false;
@@ -613,9 +638,11 @@ export function chooseTarget(state, target) {
       board[target].stack.push(board[e.from].stack.pop());
       log(state, `${player.name} sposta il disco di ${rival(state).name} da ${coordOf(e.from)} a ${coordOf(target)}.`);
       break;
-    case 'BORGO': case 'BORGO_TOP':
+    case 'BORGO': case 'BORGO_TOP': case 'BORGO_ANY': {
+      const under = topOf(board[target]);
       board[target].stack.push(NEUTRAL);
-      log(state, `${player.name} mette un Borgo ${e.kind === 'BORGO' ? 'su' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+      log(state, `${player.name} mette un Borgo ${under === null ? 'su' : under === state.current ? 'sopra un suo disco in' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+    }
       break;
     case 'RINFORZA': {
       const n = Math.min(e.n, reserveLeft(board, state.current));

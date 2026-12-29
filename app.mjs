@@ -12,7 +12,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 17 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 20 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -229,6 +229,7 @@ function renderActions() {
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
+      BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
@@ -304,7 +305,7 @@ function renderScore() {
     const owners = state.players.map((p, i) => (ownedWinCodes(p).includes(code) ? i : null)).filter((i) => i !== null);
     const card = Object.values(CARDS).find((c) => c.supply && c.effects.includes(code));
     return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${esc(card.name)} · ${WIN_TEXT[code]}</strong><em>${WIN_LONG[code]}</em></span></li>`;
-  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale solo nel turno in cui la giochi; la Reggia solo se a fine turno hai almeno 7 oro.</li>';
+  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale da quando la gioca dalla mano: resta a tavola e conta a fine di ogni suo turno.</li>';
   $('#log').innerHTML = state.log.slice(0, 10).map((entry) => `<li>${entry}</li>`).join('');
 }
 function render() {
@@ -498,7 +499,7 @@ function showMenu(id) {
   for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
 }
 const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
-const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 0);
+const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 2);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
@@ -892,7 +893,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.19 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.28 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

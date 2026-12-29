@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.19.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.28.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -15,7 +15,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.4
+  "value": 3.67
  },
  "m02": {
   "name": "Capraio",
@@ -32,7 +32,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.41
+  "value": 2.5
  },
  "m03": {
   "name": "Vasaio",
@@ -42,13 +42,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.6
+  "value": 4.34
  },
  "m04": {
   "name": "Dissodatore",
@@ -59,13 +59,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 1,
-  "cost": 1,
+  "cost": 2,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.66
+  "value": 3.34
  },
  "m05": {
   "name": "Minatore",
@@ -75,13 +75,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.85
+  "value": 5.01
  },
  "m06": {
   "name": "Frantoiano",
@@ -91,13 +91,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.15
+  "value": 6.01
  },
  "m07": {
   "name": "Boscaiolo",
@@ -107,13 +107,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.8
+  "value": 5.01
  },
  "m08": {
   "name": "Mietitore",
@@ -123,13 +123,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 4,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3
+  "value": 5.68
  },
  "m09": {
   "name": "Mezzadro",
@@ -140,13 +140,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 5,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.33
+  "value": 6.68
  },
  "m10": {
   "name": "Carbonaio",
@@ -156,13 +156,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 5,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.45
+  "value": 7.02
  },
  "m11": {
   "name": "Mugnaio",
@@ -172,13 +172,13 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 6,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 4.5
+  "value": 8.52
  },
  "m12": {
   "name": "Viandante",
@@ -194,7 +194,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.5
+  "value": 3.67
  },
  "m13": {
   "name": "Pellegrino",
@@ -210,7 +210,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.5
+  "value": 6.35
  },
  "m14": {
   "name": "Ricettatore",
@@ -227,7 +227,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Sabota 1.",
-  "value": 4
+  "value": 5.25
  },
  "m15": {
   "name": "Spia",
@@ -235,7 +235,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "PESCA1",
@@ -244,7 +244,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 1. Sabota 1.",
-  "value": 4.25
+  "value": 5.76
  },
  "m16": {
   "name": "Cantastorie",
@@ -252,7 +252,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "PESCA2"
@@ -260,7 +260,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 2.",
-  "value": 3.5
+  "value": 5.01
  },
  "m17": {
   "name": "Reclutatore",
@@ -268,7 +268,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 8,
+  "cost": 6,
   "supply": 1,
   "effects": [
    "PESCA3"
@@ -276,7 +276,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 3.",
-  "value": 6
+  "value": 8.01
  },
  "m18": {
   "name": "Indovina",
@@ -284,7 +284,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 1,
   "supply": 1,
   "effects": [
    "SCRUTA"
@@ -292,7 +292,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Guarda le prime 3 carte del tuo mazzo: mettine 1 in mano, le altre tornano in cima.",
-  "value": 2.5
+  "value": 2.67
  },
  "m19": {
   "name": "Mercante",
@@ -308,7 +308,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1.",
-  "value": 1.62
+  "value": 1.5
  },
  "m20": {
   "name": "Cambiavalute",
@@ -316,7 +316,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO2",
@@ -325,7 +325,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 2. Scarta 1.",
-  "value": 4.38
+  "value": 4.31
  },
  "m21": {
   "name": "Banchiere",
@@ -333,7 +333,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 4,
-  "cost": 7,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ORO3"
@@ -341,7 +341,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 3.",
-  "value": 5.62
+  "value": 5.5
  },
  "m22": {
   "name": "Straccivendolo",
@@ -358,7 +358,7 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.62
+  "value": 3.13
  },
  "m23": {
   "name": "Frate elemosiniere",
@@ -366,7 +366,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ELIMINA2"
@@ -374,63 +374,31 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 2.",
-  "value": 3
+  "value": 4.0
  },
  "m24": {
-  "name": "Reggia",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 4,
-  "cost": 6,
-  "supply": 1,
-  "effects": [
-   "WIN_TRIS7"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Se in questo turno hai 7 ori puoi vincere con un tris",
-  "value": 5
- },
- "m25": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 4,
-  "cost": 6,
+  "coins": 0,
+  "cost": 8,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
   ],
-  "permanent": false,
+  "permanent": true,
   "shields": 0,
-  "text": "In questo turno puoi vincere se controlli almeno 3 angoli",
-  "value": 5
+  "text": "Permanente. Vinci se a fine turno controlli almeno 3 angoli.",
+  "value": 11.25
  },
- "m26": {
-  "name": "Mura",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 4,
-  "cost": 6,
-  "supply": 1,
-  "effects": [
-   "WIN_CONN4"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "In questo turno puoi vincere se hai 4 caselle connesse ortogonali",
-  "value": 5
- },
- "m27": {
+ "m25": {
   "name": "Brigante",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "SABOTA_MOUNT"
@@ -438,9 +406,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Sabota 1 per ogni montagna che controlli",
-  "value": 2.5
+  "value": 3.25
  },
- "m28": {
+ "m26": {
   "name": "Oste",
   "type": "Speciale",
   "icons": {},
@@ -454,15 +422,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Pesca 1 carta per ogni collina che controlli",
-  "value": 3.25
+  "value": 4.51
  },
- "m29": {
+ "m27": {
   "name": "Colono",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 3,
+  "cost": 2,
   "supply": 2,
   "effects": [
    "PLACE_ANY"
@@ -470,15 +438,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "In questo turno puoi effettuare 2 piazzamenti ma salti il check vittoria.",
-  "value": 3
+  "value": 3.51
  },
- "m30": {
+ "m28": {
   "name": "Biblioteca",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "PESCA1"
@@ -486,15 +454,15 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Ogni tuo turno: Pesca 1.",
-  "value": 6
+  "value": 10.5
  },
- "m31": {
+ "m29": {
   "name": "Tesoreria",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 7,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ORO1"
@@ -504,13 +472,13 @@ const MARKET_CARDS = {
   "text": "Permanente. Ogni tuo turno: Oro 1.",
   "value": 5.25
  },
- "m32": {
+ "m30": {
   "name": "Rigattiere",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO1",
@@ -519,9 +487,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Elimina 1.",
-  "value": 3.12
+  "value": 3.5
  },
- "m33": {
+ "m31": {
   "name": "Usuraio",
   "type": "Speciale",
   "icons": {},
@@ -536,15 +504,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Oro 1. Sabota 1.",
-  "value": 3.38
+  "value": 4.26
  },
- "m34": {
+ "m32": {
   "name": "Sobillatore",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 7,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "ABBATTI"
@@ -552,15 +520,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "rimuovi 1 disco in cima a 1 pila",
-  "value": 5.5
+  "value": 7.01
  },
- "m35": {
+ "m33": {
   "name": "Mulattiere",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 4,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "SPOSTA"
@@ -568,15 +536,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
-  "value": 3.75
+  "value": 4.0
  },
- "m36": {
+ "m34": {
   "name": "Esattore",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 5,
   "supply": 1,
   "effects": [
    "SPOSTA_OPP"
@@ -584,15 +552,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "sposta 1 disco avversario in un teritorio adiacente",
-  "value": 2.75
+  "value": 7.02
  },
- "m37": {
+ "m35": {
   "name": "Muratore",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "RINFORZA1"
@@ -600,9 +568,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 1 disco in un territorio che controlli",
-  "value": 3
+  "value": 4.0
  },
- "m38": {
+ "m36": {
   "name": "Capomastro",
   "type": "Speciale",
   "icons": {},
@@ -616,9 +584,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Metti 2 dischi in un territorio che controlli",
-  "value": 4.5
+  "value": 7.51
  },
- "m39": {
+ "m37": {
   "name": "Pescatore",
   "type": "Icone",
   "icons": {
@@ -626,21 +594,21 @@ const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 4,
+  "cost": 2,
   "supply": 3,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.5
+  "value": 3.67
  },
- "m40": {
+ "m38": {
   "name": "Mercante di legname",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 3,
+  "cost": 2,
   "supply": 1,
   "effects": [
    "ORO_FOREST"
@@ -648,15 +616,15 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro per ogni foresta che controlli",
-  "value": 3.25
+  "value": 3.34
  },
- "m41": {
+ "m39": {
   "name": "Fattore",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 5,
+  "cost": 3,
   "supply": 1,
   "effects": [
    "ORO_FIELD"
@@ -664,47 +632,31 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Ottieni 1 oro per ogni campo che controlli",
-  "value": 4.66
+  "value": 4.72
  },
- "m42": {
-  "name": "Fondatore",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 3,
-  "cost": 5,
-  "supply": 2,
-  "effects": [
-   "BORGO"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Metti 1 Borgo su un territorio vuoto (non lago)",
-  "value": 4.75
- },
- "m43": {
+ "m40": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 7,
+  "cost": 5,
   "supply": 1,
   "effects": [
-   "BORGO_TOP"
+   "BORGO_ANY"
   ],
   "permanent": false,
   "shields": 0,
-  "text": "Metti 1 Borgo sopra un disco dell’avversario (non su un lago)",
-  "value": 6
+  "text": "Metti 1 Borgo dove vuoi (non su un lago)",
+  "value": 7.01
  },
- "m44": {
+ "m41": {
   "name": "Predone",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 2,
-  "cost": 5,
+  "cost": 4,
   "supply": 1,
   "effects": [
    "ABBATTI_SOLO"
@@ -712,9 +664,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
-  "value": 4.5
+  "value": 5.51
  },
- "m45": {
+ "m42": {
   "name": "Ambulante",
   "type": "Speciale",
   "icons": {},
@@ -728,9 +680,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2.",
-  "value": 1.5
+  "value": 1.75
  },
- "m46": {
+ "m43": {
   "name": "Contrabbandiere",
   "type": "Speciale",
   "icons": {},
@@ -745,9 +697,9 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Scarta 2. Sabota 1.",
-  "value": 3.25
+  "value": 4.51
  },
- "m47": {
+ "m44": {
   "name": "Robivecchi",
   "type": "Speciale",
   "icons": {},
@@ -762,7 +714,55 @@ const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "Elimina 1. Scarta 1.",
-  "value": 2.62
+  "value": 3.13
+ },
+ "m45": {
+  "name": "Cittadelle",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 8,
+  "supply": 1,
+  "effects": [
+   "WIN_TOWERS"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
+  "value": 11.25
+ },
+ "m46": {
+  "name": "Zecca",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 9,
+  "supply": 1,
+  "effects": [
+   "WIN_GOLD"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Vinci se a fine turno hai almeno 10 ori.",
+  "value": 12.75
+ },
+ "m47": {
+  "name": "Trono",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 10,
+  "supply": 1,
+  "effects": [
+   "WIN_TRIS"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Vinci se a fine turno hai un tris.",
+  "value": 14.25
  }
 };
 const STARTER_CARDS = {
@@ -780,39 +780,9 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 1.83
  },
  "sa02": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
- },
- "sa03": {
-  "name": "Garzone",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.75
- },
- "sa04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -826,47 +796,61 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 2.17
  },
- "sa05": {
+ "sa03": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
    "3": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.4
+  "value": 2.01
  },
- "sa06": {
-  "name": "Cacciatore",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.4
- },
- "sa07": {
-  "name": "Bracciante",
+ "sa04": {
+  "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.35
+ },
+ "sa05": {
+  "name": "Esploratore",
+  "type": "Icone",
+  "icons": {
+   "J": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.68
+ },
+ "sa06": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
@@ -874,7 +858,21 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 1.0
+ },
+ "sa07": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.0
  },
  "sa08": {
   "name": "Garzone",
@@ -888,39 +886,35 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 0.75
+  "value": 1.0
  },
  "sa09": {
-  "name": "Cercatore d'oro",
+  "name": "Garzone",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 0,
-  "supply": 1,
-  "effects": [
-   "ORO1"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Ottieni 1 oro",
-  "value": 2.38
- },
- "sa10": {
-  "name": "Esploratore",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "swords": 0,
-  "coins": 2,
+  "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.5
+  "value": 1.0
+ },
+ "sa10": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.0
  },
  "sb01": {
   "name": "Pastore",
@@ -936,39 +930,9 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.2
+  "value": 1.83
  },
  "sb02": {
-  "name": "Contadino",
-  "type": "Icone",
-  "icons": {
-   "4": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.5
- },
- "sb03": {
-  "name": "Garzone",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 0.75
- },
- "sb04": {
   "name": "Vignaiolo",
   "type": "Icone",
   "icons": {
@@ -982,47 +946,61 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.3
+  "value": 2.17
  },
- "sb05": {
+ "sb03": {
   "name": "Taglialegna",
   "type": "Icone",
   "icons": {
    "3": 1
   },
   "swords": 0,
-  "coins": 1,
+  "coins": 0,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.4
+  "value": 2.01
  },
- "sb06": {
-  "name": "Cacciatore",
-  "type": "Icone",
-  "icons": {
-   "3": 1
-  },
-  "swords": 0,
-  "coins": 1,
-  "cost": 0,
-  "supply": 1,
-  "effects": [],
-  "permanent": false,
-  "shields": 0,
-  "text": "",
-  "value": 1.4
- },
- "sb07": {
-  "name": "Bracciante",
+ "sb04": {
+  "name": "Contadino",
   "type": "Icone",
   "icons": {
    "4": 1
   },
   "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.35
+ },
+ "sb05": {
+  "name": "Esploratore",
+  "type": "Icone",
+  "icons": {
+   "J": 1
+  },
+  "swords": 0,
+  "coins": 0,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 2.68
+ },
+ "sb06": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
   "coins": 1,
   "cost": 0,
   "supply": 1,
@@ -1030,7 +1008,21 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 1.5
+  "value": 1.0
+ },
+ "sb07": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.0
  },
  "sb08": {
   "name": "Garzone",
@@ -1044,39 +1036,35 @@ const STARTER_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 0.75
+  "value": 1.0
  },
  "sb09": {
-  "name": "Cercatore d'oro",
+  "name": "Garzone",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 0,
-  "supply": 1,
-  "effects": [
-   "ORO1"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Ottieni 1 oro",
-  "value": 2.38
- },
- "sb10": {
-  "name": "Esploratore",
-  "type": "Icone",
-  "icons": {
-   "J": 1
-  },
-  "swords": 0,
-  "coins": 2,
+  "coins": 1,
   "cost": 0,
   "supply": 1,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.5
+  "value": 1.0
+ },
+ "sb10": {
+  "name": "Garzone",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 1,
+  "cost": 0,
+  "supply": 1,
+  "effects": [],
+  "permanent": false,
+  "shields": 0,
+  "text": "",
+  "value": 1.0
  }
 };
 // Mazzo del primo giocatore e mazzo del secondo giocatore.
@@ -1098,9 +1086,6 @@ const JUNK_CARDS = {
  }
 };
 const EFFECTS = {
- "ORO1": {
-  "name": "Oro 1"
- },
  "ELIMINA1": {
   "name": "Elimina 1"
  },
@@ -1119,6 +1104,9 @@ const EFFECTS = {
  "SCRUTA": {
   "name": "Scruta"
  },
+ "ORO1": {
+  "name": "Oro 1"
+ },
  "ORO2": {
   "name": "Oro 2"
  },
@@ -1131,13 +1119,7 @@ const EFFECTS = {
  "ELIMINA2": {
   "name": "Elimina 2"
  },
- "WIN_TRIS7": {
-  "name": "Vittoria"
- },
  "WIN_CORNERS": {
-  "name": "Vittoria"
- },
- "WIN_CONN4": {
   "name": "Vittoria"
  },
  "SABOTA_MOUNT": {
@@ -1170,10 +1152,7 @@ const EFFECTS = {
  "ORO_FIELD": {
   "name": "Oro"
  },
- "BORGO": {
-  "name": "Borgo"
- },
- "BORGO_TOP": {
+ "BORGO_ANY": {
   "name": "Borgo"
  },
  "ABBATTI_SOLO": {
@@ -1181,6 +1160,15 @@ const EFFECTS = {
  },
  "SCARTA2": {
   "name": "Scarta 2"
+ },
+ "WIN_TOWERS": {
+  "name": "Vittoria"
+ },
+ "WIN_GOLD": {
+  "name": "Vittoria"
+ },
+ "WIN_TRIS": {
+  "name": "Vittoria"
  }
 };
 
@@ -1211,20 +1199,26 @@ const MARKET_SIZE = 5;
 const REFRESH_COST = 1;
 const PLAYER_NAMES = ['Ocra', 'Indaco'];
 // Oro iniziale [primo giocatore, secondo giocatore] e carte della prima mano.
-const START_ORO = [0, 2];
-/** Borghi della preparazione: uno su un Campo (4) e uno su una Foresta (3). */
-const START_BORGHI = [4, 3];
+const START_ORO = [1, 2];
+/** Borghi della preparazione, da 0 a 4: uno per terreno, a partire dal terreno con più tessere (Campo, Foresta, Collina, Montagna). */
+const START_BORGHI = [4, 3, 2, 1];
+const DEFAULT_BORGHI = 2;
 const FIRST_HAND = [4, 5];
 
 // Condizioni di vittoria dei permanenti Vittoria (player aid).
-const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3'];
+const WIN_CODES = ['WIN_TRIS7', 'WIN_TRIS', 'WIN_CONN4', 'WIN_CORNERS', 'WIN_SAME3', 'WIN_LAKES', 'WIN_FOUR', 'WIN_TOWERS', 'WIN_GOLD'];
 const REGGIA_ORO = 7;
+const ZECCA_ORO = 10;
 const WIN_TEXT = {
   WIN_TRIS7: 'Tris con 7 oro',
   WIN_TRIS: 'Tris',
   WIN_CONN4: '4 territori collegati',
   WIN_CORNERS: '3 angoli',
   WIN_SAME3: '3 territori dello stesso terreno',
+  WIN_LAKES: 'Tutti i laghi',
+  WIN_FOUR: '1 territorio per terreno',
+  WIN_TOWERS: '3 pile da 3 dischi',
+  WIN_GOLD: '10 oro',
 };
 const WIN_LONG = {
   WIN_TRIS7: '3 territori tuoi in fila, se a fine turno hai almeno 7 oro.',
@@ -1232,6 +1226,10 @@ const WIN_LONG = {
   WIN_CONN4: '4 territori tuoi collegati in orizzontale o verticale, in qualsiasi forma.',
   WIN_CORNERS: '3 dei 4 angoli della plancia.',
   WIN_SAME3: '3 territori tuoi dello stesso terreno.',
+  WIN_LAKES: 'Tutti i laghi della plancia sono tuoi.',
+  WIN_FOUR: 'Almeno 1 Montagna, 1 Collina, 1 Foresta e 1 Campo tuoi.',
+  WIN_TOWERS: '3 territori tuoi con una pila di almeno 3 dischi.',
+  WIN_GOLD: 'Almeno 10 oro a fine turno.',
 };
 
 // ---------- Plancia: la disposizione è nello stato della partita; il motore usa quella attiva.
@@ -1321,11 +1319,24 @@ function connected(board, p, size) {
 function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
-  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Reggia)' }; }
+  if (mods.includes('GOLD_OK')) return { shape: [], reason: '10 oro (Zecca)' };
+  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Trono)' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
   if (mods.includes('WIN_SAME3')) {
     for (const t of [1, 2, 3, 4]) { const s = board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p); if (s.length >= 3) return { shape: s, reason: '3 territori dello stesso terreno' }; }
+  }
+  if (mods.includes('WIN_LAKES')) {
+    const lakes = board.map((cell, i) => i).filter(isLake);
+    if (lakes.length && lakes.every((i) => topOf(board[i]) === p)) return { shape: lakes, reason: 'tutti i laghi (Signore dei laghi)' };
+  }
+  if (mods.includes('WIN_FOUR')) {
+    const mine = [1, 2, 3, 4].map((t) => board.map((cell, i) => i).filter((i) => terrainAt(i) === t && topOf(board[i]) === p));
+    if (mine.every((s) => s.length >= 1)) return { shape: mine.flat(), reason: '1 territorio per terreno (Quattro Terre)' };
+  }
+  if (mods.includes('WIN_TOWERS')) {
+    const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
+    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadelle)' };
   }
   if (reserveLeft(board, p) === 0) return { shape: [], reason: 'dischi finiti' };
   return null;
@@ -1336,6 +1347,7 @@ function winModsFor(state, p) {
   if (p !== state.current) return [];
   const mods = [...state.t.winMods];
   if (mods.includes('WIN_TRIS7') && state.players[p].oro >= REGGIA_ORO) mods.push('WIN_TRIS');
+  if (mods.includes('WIN_GOLD') && state.players[p].oro >= ZECCA_ORO) mods.push('GOLD_OK');
   return mods;
 }
 
@@ -1388,9 +1400,9 @@ const freshTurn = () => ({
   permSwords: 0, attacked: false, lakeIcons: false, jolly: 0,
 });
 
-function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = 0 } = {}) {
+function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 17, mode, nextId: 1, secret: 0,
+    version: 20, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -1415,16 +1427,14 @@ function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, 
     for (let i = 0; i < FIRST_HAND[side]; i += 1) player.hand.push(player.deck.pop());
     player.oro = START_ORO[side];
   });
-  // Preparazione (mazzo v1.17): 1 Borgo su un Campo e 1 su una Foresta, scelti a caso.
-  for (const terrain of START_BORGHI) {
+  // Preparazione: da 0 a 4 Borghi, uno per terreno. 1 = Campo; 2 = Campo e Foresta; 3 = anche Collina; 4 = anche Montagna.
+  const terrains = START_BORGHI.slice(0, Math.max(0, Math.min(START_BORGHI.length, borghi)));
+  for (const terrain of terrains) {
     const options = state.board.map((c, i) => i).filter((i) => state.grid[i] === terrain && !state.board[i].stack.length);
     if (options.length) state.board[options[Math.floor(random() * options.length)]].stack.push(NEUTRAL);
   }
-  // Variante: Borghi in più, a caso su caselle libere che non sono laghi.
-  const land = shuffle(state.board.map((c, i) => i).filter((i) => !isLake(i) && !state.board[i].stack.length), random);
-  for (const i of land.slice(0, borghi)) state.board[i].stack.push(NEUTRAL);
-  state.borghi = borghi;
-  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. Sulla plancia un Borgo su un Campo e uno su una Foresta${borghi ? `, più ${borghi} a caso` : ''}.`);
+  state.borghi = terrains.length;
+  log(state, `Inizia ${state.players[state.current].name} (${FIRST_HAND[0]} carte, ${START_ORO[0]} oro). ${state.players[1 - state.current].name} ha ${FIRST_HAND[1]} carte e ${START_ORO[1]} oro. ${terrains.length ? `Sulla plancia ${terrains.length === 1 ? 'un Borgo' : `${terrains.length} Borghi`}: ${terrains.map((t) => TERRAINS[t].name).join(', ')}.` : 'Nessun Borgo sulla plancia.'}`);
   return state;
 }
 
@@ -1445,7 +1455,7 @@ function playSpecial(state, id) {
   if (data.permanent) {
     player.table.push(card);
     state.t.permSwords += data.swords || 0;
-    log(state, `${player.name} mette a tavola ${data.name} (${data.shields} ${data.shields === 1 ? 'scudo' : 'scudi'}).`);
+    log(state, `${player.name} mette a tavola ${data.name}.`);
   } else {
     player.played.push(card);
     log(state, `${player.name} gioca ${data.name}.`);
@@ -1634,6 +1644,8 @@ function effectTargets(state) {
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
     case 'BORGO': return cells.filter(({ cell, i }) => !isLake(i) && !cell.stack.length).map(({ i }) => i);
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
+    // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
+    case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -1669,7 +1681,8 @@ function startEffect(state, item) {
     case 'PESCA': drawN(n); return false;
     case 'ORO': gainOro(n); return false;
     case 'JOLLY': t.conv[n] += 1; log(state, `In questo turno 1 icona ${TERRAINS[n].name} vale come Jolly.`); return false;
-    case 'WIN_TRIS': case 'WIN_TRIS7': case 'WIN_CONN4': case 'WIN_CORNERS': case 'WIN_SAME3':
+    // parseEffect toglie la cifra finale: WIN_CONN4 e WIN_SAME3 arrivano qui come WIN_CONN e WIN_SAME.
+    case 'WIN_TRIS': case 'WIN_CONN': case 'WIN_CORNERS': case 'WIN_SAME': case 'WIN_LAKES': case 'WIN_FOUR': case 'WIN_TOWERS': case 'WIN_GOLD':
       if (!t.winMods.includes(item.code)) t.winMods.push(item.code);
       log(state, `${player.name} può vincere a fine turno anche con: ${WIN_TEXT[item.code].toLowerCase()}.`);
       return false;
@@ -1797,9 +1810,11 @@ function chooseTarget(state, target) {
       board[target].stack.push(board[e.from].stack.pop());
       log(state, `${player.name} sposta il disco di ${rival(state).name} da ${coordOf(e.from)} a ${coordOf(target)}.`);
       break;
-    case 'BORGO': case 'BORGO_TOP':
+    case 'BORGO': case 'BORGO_TOP': case 'BORGO_ANY': {
+      const under = topOf(board[target]);
       board[target].stack.push(NEUTRAL);
-      log(state, `${player.name} mette un Borgo ${e.kind === 'BORGO' ? 'su' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+      log(state, `${player.name} mette un Borgo ${under === null ? 'su' : under === state.current ? 'sopra un suo disco in' : 'sopra il disco di ' + rival(state).name + ' in'} ${coordOf(target)}.`);
+    }
       break;
     case 'RINFORZA': {
       const n = Math.min(e.n, reserveLeft(board, state.current));
@@ -2588,7 +2603,7 @@ function toCSV(records) {
 }
 
 /** Una partita automa contro automa fino alla fine. */
-function simulateGame(size = 5, random = Math.random, borghi = 0) {
+function simulateGame(size = 5, random = Math.random, borghi = 2) {
   const state = newGame(random, 'hotseat', null, size, { borghi });
   let guard = 0;
   while (state.winner === null && guard < 400) { useBoard(state); playAutoTurn(state); guard += 1; }
@@ -2602,7 +2617,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 17 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 20 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2819,6 +2834,7 @@ function renderActions() {
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
+      BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
@@ -2894,7 +2910,7 @@ function renderScore() {
     const owners = state.players.map((p, i) => (ownedWinCodes(p).includes(code) ? i : null)).filter((i) => i !== null);
     const card = Object.values(CARDS).find((c) => c.supply && c.effects.includes(code));
     return `<li><span class="aid-slots">${[0, 1].map((i) => `<span class="aid-slot">${owners.includes(i) ? discSvg(i, 'mini') : ''}</span>`).join('')}</span><span><strong>${esc(card.name)} · ${WIN_TEXT[code]}</strong><em>${WIN_LONG[code]}</em></span></li>`;
-  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale solo nel turno in cui la giochi; la Reggia solo se a fine turno hai almeno 7 oro.</li>';
+  }).join('') + '<li class="aid-note">Il disco indica chi ha comprato la carta. Vale da quando la gioca dalla mano: resta a tavola e conta a fine di ogni suo turno.</li>';
   $('#log').innerHTML = state.log.slice(0, 10).map((entry) => `<li>${entry}</li>`).join('');
 }
 function render() {
@@ -3088,7 +3104,7 @@ function showMenu(id) {
   for (const step of document.querySelectorAll('.menu-step')) step.classList.toggle('hidden', step.id !== id);
 }
 const pickedSize = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value || 5);
-const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 0);
+const pickedBorghi = (name) => Number(document.querySelector(`input[name="${name}"]:checked`)?.value ?? 2);
 
 document.addEventListener('click', (event) => {
   if (!$('#setupModal').classList.contains('hidden')) return;
@@ -3482,7 +3498,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.19 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.28 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
