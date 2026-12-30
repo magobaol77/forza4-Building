@@ -58,8 +58,13 @@ export function cardFace(key, { costLabel = null } = {}) {
   const text = data.text && !(data.swords && !data.effects.length && !data.permanent) ? data.text : '';
   // Effetti con un numero: solo numero e icona («2» + lingotto). Gli altri: icona e testo.
   const nums = data.effects.length ? data.effects.map(numericFx) : [null];
-  const effects = text && nums.every(Boolean) ? `${data.permanent ? '<span class="tc-line">Ogni tuo turno</span>' : ''}<span class="tc-fxrow" title="${data.text}">${nums.map(([kind, n]) => `<span class="tc-fxn">${n}${pic(kind)}</span>`).join('')}</span>`
-    : text ? `<span class="tc-line">${fxCode ? fxIcon(fxCode) : ''}${text}</span>` : '';
+  // «Pesca 1 carta per ogni collina»: le icone prendono il posto delle parole.
+  const each = data.effects.length === 1 && data.effects[0].match(/^(DRAW|ORO|SABOTA)_(MOUNT|HILL|FOREST|FIELD)$/);
+  const land = each && { MOUNT: 1, HILL: 2, FOREST: 3, FIELD: 4 }[each[2]];
+  const iconText = each ? `<span class="tc-fxrow each" title="${data.text}"><span class="tc-fxn">1${pic(each[1] === 'DRAW' ? 'PESCA' : each[1])}</span><span class="tc-per">per ogni</span>${tile(land, TERRAINS[land].name)}</span>`
+    : data.effects[0] === 'WIN_GOLD' ? `<span class="tc-line" title="${data.text}">${fxIcon('WIN_GOLD')}${text.replace(/10 ori\.?/, `<b class="tc-inl">10${pic('ORO')}</b>`)}</span>` : '';
+  const effects = iconText || (text && nums.every(Boolean) ? `${data.permanent ? '<span class="tc-line">Ogni tuo turno</span>' : ''}<span class="tc-fxrow" title="${data.text}">${nums.map(([kind, n]) => `<span class="tc-fxn">${n}${pic(kind)}</span>`).join('')}</span>`
+    : text ? `<span class="tc-line">${fxCode ? fxIcon(fxCode) : ''}${text}</span>` : '');
   const bottom = (data.bottom || []).map((code) => `<span class="tc-bfx" title="${EFFECTS[code]?.text || ''}">${fxIcon(code)}${EFFECTS[code]?.name || code}</span>`).join('');
   const coinDiscs = Array.from({ length: data.coins }, () => '<span class="tc-coin ic-moneta"></span>').join('');
   const coins = coinDiscs || bottom ? `${coinDiscs}${bottom}` : `<span class="tc-nocoin">${data.permanent ? 'resta a tavola' : 'nessuna moneta'}</span>`;

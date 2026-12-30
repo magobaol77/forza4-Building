@@ -283,3 +283,9 @@ body{background:
 .tc-line .ic{margin-right:.25em}
 .tc-coin{border:0;border-radius:0;box-shadow:none;background-color:transparent;background-size:contain;background-repeat:no-repeat;background-position:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .coin-pill .ic,.stats-table .ic,.rules-content .ic,.pinline .ic{width:1.35em;height:1.35em;vertical-align:-.3em}
+.tc-fxrow.each{gap:.45em}
+.tc-per{font-weight:700;font-size:1.05em}
+.tc-fxrow.each .tc-tile{width:2.3em;height:2.3em}
+.tc-fxrow.each .tc-tile svg{width:1.6em;height:1.6em}
+.tc-inl{white-space:nowrap}
+.tc-inl .ic{margin:0 0 0 .1em}
