@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.30.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.31.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -413,7 +413,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 3,
-  "cost": 2,
+  "cost": 3,
   "supply": 2,
   "effects": [
    "PLACE_ANY"
@@ -421,7 +421,7 @@ export const MARKET_CARDS = {
   "permanent": false,
   "shields": 0,
   "text": "In questo turno puoi effettuare 2 piazzamenti ma salti il check vittoria.",
-  "value": 3.51
+  "value": 4.25
  },
  "m27": {
   "name": "Biblioteca",
@@ -561,7 +561,7 @@ export const MARKET_CARDS = {
   },
   "swords": 0,
   "coins": 2,
-  "cost": 2,
+  "cost": 3,
   "supply": 3,
   "effects": [],
   "permanent": false,
@@ -608,7 +608,7 @@ export const MARKET_CARDS = {
   "swords": 0,
   "coins": 3,
   "cost": 5,
-  "supply": 1,
+  "supply": 2,
   "effects": [
    "BORGO_ANY"
   ],
