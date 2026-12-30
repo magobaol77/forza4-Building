@@ -23,9 +23,13 @@ const FX_ICONS = {
   SCUDO: 'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z',
   RENDITA: 'M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9zM12 8v8M8 12h8',
 };
-const FX_PREFIX = [['DRAW_', 'PESCA'], ['ORO_', 'ORO'], ['GUERRA', 'GUERRA'], ['SPADE', 'GUERRA'], ['WIN_', 'WIN'], ['PLACE_', 'PLACE'], ['SABOTA', 'SABOTA'], ['MANO', 'MANO'], ['JOLLY', 'JOLLY'], ['LAGO', 'LAGO']];
+const FX_PREFIX = [['ABBATTI', 'ABBATTI'], ['SPOSTA', 'SPOSTA'], ['DRAW_', 'PESCA'], ['ORO_', 'ORO'], ['GUERRA', 'GUERRA'], ['SPADE', 'GUERRA'], ['WIN_', 'WIN'], ['PLACE_', 'PLACE'], ['SABOTA', 'SABOTA'], ['MANO', 'MANO'], ['JOLLY', 'JOLLY'], ['LAGO', 'LAGO']];
 const fxKind = (code) => (FX_PREFIX.find(([p]) => code.startsWith(p)) || [null, code.replace(/\d+$/, '')])[1];
-const fxIcon = (code) => `<svg class="fx" viewBox="0 0 24 24" aria-hidden="true"><path d="${FX_ICONS[fxKind(code)] || FX_ICONS.PESCA}"/></svg>`;
+// Icone disegnate: Pesca, Scarta, Elimina, Oro, Moneta, Sabota. Gli altri effetti restano a tratto.
+const PIC = { PESCA: ['pesca', 'Pesca'], SCARTA: ['scarta', 'Scarta'], ELIMINA: ['elimina', 'Elimina'], ORO: ['oro', 'Oro'], SABOTA: ['sabota', 'Sabota'], MONETA: ['moneta', 'Moneta'] };
+export const pic = (kind) => `<span class="ic ic-${PIC[kind][0]}" role="img" aria-label="${PIC[kind][1]}" title="${PIC[kind][1]}"></span>`;
+const numericFx = (code) => { const m = code.match(/^(PESCA|SCARTA|ELIMINA|ORO|SABOTA)(\d)$/); return m ? [m[1], Number(m[2])] : null; };
+const fxIcon = (code) => PIC[fxKind(code)] ? pic(fxKind(code)) : (FX_ICONS[fxKind(code)] ? `<svg class="fx" viewBox="0 0 24 24" aria-hidden="true"><path d="${FX_ICONS[fxKind(code)]}"/></svg>` : '');
 
 // ---------- Faccia della carta: costo, nome e icone, illustrazione, effetto, monete
 const ICON_PATHS = {
@@ -52,9 +56,12 @@ export function cardFace(key, { costLabel = null } = {}) {
   const art = data.type === 'Sabotatore' ? 'X' : groups.length ? groups[0][0] : 'S';
   const fxCode = data.effects[0] || (data.swords && !groups.length ? 'SPADE' : null);
   const text = data.text && !(data.swords && !data.effects.length && !data.permanent) ? data.text : '';
-  const effects = text ? `<span class="tc-line">${fxCode ? fxIcon(fxCode) : ''}${text}</span>` : '';
+  // Effetti con un numero: solo numero e icona («2» + lingotto). Gli altri: icona e testo.
+  const nums = data.effects.length ? data.effects.map(numericFx) : [null];
+  const effects = text && nums.every(Boolean) ? `${data.permanent ? '<span class="tc-line">Ogni tuo turno</span>' : ''}<span class="tc-fxrow" title="${data.text}">${nums.map(([kind, n]) => `<span class="tc-fxn">${n}${pic(kind)}</span>`).join('')}</span>`
+    : text ? `<span class="tc-line">${fxCode ? fxIcon(fxCode) : ''}${text}</span>` : '';
   const bottom = (data.bottom || []).map((code) => `<span class="tc-bfx" title="${EFFECTS[code]?.text || ''}">${fxIcon(code)}${EFFECTS[code]?.name || code}</span>`).join('');
-  const coinDiscs = Array.from({ length: data.coins }, () => '<span class="tc-coin"></span>').join('');
+  const coinDiscs = Array.from({ length: data.coins }, () => '<span class="tc-coin ic-moneta"></span>').join('');
   const coins = coinDiscs || bottom ? `${coinDiscs}${bottom}` : `<span class="tc-nocoin">${data.permanent ? 'resta a tavola' : 'nessuna moneta'}</span>`;
   const portraitName = data.name.replace(/\+/g, '').trim();
   return `<span class="tc-inner">
