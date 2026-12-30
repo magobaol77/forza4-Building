@@ -34,10 +34,14 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   }
   const faces = (d) => d.map((k) => JSON.stringify(CARDS[k])).sort();
   assert.deepEqual(faces(STARTER_DECKS[0]), faces(STARTER_DECKS[1]));
-  // Mazzo v1.24: 5 Garzoni, 1 icona per terreno, 1 Jolly (Esploratore); 7 monete in tutto.
+  // Mazzo v1.29: 1 icona per terreno e 1 Jolly con 1 moneta, 3 Garzoni, 2 Nullafacenti senza nulla; 8 monete.
   assert.ok(STARTER_DECKS[0].some((k) => CARDS[k].icons.J && !CARDS[k].effects.length && CARDS[k].type === 'Icone'));
-  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Garzone').length, 5);
-  assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 7);
+  assert.equal(STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Garzone').length, 3);
+  const idle = STARTER_DECKS[0].filter((k) => CARDS[k].name === 'Nullafacente');
+  assert.equal(idle.length, 2);
+  assert.ok(idle.every((k) => !CARDS[k].coins && !Object.keys(CARDS[k].icons).length && !CARDS[k].effects.length));
+  assert.ok(E.MARKET_KEYS.every((k) => !['Ambulante', 'Mercante', 'Capomastro'].includes(CARDS[k].name)));
+  assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 8);
   // Mazzo v1.28: le quattro carte Vittoria sono nel mercato, permanenti.
   const wins = E.MARKET_KEYS.filter((k) => CARDS[k].effects.some((e) => e.startsWith('WIN_')));
   assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadelle 8', 'Torri di confine 8', 'Trono 10', 'Zecca 9']);
@@ -102,10 +106,10 @@ test('tris con 7 oro: vale solo con almeno 7 oro a fine turno', () => {
 test('carte nuove: tuttofare, Esattore, effetto lago, icone Lago', () => {
   const g = fresh();
   put(g, 6, 0); put(g, 8, 1);
-  playSpecial(g, give(g, keyFx('RINFORZA2'))[0]);
+  playSpecial(g, give(g, keyFx('RINFORZA1'))[0]);
   assert.deepEqual(effectTargets(g), [6]);
   chooseTarget(g, 6);
-  assert.deepEqual(g.board[6].stack, [0, 0, 0]);
+  assert.deepEqual(g.board[6].stack, [0, 0]);
   playSpecial(g, give(g, keyFx('SPOSTA_OPP'))[0]);
   chooseTarget(g, 8);
   assert.ok(effectTargets(g).includes(7));

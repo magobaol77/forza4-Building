@@ -130,6 +130,7 @@ const SHEET = {
   Cambiavalute: ['S', 2, 'nero', true, 'basco', '#3a2a18', '#4a3a6a', false, 'bilancia', 'monete'],
   Mercante: ['S', 0, 'castano', true, 'tesa', '#7a3b2e', '#a4554a', false, 'borsa', 'nessuno'],
   Garzone: ['S', 1, 'castano', false, 'berretto', '#8a6a4a', '#c9b48a', false, 'sacco', 'nessuno'],
+  Nullafacente: ['S', 0, 'rosso', true, 'paglia', '#d8b978', '#9aa08c', false, 'nessuno', 'nessuno'],
   "Cercatore d'oro": ['S', 1, 'grigio', true, 'tesa', '#6b5a3a', '#8a6a3a', false, 'pala', 'monete'],
   Esploratore: ['J', 1, 'rosso', true, 'piuma', '#5a6b3a', '#7a5a3a', false, 'bastone', 'monete'],
   Pescatore: [0, 1, 'castano', true, 'tesa', '#4a6a7a', '#6b8a9a', false, 'laccio', 'barca'],
