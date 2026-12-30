@@ -44,7 +44,7 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 8);
   // Mazzo v1.28: le quattro carte Vittoria sono nel mercato, permanenti.
   const wins = E.MARKET_KEYS.filter((k) => CARDS[k].effects.some((e) => e.startsWith('WIN_')));
-  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadelle 8', 'Torri di confine 8', 'Trono 10', 'Zecca 9']);
+  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadella 8', 'Palazzo reale 10', 'Torri di confine 7', 'Zecca 9']);
   assert.ok(wins.every((k) => CARDS[k].permanent));
 });
 
@@ -374,7 +374,7 @@ test('carte Vittoria: si comprano negli scarti, giocate dalla mano restano a tav
   for (const i of [5, 6, 7]) put(h, i, 0);
   toPurchase(h); finishPurchase(h); endTurn(h);
   assert.equal(h.winner, 0);
-  assert.match(h.endReason, /Trono/);
+  assert.match(h.endReason, /Palazzo reale/);
 });
 
 test('Zecca: vince solo con almeno 10 oro a fine turno', () => {
@@ -387,7 +387,7 @@ test('Zecca: vince solo con almeno 10 oro a fine turno', () => {
   }
 });
 
-test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
+test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadella', () => {
   const g = fresh();
   for (const i of [2, 11, 12]) put(g, i, 0);
   assert.equal(winningShape(g.board, 0), null);
@@ -401,5 +401,36 @@ test('nuove condizioni di vittoria: laghi, Quattro Terre, Cittadelle', () => {
   put(k, 0, 0, 0, 0); put(k, 6, 1, 0, 0); put(k, 20, 0, 0);
   assert.equal(winningShape(k.board, 0, ['WIN_TOWERS']), null);
   put(k, 20, 0, 0, 0);
-  assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadelle/);
+  assert.match(winningShape(k.board, 0, ['WIN_TOWERS']).reason, /Cittadella/);
+});
+
+test('Convento: a ogni turno si può eliminare 1 carta, o saltare', () => {
+  const g = fresh();
+  const convento = E.MARKET_KEYS.find((k) => CARDS[k].name === 'Convento');
+  assert.ok(CARDS[convento].permanent && CARDS[convento].cost === 5);
+  playSpecial(g, give(g, convento, icon(1, 1))[0]);
+  assert.equal(g.phase, 'effect');
+  chooseTarget(g, effectTargets(g)[0]);
+  assert.equal(g.players[0].trashed.length, 1);
+  assert.equal(g.phase, 'actions');
+  toPurchase(g); finishPurchase(g); endTurn(g);
+  g.phase = 'end'; endTurn(g);
+  assert.equal(g.current, 0);
+  assert.equal(g.effect.kind, 'ELIMINA');
+  E.skipEffect(g);
+  assert.equal(g.phase, 'actions');
+});
+
+test('Incendiario: un edificio avversario va negli scarti del proprietario; senza edifici non fa nulla', () => {
+  const g = fresh();
+  const palazzo = { id: nextId++, key: keyFx('WIN_TRIS') };
+  g.players[1].table.push(palazzo);
+  playSpecial(g, give(g, keyFx('SMONTA'))[0]);
+  assert.deepEqual(effectTargets(g), [palazzo.id]);
+  chooseTarget(g, palazzo.id);
+  assert.equal(g.players[1].table.length, 0);
+  assert.ok(g.players[1].discard.includes(palazzo));
+  const h = fresh();
+  playSpecial(h, give(h, keyFx('SMONTA'))[0]);
+  assert.equal(h.phase, 'actions');
 });

@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.31.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.32.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -344,28 +344,12 @@ export const MARKET_CARDS = {
   "value": 3.13
  },
  "m22": {
-  "name": "Frate elemosiniere",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [
-   "ELIMINA2"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Elimina 2.",
-  "value": 4.0
- },
- "m23": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
@@ -373,9 +357,9 @@ export const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli almeno 3 angoli.",
-  "value": 11.25
+  "value": 9.75
  },
- "m24": {
+ "m23": {
   "name": "Brigante",
   "type": "Speciale",
   "icons": {},
@@ -391,7 +375,7 @@ export const MARKET_CARDS = {
   "text": "Sabota 1 per ogni montagna che controlli",
   "value": 3.25
  },
- "m25": {
+ "m24": {
   "name": "Oste",
   "type": "Speciale",
   "icons": {},
@@ -407,7 +391,7 @@ export const MARKET_CARDS = {
   "text": "Pesca 1 carta per ogni collina che controlli",
   "value": 4.51
  },
- "m26": {
+ "m25": {
   "name": "Colono",
   "type": "Speciale",
   "icons": {},
@@ -423,7 +407,7 @@ export const MARKET_CARDS = {
   "text": "In questo turno puoi effettuare 2 piazzamenti ma salti il check vittoria.",
   "value": 4.25
  },
- "m27": {
+ "m26": {
   "name": "Biblioteca",
   "type": "Speciale",
   "icons": {},
@@ -439,7 +423,7 @@ export const MARKET_CARDS = {
   "text": "Permanente. Ogni tuo turno: Pesca 1.",
   "value": 10.5
  },
- "m28": {
+ "m27": {
   "name": "Tesoreria",
   "type": "Speciale",
   "icons": {},
@@ -455,7 +439,7 @@ export const MARKET_CARDS = {
   "text": "Permanente. Ogni tuo turno: Oro 1.",
   "value": 5.25
  },
- "m29": {
+ "m28": {
   "name": "Rigattiere",
   "type": "Speciale",
   "icons": {},
@@ -472,7 +456,7 @@ export const MARKET_CARDS = {
   "text": "Oro 1. Elimina 1.",
   "value": 3.5
  },
- "m30": {
+ "m29": {
   "name": "Usuraio",
   "type": "Speciale",
   "icons": {},
@@ -489,7 +473,7 @@ export const MARKET_CARDS = {
   "text": "Oro 1. Sabota 1.",
   "value": 4.26
  },
- "m31": {
+ "m30": {
   "name": "Sobillatore",
   "type": "Speciale",
   "icons": {},
@@ -505,7 +489,7 @@ export const MARKET_CARDS = {
   "text": "rimuovi 1 disco in cima a 1 pila",
   "value": 8.02
  },
- "m32": {
+ "m31": {
   "name": "Mulattiere",
   "type": "Speciale",
   "icons": {},
@@ -521,7 +505,7 @@ export const MARKET_CARDS = {
   "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
   "value": 4.0
  },
- "m33": {
+ "m32": {
   "name": "Esattore",
   "type": "Speciale",
   "icons": {},
@@ -537,7 +521,7 @@ export const MARKET_CARDS = {
   "text": "sposta 1 disco avversario in un teritorio adiacente",
   "value": 7.02
  },
- "m34": {
+ "m33": {
   "name": "Muratore",
   "type": "Speciale",
   "icons": {},
@@ -553,7 +537,7 @@ export const MARKET_CARDS = {
   "text": "Metti 1 disco in un territorio che controlli",
   "value": 5.51
  },
- "m35": {
+ "m34": {
   "name": "Pescatore",
   "type": "Icone",
   "icons": {
@@ -569,7 +553,7 @@ export const MARKET_CARDS = {
   "text": "",
   "value": 3.67
  },
- "m36": {
+ "m35": {
   "name": "Mercante di legname",
   "type": "Speciale",
   "icons": {},
@@ -585,7 +569,7 @@ export const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni foresta che controlli",
   "value": 3.34
  },
- "m37": {
+ "m36": {
   "name": "Fattore",
   "type": "Speciale",
   "icons": {},
@@ -601,7 +585,7 @@ export const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni campo che controlli",
   "value": 4.72
  },
- "m38": {
+ "m37": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
@@ -617,7 +601,7 @@ export const MARKET_CARDS = {
   "text": "Metti 1 Borgo dove vuoi (non su un lago)",
   "value": 7.01
  },
- "m39": {
+ "m38": {
   "name": "Predone",
   "type": "Speciale",
   "icons": {},
@@ -633,7 +617,7 @@ export const MARKET_CARDS = {
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
   "value": 5.51
  },
- "m40": {
+ "m39": {
   "name": "Contrabbandiere",
   "type": "Speciale",
   "icons": {},
@@ -650,7 +634,7 @@ export const MARKET_CARDS = {
   "text": "Scarta 2. Sabota 1.",
   "value": 4.51
  },
- "m41": {
+ "m40": {
   "name": "Robivecchi",
   "type": "Speciale",
   "icons": {},
@@ -667,8 +651,8 @@ export const MARKET_CARDS = {
   "text": "Elimina 1. Scarta 1.",
   "value": 3.13
  },
- "m42": {
-  "name": "Cittadelle",
+ "m41": {
+  "name": "Cittadella",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -683,7 +667,7 @@ export const MARKET_CARDS = {
   "text": "Permanente. Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
   "value": 11.25
  },
- "m43": {
+ "m42": {
   "name": "Zecca",
   "type": "Speciale",
   "icons": {},
@@ -699,8 +683,8 @@ export const MARKET_CARDS = {
   "text": "Permanente. Vinci se a fine turno hai almeno 10 ori.",
   "value": 12.75
  },
- "m44": {
-  "name": "Trono",
+ "m43": {
+  "name": "Palazzo reale",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -714,6 +698,38 @@ export const MARKET_CARDS = {
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai un tris.",
   "value": 14.25
+ },
+ "m44": {
+  "name": "Convento",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 5,
+  "supply": 1,
+  "effects": [
+   "ELIMINA1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Elimina 1.",
+  "value": 7.88
+ },
+ "m45": {
+  "name": "Incendiario",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 3,
+  "cost": 3,
+  "supply": 2,
+  "effects": [
+   "SMONTA"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Metti 1 permanente avversario nei suoi scarti",
+  "value": 4.25
  }
 };
 export const STARTER_CARDS = {
@@ -1064,9 +1080,6 @@ export const EFFECTS = {
  "ORO3": {
   "name": "Oro 3"
  },
- "ELIMINA2": {
-  "name": "Elimina 2"
- },
  "WIN_CORNERS": {
   "name": "Vittoria"
  },
@@ -1117,5 +1130,8 @@ export const EFFECTS = {
  },
  "WIN_TRIS": {
   "name": "Vittoria"
+ },
+ "SMONTA": {
+  "name": "Incendia"
  }
 };
