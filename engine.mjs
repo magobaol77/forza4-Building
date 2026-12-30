@@ -148,7 +148,7 @@ export function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
   if (mods.includes('GOLD_OK')) return { shape: [], reason: '10 oro (Zecca)' };
-  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Trono)' }; }
+  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Palazzo reale)' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
   if (mods.includes('WIN_SAME3')) {
@@ -164,7 +164,7 @@ export function winningShape(board, p, mods = []) {
   }
   if (mods.includes('WIN_TOWERS')) {
     const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
-    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadelle)' };
+    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadella)' };
   }
   if (reserveLeft(board, p) === 0) return { shape: [], reason: 'dischi finiti' };
   return null;
@@ -230,7 +230,7 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 23, mode, nextId: 1, secret: 0,
+    version: 24, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -474,6 +474,8 @@ export function effectTargets(state) {
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
     // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
     case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Incendiario (mazzo v1.32): un permanente a tavola dell'avversario.
+    case 'SMONTA': return rival(state).table.map((item) => item.id);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -580,6 +582,14 @@ export function chooseTarget(state, target) {
       player.discard = player.discard.filter((item) => item.id !== target);
       if (CARDS[card.key].type === 'Sabotatore') state.junkPile += 1; else player.trashed.push(card);
       log(state, `${player.name} elimina ${CARDS[card.key].name} dal mazzo.`);
+      break;
+    }
+    case 'SMONTA': {
+      const other = rival(state);
+      const card = other.table.find((item) => item.id === target);
+      other.table = other.table.filter((item) => item !== card);
+      other.discard.push(card);
+      log(state, `${player.name} incendia ${CARDS[card.key].name}: va negli scarti di ${other.name}.`);
       break;
     }
     case 'SCARTA': {

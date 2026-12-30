@@ -140,6 +140,10 @@ function resolveEffect(state) {
     if (!pick || (total <= 9 && cardWorth(pick.key) > 0) || cardWorth(pick.key) > 1.6) return skipEffect(state);
     return chooseTarget(state, pick.id);
   }
+  if (e.kind === 'SMONTA') {
+    const worth = (c) => CARDS[c.key].cost + (CARDS[c.key].effects.some((x) => x.startsWith('WIN_')) ? 10 : 0);
+    return chooseTarget(state, state.players[1 - p].table.reduce((x, y) => (worth(y) > worth(x) ? y : x)).id);
+  }
   if (e.kind === 'SCARTA') {
     // Scarta dalla mano la carta peggiore, se vale poco; altrimenti salta.
     const pick = player.hand.filter((item) => targets.includes(item.id)).sort((a, b) => cardWorth(a.key) - cardWorth(b.key))[0];
@@ -190,6 +194,7 @@ function specialGain(state, item) {
   if (kinds.includes('DRAW_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.5 - 0.7;
   if (kinds.includes('ORO_FOREST')) return count((i) => terrainAt(i) === 3) * 1.5 - 0.7;
   if (kinds.includes('ORO_FIELD')) return count((i) => terrainAt(i) === 4) * 1.5 - 0.7;
+  if (kinds.includes('SMONTA')) return state.players[1 - p].table.length ? 2.5 : -1;
   if (kinds.includes('SCARTA')) return 0.5;
   if (kinds.includes('SABOTA_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.6 - 0.7;
   if (kinds.includes('DRAW_EDGE')) return count(isEdge) * 1.5 - 0.7;

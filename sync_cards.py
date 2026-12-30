@@ -1,4 +1,4 @@
-"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.29, giro di regole 1.3).
+"""Genera cards-data.mjs dal file Excel di progetto (formato mazzo v1.32, giro di regole 1.3).
 
 Uso: python sync_cards.py [percorso del file Excel]
 Senza argomento cerca il «Mazzo di prova v*.xlsx» più recente nella cartella superiore.
@@ -30,6 +30,7 @@ book = openpyxl.load_workbook(source, data_only=True)
 
 # Testo dell'effetto speciale → codice del motore (si cerca la prima frase che compare nel testo).
 SPECIAL = [
+    ('permanente avversario', 'SMONTA'),
     ('borgo dove vuoi', 'BORGO_ANY'), ('borgo su un territorio vuoto', 'BORGO'), ('borgo sopra', 'BORGO_TOP'),
     ('che ne ha uno solo', 'ABBATTI_SOLO'), ('senza nessun disco sopra', 'ABBATTI_SOLO'),
     ('scarta 1 carta', 'SCARTA1'), ('scarta 2 carte', 'SCARTA2'),
@@ -63,7 +64,7 @@ SPECIAL = [
     ('ottieni 1 oro', 'ORO1'),  # dopo «oro per ogni …», che hanno la precedenza
 ]
 NUMERIC = [('Pesca', 'PESCA'), ('Oro', 'ORO'), ('Elimina', 'ELIMINA'), ('Scarta', 'SCARTA'), ('Sabota', 'SABOTA'), ('Sabota in cima', 'SABOTA_TOP')]
-NAMES = {'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
+NAMES = {'SMONTA': 'Incendia', 'DRAW_HILL': 'Pesca', 'DRAW_EDGE': 'Pesca', 'DRAW_LAKE': 'Pesca', 'LAGO_ICONS': 'Lago', 'SPOSTA_OPP': 'Sposta',
          'RINFORZA1': 'Rinforza 1', 'RINFORZA2': 'Rinforza 2', 'RINFORZA3': 'Rinforza 3', 'WIN_TRIS7': 'Vittoria', 'DRAW_MOUNT': 'Pesca', 'ORO_HILL': 'Oro', 'ORO_FOREST': 'Oro', 'ORO_FIELD': 'Oro', 'SABOTA_MOUNT': 'Sabota', 'SCARTA1': 'Scarta', 'ABBATTI_SOLO': 'Abbatti', 'SCARTA2': 'Scarta', 'BORGO': 'Borgo', 'BORGO_TOP': 'Borgo', 'BORGO_ANY': 'Borgo',
          'SCRUTA': 'Scruta', 'LAGO': 'Pescatore', 'SCAMBIA': 'Scambia', 'SPOSTA': 'Sposta', 'RIBALTA': 'Ribalta',
          'ABBATTI': 'Abbatti', 'WIN_TRIS': 'Vittoria', 'WIN_CORNERS': 'Vittoria', 'WIN_CONN4': 'Vittoria', 'WIN_SAME3': 'Vittoria', 'WIN_LAKES': 'Vittoria', 'WIN_GOLD': 'Vittoria', 'WIN_FOUR': 'Vittoria', 'WIN_TOWERS': 'Vittoria',

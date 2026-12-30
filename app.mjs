@@ -12,7 +12,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 23 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 24 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -92,7 +92,7 @@ function deployPreview(index) {
   try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
 function renderBoard() {
-  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA'].includes(state.effect?.kind);
+  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA', 'SMONTA'].includes(state.effect?.kind);
   const targets = state.phase === 'effect' && !isLocked() && !cardEffect ? effectTargets(state) : [];
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
@@ -234,6 +234,7 @@ function renderActions() {
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
       SCARTA: `Scegli una carta da scartare: dalla mano (ne peschi un’altra) o dal mercato (si riempie). Ancora ${e.n - e.done}.`,
+      SMONTA: 'Scegli un permanente dell’avversario: va nei suoi scarti.',
       SCRUTA: 'Scegli la carta da prendere in mano; le altre tornano in cima al mazzo.',
     };
     summary.innerHTML = `<strong>${e.name}</strong> (${e.source}). ${prompts[e.kind] || ''}`;
@@ -242,6 +243,8 @@ function renderActions() {
       const p = player();
       const slot = (id, key, where) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(key)}" data-choice="${id}" data-zoom-key="${key}" title="${esc(CARDS[key].name)}">${cardFace(key)}</button><span class="choice-where">${where}</span></span>`;
       extra.innerHTML = `<div class="choice-row">${p.hand.map((item) => slot(item.id, item.key, 'mano')).join('')}${state.market.map((key, i) => slot(-(i + 1), key, 'mercato')).join('')}</div>`;
+    } else if (e.kind === 'SMONTA') {
+      extra.innerHTML = `<div class="choice-row">${state.players[1 - state.current].table.map((item) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(item.key)}" data-choice="${item.id}" data-zoom-key="${item.key}" title="${esc(CARDS[item.key].name)}">${cardFace(item.key)}</button><span class="choice-where">a tavola</span></span>`).join('')}</div>`;
     } else if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
       const p = player();
       const pool = e.kind === 'SCRUTA' ? e.cards : [...p.hand, ...p.discard];
@@ -280,6 +283,7 @@ function permSummary(p) {
   if (draw) parts.push(`+${draw} ${draw === 1 ? 'carta' : 'carte'} a turno`);
   const oro = p.table.filter((c) => CARDS[c.key].effects.some((e) => e.startsWith('ORO'))).length;
   if (oro) parts.push(`+${oro} oro a turno`);
+  if (p.table.some((c) => CARDS[c.key].effects.some((e) => e.startsWith('ELIMINA')))) parts.push('elimina 1 carta a turno');
   const wins = tableWinCodes(p).map((c) => WIN_TEXT[c].toLowerCase());
   if (wins.length) parts.push(`vince anche con: ${wins.join(', ')}`);
   return parts.join(' · ');
@@ -888,7 +892,7 @@ function renderDeckData() {
     <h4>Carte per costo</h4>${table(['Costo', 'Carte diverse', 'Copie', 'Con icone', 'Speciali', 'Permanenti'], costs.map((k) => { const l = market.filter((c) => c.cost === k); return [k, l.length, sum(l), ...['icon', 'spec', 'perm'].map((t) => sum(l.filter((c) => kindOf(c) === t)) || '–')]; }), ['Totale', market.length, total, ...['icon', 'spec', 'perm'].map((t) => sum(of(t)))])}
     <h4>Icone</h4>${table(['Icona', 'Carte diverse', 'Copie', 'Icone in tutto'], icons.map(([n, l, f]) => [n, l.length, sum(l), sum(l, f)]))}
     <h4>Effetti con un numero</h4>${table(['Effetto', 'Carte diverse', 'Copie', 'Quantità in tutto'], numeric.map(([n, l, f, kind]) => [`${pic(kind)} ${n}`, l.length, sum(l), sum(l, f)]))}
-    <p>Quantità in tutto = copie × numero dell’effetto. Pesca e Oro comprendono Biblioteca e Tesoreria.</p>
+    <p>Quantità in tutto = copie × numero dell’effetto. Pesca, Oro ed Elimina comprendono gli edifici.</p>
     <h4>Effetti speciali</h4><table class="stats-table"><thead><tr><th>Carta</th><th>Effetto</th><th class="num">Costo</th><th class="num">Copie</th></tr></thead><tbody>${others.map((c) => `<tr><td>${c.name}</td><td>${c.text}</td><td class="num">${c.cost}</td><td class="num">${c.supply}</td></tr>`).join('')}</tbody></table>
   </div>`;
 }
@@ -921,7 +925,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.31 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.32 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

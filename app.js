@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.31.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.32.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -345,28 +345,12 @@ const MARKET_CARDS = {
   "value": 3.13
  },
  "m22": {
-  "name": "Frate elemosiniere",
-  "type": "Speciale",
-  "icons": {},
-  "swords": 0,
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
-  "effects": [
-   "ELIMINA2"
-  ],
-  "permanent": false,
-  "shields": 0,
-  "text": "Elimina 2.",
-  "value": 4.0
- },
- "m23": {
   "name": "Torri di confine",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
@@ -374,9 +358,9 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli almeno 3 angoli.",
-  "value": 11.25
+  "value": 9.75
  },
- "m24": {
+ "m23": {
   "name": "Brigante",
   "type": "Speciale",
   "icons": {},
@@ -392,7 +376,7 @@ const MARKET_CARDS = {
   "text": "Sabota 1 per ogni montagna che controlli",
   "value": 3.25
  },
- "m25": {
+ "m24": {
   "name": "Oste",
   "type": "Speciale",
   "icons": {},
@@ -408,7 +392,7 @@ const MARKET_CARDS = {
   "text": "Pesca 1 carta per ogni collina che controlli",
   "value": 4.51
  },
- "m26": {
+ "m25": {
   "name": "Colono",
   "type": "Speciale",
   "icons": {},
@@ -424,7 +408,7 @@ const MARKET_CARDS = {
   "text": "In questo turno puoi effettuare 2 piazzamenti ma salti il check vittoria.",
   "value": 4.25
  },
- "m27": {
+ "m26": {
   "name": "Biblioteca",
   "type": "Speciale",
   "icons": {},
@@ -440,7 +424,7 @@ const MARKET_CARDS = {
   "text": "Permanente. Ogni tuo turno: Pesca 1.",
   "value": 10.5
  },
- "m28": {
+ "m27": {
   "name": "Tesoreria",
   "type": "Speciale",
   "icons": {},
@@ -456,7 +440,7 @@ const MARKET_CARDS = {
   "text": "Permanente. Ogni tuo turno: Oro 1.",
   "value": 5.25
  },
- "m29": {
+ "m28": {
   "name": "Rigattiere",
   "type": "Speciale",
   "icons": {},
@@ -473,7 +457,7 @@ const MARKET_CARDS = {
   "text": "Oro 1. Elimina 1.",
   "value": 3.5
  },
- "m30": {
+ "m29": {
   "name": "Usuraio",
   "type": "Speciale",
   "icons": {},
@@ -490,7 +474,7 @@ const MARKET_CARDS = {
   "text": "Oro 1. Sabota 1.",
   "value": 4.26
  },
- "m31": {
+ "m30": {
   "name": "Sobillatore",
   "type": "Speciale",
   "icons": {},
@@ -506,7 +490,7 @@ const MARKET_CARDS = {
   "text": "rimuovi 1 disco in cima a 1 pila",
   "value": 8.02
  },
- "m32": {
+ "m31": {
   "name": "Mulattiere",
   "type": "Speciale",
   "icons": {},
@@ -522,7 +506,7 @@ const MARKET_CARDS = {
   "text": "sposta 1 tuo disco in cima a un territorio che controlla in un territorio adiacente senza dischi",
   "value": 4.0
  },
- "m33": {
+ "m32": {
   "name": "Esattore",
   "type": "Speciale",
   "icons": {},
@@ -538,7 +522,7 @@ const MARKET_CARDS = {
   "text": "sposta 1 disco avversario in un teritorio adiacente",
   "value": 7.02
  },
- "m34": {
+ "m33": {
   "name": "Muratore",
   "type": "Speciale",
   "icons": {},
@@ -554,7 +538,7 @@ const MARKET_CARDS = {
   "text": "Metti 1 disco in un territorio che controlli",
   "value": 5.51
  },
- "m35": {
+ "m34": {
   "name": "Pescatore",
   "type": "Icone",
   "icons": {
@@ -570,7 +554,7 @@ const MARKET_CARDS = {
   "text": "",
   "value": 3.67
  },
- "m36": {
+ "m35": {
   "name": "Mercante di legname",
   "type": "Speciale",
   "icons": {},
@@ -586,7 +570,7 @@ const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni foresta che controlli",
   "value": 3.34
  },
- "m37": {
+ "m36": {
   "name": "Fattore",
   "type": "Speciale",
   "icons": {},
@@ -602,7 +586,7 @@ const MARKET_CARDS = {
   "text": "Ottieni 1 oro per ogni campo che controlli",
   "value": 4.72
  },
- "m38": {
+ "m37": {
   "name": "Tribuno",
   "type": "Speciale",
   "icons": {},
@@ -618,7 +602,7 @@ const MARKET_CARDS = {
   "text": "Metti 1 Borgo dove vuoi (non su un lago)",
   "value": 7.01
  },
- "m39": {
+ "m38": {
   "name": "Predone",
   "type": "Speciale",
   "icons": {},
@@ -634,7 +618,7 @@ const MARKET_CARDS = {
   "text": "Rimuovi il disco da un territorio che ne ha uno solo",
   "value": 5.51
  },
- "m40": {
+ "m39": {
   "name": "Contrabbandiere",
   "type": "Speciale",
   "icons": {},
@@ -651,7 +635,7 @@ const MARKET_CARDS = {
   "text": "Scarta 2. Sabota 1.",
   "value": 4.51
  },
- "m41": {
+ "m40": {
   "name": "Robivecchi",
   "type": "Speciale",
   "icons": {},
@@ -668,8 +652,8 @@ const MARKET_CARDS = {
   "text": "Elimina 1. Scarta 1.",
   "value": 3.13
  },
- "m42": {
-  "name": "Cittadelle",
+ "m41": {
+  "name": "Cittadella",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -684,7 +668,7 @@ const MARKET_CARDS = {
   "text": "Permanente. Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
   "value": 11.25
  },
- "m43": {
+ "m42": {
   "name": "Zecca",
   "type": "Speciale",
   "icons": {},
@@ -700,8 +684,8 @@ const MARKET_CARDS = {
   "text": "Permanente. Vinci se a fine turno hai almeno 10 ori.",
   "value": 12.75
  },
- "m44": {
-  "name": "Trono",
+ "m43": {
+  "name": "Palazzo reale",
   "type": "Speciale",
   "icons": {},
   "swords": 0,
@@ -715,6 +699,38 @@ const MARKET_CARDS = {
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai un tris.",
   "value": 14.25
+ },
+ "m44": {
+  "name": "Convento",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 0,
+  "cost": 5,
+  "supply": 1,
+  "effects": [
+   "ELIMINA1"
+  ],
+  "permanent": true,
+  "shields": 0,
+  "text": "Permanente. Ogni tuo turno: Elimina 1.",
+  "value": 7.88
+ },
+ "m45": {
+  "name": "Incendiario",
+  "type": "Speciale",
+  "icons": {},
+  "swords": 0,
+  "coins": 3,
+  "cost": 3,
+  "supply": 2,
+  "effects": [
+   "SMONTA"
+  ],
+  "permanent": false,
+  "shields": 0,
+  "text": "Metti 1 permanente avversario nei suoi scarti",
+  "value": 4.25
  }
 };
 const STARTER_CARDS = {
@@ -1065,9 +1081,6 @@ const EFFECTS = {
  "ORO3": {
   "name": "Oro 3"
  },
- "ELIMINA2": {
-  "name": "Elimina 2"
- },
  "WIN_CORNERS": {
   "name": "Vittoria"
  },
@@ -1118,6 +1131,9 @@ const EFFECTS = {
  },
  "WIN_TRIS": {
   "name": "Vittoria"
+ },
+ "SMONTA": {
+  "name": "Incendia"
  }
 };
 
@@ -1269,7 +1285,7 @@ function winningShape(board, p, mods = []) {
   const line = fourInRow(board, p);
   if (line) return { shape: line, reason: 'quattro in fila' };
   if (mods.includes('GOLD_OK')) return { shape: [], reason: '10 oro (Zecca)' };
-  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Trono)' }; }
+  if (mods.includes('WIN_TRIS')) { const t = TRIS.find((s) => s.every((i) => topOf(board[i]) === p)); if (t) return { shape: t, reason: 'tris (Palazzo reale)' }; }
   if (mods.includes('WIN_CONN4')) { const g = connected(board, p, 4); if (g) return { shape: g, reason: '4 territori collegati (Mura)' }; }
   if (mods.includes('WIN_CORNERS')) { const c = CORNERS.filter((i) => topOf(board[i]) === p); if (c.length >= 3) return { shape: c, reason: '3 angoli (Torri di confine)' }; }
   if (mods.includes('WIN_SAME3')) {
@@ -1285,7 +1301,7 @@ function winningShape(board, p, mods = []) {
   }
   if (mods.includes('WIN_TOWERS')) {
     const towers = board.map((cell, i) => i).filter((i) => topOf(board[i]) === p && board[i].stack.length >= 3);
-    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadelle)' };
+    if (towers.length >= 3) return { shape: towers, reason: '3 pile da 3 dischi (Cittadella)' };
   }
   if (reserveLeft(board, p) === 0) return { shape: [], reason: 'dischi finiti' };
   return null;
@@ -1351,7 +1367,7 @@ const freshTurn = () => ({
 
 function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 23, mode, nextId: 1, secret: 0,
+    version: 24, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -1595,6 +1611,8 @@ function effectTargets(state) {
     case 'BORGO_TOP': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === 1 - p).map(({ i }) => i);
     // Tribuno (mazzo v1.21): Borgo dove vuoi, su un territorio vuoto o sopra un disco qualsiasi; non sui laghi né sopra un altro Borgo.
     case 'BORGO_ANY': return cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Incendiario (mazzo v1.32): un permanente a tavola dell'avversario.
+    case 'SMONTA': return rival(state).table.map((item) => item.id);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
     case 'SPOSTA_OPP':
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
@@ -1701,6 +1719,14 @@ function chooseTarget(state, target) {
       player.discard = player.discard.filter((item) => item.id !== target);
       if (CARDS[card.key].type === 'Sabotatore') state.junkPile += 1; else player.trashed.push(card);
       log(state, `${player.name} elimina ${CARDS[card.key].name} dal mazzo.`);
+      break;
+    }
+    case 'SMONTA': {
+      const other = rival(state);
+      const card = other.table.find((item) => item.id === target);
+      other.table = other.table.filter((item) => item !== card);
+      other.discard.push(card);
+      log(state, `${player.name} incendia ${CARDS[card.key].name}: va negli scarti di ${other.name}.`);
       break;
     }
     case 'SCARTA': {
@@ -2051,6 +2077,10 @@ function resolveEffect(state) {
     if (!pick || (total <= 9 && cardWorth(pick.key) > 0) || cardWorth(pick.key) > 1.6) return skipEffect(state);
     return chooseTarget(state, pick.id);
   }
+  if (e.kind === 'SMONTA') {
+    const worth = (c) => CARDS[c.key].cost + (CARDS[c.key].effects.some((x) => x.startsWith('WIN_')) ? 10 : 0);
+    return chooseTarget(state, state.players[1 - p].table.reduce((x, y) => (worth(y) > worth(x) ? y : x)).id);
+  }
   if (e.kind === 'SCARTA') {
     // Scarta dalla mano la carta peggiore, se vale poco; altrimenti salta.
     const pick = player.hand.filter((item) => targets.includes(item.id)).sort((a, b) => cardWorth(a.key) - cardWorth(b.key))[0];
@@ -2101,6 +2131,7 @@ function specialGain(state, item) {
   if (kinds.includes('DRAW_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.5 - 0.7;
   if (kinds.includes('ORO_FOREST')) return count((i) => terrainAt(i) === 3) * 1.5 - 0.7;
   if (kinds.includes('ORO_FIELD')) return count((i) => terrainAt(i) === 4) * 1.5 - 0.7;
+  if (kinds.includes('SMONTA')) return state.players[1 - p].table.length ? 2.5 : -1;
   if (kinds.includes('SCARTA')) return 0.5;
   if (kinds.includes('SABOTA_MOUNT')) return count((i) => terrainAt(i) === 1) * 1.6 - 0.7;
   if (kinds.includes('DRAW_EDGE')) return count(isEdge) * 1.5 - 0.7;
@@ -2276,6 +2307,7 @@ const BESIDE = {
   gallina: '<g transform="translate(12 118)"><path d="M6 14c4 18 34 20 38-6-10 6-16 2-22 0C18-2 4 2 6 14z" fill="#fbf8f0" stroke="#b39a6a" stroke-width="1.5"/><path d="M8 3c-2-6 3-7 4-3 2-4 6-1 4 2z" fill="#b5482f"/><path d="m5 9-6 2 6 3z" fill="#e3a23a"/><circle cx="11" cy="8" r="1.6" fill="#3a3330"/><path d="M20 27v9M28 27v9" stroke="#e3a23a" stroke-width="2.5"/></g>',
   mulino: '<g><path d="M26 170 32 84h26l6 86z" fill="#f0ead8"/><path d="M29 86c2-18 30-18 32 0z" fill="#9c4a2a"/><path d="M39 170v-20c0-8 12-8 12 0v20z" fill="#7a5230"/><g stroke="#7a5230" stroke-width="3" stroke-linecap="round"><path d="M45 88 18 58M45 88l30-27M45 88l27 30M45 88 15 115"/></g><path d="m18 58 9-6 18 22zM75 61l5 9-24 13zM72 118l-9 6-13-23zM15 115l-5-9 24-12z" fill="#fffdf7" stroke="#c9bfa8" stroke-width="1"/></g>',
   forziere: '<g transform="translate(4 104)"><path d="M4 22c0-20 48-20 48 0z" fill="#8a5a34"/><path d="M4 22h48v24H4z" fill="#7a4a2a"/><path d="M4 22h48" stroke="#e0b44a" stroke-width="4"/><path d="M14 10v36M42 10v36" stroke="#4b3220" stroke-width="3"/><rect x="23" y="18" width="10" height="12" rx="2" fill="#e0b44a"/></g>',
+  incendio: '<g transform="translate(2 84)"><path d="M8 40h46v40H8z" fill="#8a6a4a"/><path d="M2 42 31 16l29 26z" fill="#5a3a2a"/><path d="M12 42c-8-14 6-20 2-34 10 6 12 14 10 20 6-6 6-18 2-28 14 8 20 24 14 34 4-2 6-6 6-12 8 10 6 20 0 24-10 6-26 6-34-4z" fill="#e8742f"/><path d="M22 42c-5-8 4-12 3-20 8 5 12 13 9 20z" fill="#f6d77c"/><path d="M25 80V58h13v22z" fill="#f6a23a"/></g>',
   capanna: '<g transform="translate(2 88)"><path d="M8 34h46v42H8z" fill="#c9974c"/><path d="M8 46h46M8 58h46" stroke="#a2713f" stroke-width="2"/><path d="M2 36 31 8l29 28z" fill="#8a3b2e"/><path d="M25 76V54h13v22z" fill="#4b3220"/></g>',
   nessuno: '',
 };
@@ -2371,6 +2403,7 @@ const SHEET = {
   Banchiere: ['S', 0, 'grigio', true, 'basco', '#7a2e3a', '#2e3a5a', false, 'borsa', 'forziere'],
   Straccivendolo: ['S', 1, 'grigio', false, 'fazzoletto', '#9c6b4a', '#7a7058', false, 'stracci', 'nessuno'],
   'Frate elemosiniere': ['S', 0, 'castano', true, 'tonsura', '', '#7a5636', false, 'ciotola', 'nessuno'],
+  Incendiario: ['S', 1, 'rosso', true, 'fazzoletto', '#4b4a48', '#6b3a2a', false, 'torcia', 'incendio'],
   Colono: ['S', 1, 'biondo', false, 'paglia', '#d8b06a', '#7a8f5a', false, 'zappa', 'capanna'],
   Usuraio: ['S', 0, 'grigio', false, 'tesa', '#2b2118', '#3a3a34', false, 'clessidra', 'monete'],
   Sabotatore: ['X', 0, 'nero', false, 'cappuccio', '#3a3540', '#4a4550', false, 'coltello', 'nessuno'],
@@ -2378,12 +2411,13 @@ const SHEET = {
 
 // ---------- Luoghi e oggetti: carte senza un abitante
 const SCENES = {
-  'Biblioteca': `${BG.S}<path d="M6 40h68v130H6zM126 40h68v130h-68z" fill="#7a5230"/><path d="M11 45h58v125H11zM131 45h58v125h-58z" fill="#4b3220"/><path d="M14 50h6v24h-6z" fill="#8a3b2e"/><path d="M21 47h8v27h-8z" fill="#3a5a8a"/><path d="M30 53h5v21h-5z" fill="#8a3b2e"/><path d="M36 46h8v28h-8z" fill="#6f8a4a"/><path d="M45 51h5v23h-5z" fill="#5a4a7a"/><path d="M51 50h7v24h-7z" fill="#4a6a7a"/><path d="M59 53h6v21h-6z" fill="#6f8a4a"/><path d="M134 54h6v20h-6z" fill="#4a6a7a"/><path d="M141 50h7v24h-7z" fill="#3a5a8a"/><path d="M149 50h6v24h-6z" fill="#6f8a4a"/><path d="M156 53h7v21h-7z" fill="#4a6a7a"/><path d="M164 48h7v26h-7z" fill="#5a4a7a"/><path d="M172 52h6v22h-6z" fill="#3a5a8a"/><path d="M179 50h6v24h-6z" fill="#8a3b2e"/><path d="M10 74h60M130 74h60" stroke="#5a3a22" stroke-width="5"/><path d="M14 92h7v20h-7z" fill="#6f8a4a"/><path d="M22 84h7v28h-7z" fill="#3a5a8a"/><path d="M30 86h8v26h-8z" fill="#5a4a7a"/><path d="M39 86h7v26h-7z" fill="#c9a24f"/><path d="M47 89h6v23h-6z" fill="#6f8a4a"/><path d="M54 92h7v20h-7z" fill="#8a3b2e"/><path d="M134 85h5v27h-5z" fill="#b5794a"/><path d="M140 84h7v28h-7z" fill="#5a4a7a"/><path d="M148 87h8v25h-8z" fill="#3a5a8a"/><path d="M157 91h6v21h-6z" fill="#c9a24f"/><path d="M164 85h6v27h-6z" fill="#6f8a4a"/><path d="M171 87h6v25h-6z" fill="#c9a24f"/><path d="M178 84h7v28h-7z" fill="#3a5a8a"/><path d="M10 112h60M130 112h60" stroke="#5a3a22" stroke-width="5"/><path d="M14 129h7v21h-7z" fill="#4a6a7a"/><path d="M22 127h5v23h-5z" fill="#6f8a4a"/><path d="M28 129h6v21h-6z" fill="#6f8a4a"/><path d="M35 126h6v24h-6z" fill="#c9a24f"/><path d="M42 130h5v20h-5z" fill="#6f8a4a"/><path d="M48 126h5v24h-5z" fill="#b5794a"/><path d="M54 130h7v20h-7z" fill="#6f8a4a"/><path d="M134 125h7v25h-7z" fill="#3a5a8a"/><path d="M142 129h8v21h-8z" fill="#6f8a4a"/><path d="M151 123h6v27h-6z" fill="#6f8a4a"/><path d="M158 126h6v24h-6z" fill="#c9a24f"/><path d="M165 125h6v25h-6z" fill="#5a4a7a"/><path d="M172 125h5v25h-5z" fill="#8a3b2e"/><path d="M178 128h7v22h-7z" fill="#6f8a4a"/><path d="M10 150h60M130 150h60" stroke="#5a3a22" stroke-width="5"/><path d="M82 118V66c0-26 36-26 36 0v52z" fill="#bfe0ee" stroke="#8a7a94" stroke-width="4"/><path d="M100 47v71M82 82h36" stroke="#8a7a94" stroke-width="3"/><path d="M80 118h40l6 52H74z" fill="#8a5a34"/><path d="M100 112c-8-7-18-7-26-3v-14c8-4 18-4 26 3 8-7 18-7 26-3v14c-8-4-18-4-26 3z" fill="#fbf2dc" stroke="#b39a6a" stroke-width="1.5"/><path d="M100 98v14" stroke="#b39a6a" stroke-width="1.5"/>`,
-  'Tesoreria': `<rect width="200" height="170" fill="#8a8494"/><path d="M0 60h200M0 90h200M0 120h200M40 32v28M110 32v28M170 32v28M20 60v30M80 60v30M150 60v30" stroke="#7a7486" stroke-width="2.5"/><path d="M40 170V84c0-60 120-60 120 0v86z" fill="#5a5466"/><path d="M56 78c0-30 88-30 88 0z" fill="#8a5a34"/><path d="M56 78c0-30 88-30 88 0" stroke="#e0b44a" stroke-width="4" fill="none"/><g fill="#f2cf6e" stroke="#8a6418" stroke-width="1"><circle cx="72" cy="88" r="8"/><circle cx="88" cy="83" r="9"/><circle cx="105" cy="81" r="9"/><circle cx="121" cy="84" r="9"/><circle cx="134" cy="89" r="7"/><circle cx="98" cy="91" r="8"/><circle cx="114" cy="92" r="8"/><circle cx="80" cy="94" r="7"/></g><path d="M54 94h92v46H54z" fill="#7a4a2a"/><path d="M54 97h92" stroke="#e0b44a" stroke-width="6"/><path d="M70 94v46M130 94v46" stroke="#4b3220" stroke-width="5"/><rect x="92" y="94" width="16" height="17" rx="3" fill="#e0b44a"/><circle cx="100" cy="102" r="3" fill="#4b3220"/><ellipse cx="34" cy="150" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="34" cy="144" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="34" cy="138" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="34" cy="132" rx="15" ry="5" fill="#f2cf6e" stroke="#8a6418" stroke-width="1"/><ellipse cx="168" cy="150" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="168" cy="144" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="168" cy="138" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="168" cy="132" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="168" cy="126" rx="15" ry="5" fill="#f2cf6e" stroke="#8a6418" stroke-width="1"/>`,
+  'Convento': `${BG[2]}<ellipse cx="22" cy="86" rx="9" ry="30" fill="#5f8a45"/><path d="M22 106v24" stroke="#7a5230" stroke-width="4"/><ellipse cx="182" cy="92" rx="9" ry="30" fill="#5f8a45"/><path d="M182 112v24" stroke="#7a5230" stroke-width="4"/><path d="M122 56h30v114h-30z" fill="#e3d3b4"/><path d="M116 58l21-24 21 24z" fill="#a24a34"/><path d="M130 88v-15.0c0-9.1 14-9.1 14 0v15.0z" fill="#6b4a2f"/><path d="M137 72c5 0 6 5 7 10h-14c1-5 2-10 7-10z" fill="#e0b44a"/><path d="M44 86h80v84h-80z" fill="#f0e4ca"/><path d="M36 90 84 52l48 38z" fill="#b5573c"/><circle cx="84" cy="78" r="8" fill="#5a7a9a" stroke="#c9b48a" stroke-width="3"/><path d="M84 70v16M76 78h16" stroke="#c9b48a" stroke-width="1.5"/><path d="M74 170v-64.0c0-13.0 20-13.0 20 0v64.0z" fill="#7a4a2a"/><path d="M54 124v-18.5c0-7.2 11-7.2 11 0v18.5z" fill="#5a7a9a"/><path d="M103 124v-18.5c0-7.2 11-7.2 11 0v18.5z" fill="#5a7a9a"/><path d="M152 104h30v66h-30z" fill="#e3d3b4"/><path d="M157 170v-50.0c0-13.0 20-13.0 20 0v50.0z" fill="#8a6a4a"/>`,
+  'Biblioteca': `${BG.S}<path d="M34 74h132v96h-132z" fill="#d8c3a0"/><path d="M24 76 100 36l76 40z" fill="#8a3b2e"/><path d="M24 76h152" stroke="#6b2a22" stroke-width="5"/><circle cx="100" cy="60" r="12" fill="#efe6d2"/><path d="M100 65c-4-3-8-3-10-2v-8c4-2 7-1 10 1 3-2 6-3 10-1v8c-2-1-6-1-10 2z" fill="#3a5a8a"/><path d="M100 56v9" stroke="#fff" stroke-width="1"/><path d="M44 120v-23.0c0-14.3 22-14.3 22 0v23.0z" fill="#4b3220"/><path d="M47 94h3v9h-3z" fill="#b5482f"/><path d="M51 92h3v11h-3z" fill="#c9a24f"/><path d="M55 95h3v8h-3z" fill="#5a7a9a"/><path d="M59 93h3v10h-3z" fill="#6f9a4a"/><path d="M47 108h3v10h-3z" fill="#b5482f"/><path d="M51 110h3v8h-3z" fill="#c9a24f"/><path d="M55 107h3v11h-3z" fill="#5a7a9a"/><path d="M59 109h3v9h-3z" fill="#6f9a4a"/><path d="M45 104h20" stroke="#8a5a34" stroke-width="2"/><path d="M134 120v-23.0c0-14.3 22-14.3 22 0v23.0z" fill="#4b3220"/><path d="M137 94h3v9h-3z" fill="#b5482f"/><path d="M141 92h3v11h-3z" fill="#c9a24f"/><path d="M145 95h3v8h-3z" fill="#5a7a9a"/><path d="M149 93h3v10h-3z" fill="#6f9a4a"/><path d="M137 108h3v10h-3z" fill="#b5482f"/><path d="M141 110h3v8h-3z" fill="#c9a24f"/><path d="M145 107h3v11h-3z" fill="#5a7a9a"/><path d="M149 109h3v9h-3z" fill="#6f9a4a"/><path d="M135 104h20" stroke="#8a5a34" stroke-width="2"/><path d="M86 170v-68.0c0-18.2 28-18.2 28 0v68.0z" fill="#7a4a2a"/><path d="M100 82v88" stroke="#4b3220" stroke-width="2"/><circle cx="95" cy="124" r="2" fill="#e0b44a"/><circle cx="105" cy="124" r="2" fill="#e0b44a"/>`,
+  'Tesoreria': `${BG.S}<path d="M30 70h140v100h-140z" fill="#a9a3b0"/><path d="M22 72 100 34l78 38z" fill="#8a8494"/><path d="M20 72h160" stroke="#6f687a" stroke-width="6"/><circle cx="100" cy="57" r="11" fill="#f2cf6e" stroke="#8a6418" stroke-width="2"/><circle cx="100" cy="57" r="6.8" fill="none" stroke="#c9974c" stroke-width="1.5"/><path d="M38 76h12v94h-12z" fill="#cfc9d6"/><path d="M35 74h18v5h-18z" fill="#8a8494"/><path d="M60 76h12v94h-12z" fill="#cfc9d6"/><path d="M57 74h18v5h-18z" fill="#8a8494"/><path d="M128 76h12v94h-12z" fill="#cfc9d6"/><path d="M125 74h18v5h-18z" fill="#8a8494"/><path d="M150 76h12v94h-12z" fill="#cfc9d6"/><path d="M147 74h18v5h-18z" fill="#8a8494"/><path d="M80 170v-70.0c0-26.0 40-26.0 40 0v70.0z" fill="#5a5466"/><path d="M85 170v-70.0c0-19.5 30-19.5 30 0v70.0z" fill="#7a4a2a"/><path d="M85 104h30M85 118h30" stroke="#4b4a48" stroke-width="4"/><circle cx="100" cy="111" r="7" fill="#e0b44a" stroke="#8a6418" stroke-width="1.5"/><path d="M100 109v5" stroke="#4b3220" stroke-width="2.5" stroke-linecap="round"/>`,
   'Torri di confine': `${BG[2]}<path d="M56 106h92v64H56z" fill="#b9b0a0"/><path d="M56 98h12v10H56zM78 98h12v10H78zM100 98h12v10h-12zM122 98h12v10h-12z" fill="#a49a8a"/><path d="M88 170v-32c0-16 26-16 26 0v32z" fill="#5a3a22"/><path d="M28 70h34v100h-34z" fill="#c8bfae"/><path d="M25 70h40v9h-40zM25.0 61h8.0v10h-8.0zM41.0 61h8.0v10h-8.0zM57.0 61h8.0v10h-8.0z" fill="#a49a8a"/><path d="M41.0 100c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M45.0 64V38" stroke="#7a5230" stroke-width="3"/><path d="M45.0 38l20 7-20 7z" fill="#b5482f"/><path d="M138 70h34v100h-34z" fill="#c8bfae"/><path d="M135 70h40v9h-40zM135.0 61h8.0v10h-8.0zM151.0 61h8.0v10h-8.0zM167.0 61h8.0v10h-8.0z" fill="#a49a8a"/><path d="M151.0 100c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M155.0 64V38" stroke="#7a5230" stroke-width="3"/><path d="M155.0 38l20 7-20 7z" fill="#3a5a8a"/>`,
-  'Cittadelle': `${BG[1]}<path d="M0 170v-44h200v44z" fill="#a8c385"/><path d="M14 94h38v76h-38z" fill="#c8bfae"/><path d="M11 94h44v9h-44zM11.0 85h8.8v10h-8.8zM28.6 85h8.8v10h-8.8zM46.2 85h8.8v10h-8.8z" fill="#a49a8a"/><path d="M29.0 124c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M33.0 88V62" stroke="#7a5230" stroke-width="3"/><path d="M33.0 62l20 7-20 7z" fill="#b5482f"/><path d="M148 94h38v76h-38z" fill="#c8bfae"/><path d="M145 94h44v9h-44zM145.0 85h8.8v10h-8.8zM162.6 85h8.8v10h-8.8zM180.2 85h8.8v10h-8.8z" fill="#a49a8a"/><path d="M163.0 124c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M167.0 88V62" stroke="#7a5230" stroke-width="3"/><path d="M167.0 62l20 7-20 7z" fill="#b5482f"/><path d="M62 100h76v70H62z" fill="#b9b0a0"/><path d="M82 68h36v102h-36z" fill="#d6cebd"/><path d="M79 68h42v9h-42zM79.0 59h8.4v10h-8.4zM95.8 59h8.4v10h-8.4zM112.6 59h8.4v10h-8.4z" fill="#b0a695"/><path d="M96.0 98c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M100.0 62V36" stroke="#7a5230" stroke-width="3"/><path d="M100.0 36l20 7-20 7z" fill="#b5482f"/><path d="M59 96h10v10H59zM131 96h10v10h-10z" fill="#a49a8a"/>`,
-  'Zecca': `${BG.S}<path d="M58 40h84v14H58z" fill="#7a5230"/><path d="M64 54h10v80H64zM126 54h10v80h-10z" fill="#8a5a34"/><path d="M94 36h12v50H94z" fill="#8d96a0"/><path d="M94 44l12 5M94 54l12 5M94 64l12 5" stroke="#5f6770" stroke-width="2.5"/><path d="M62 38h76" stroke="#4b4a48" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="38" r="7" fill="#4b4a48"/><circle cx="138" cy="38" r="7" fill="#4b4a48"/><path d="M84 84h32v12H84z" fill="#4b4a48"/><circle cx="100" cy="106" r="11" fill="#f2cf6e" stroke="#8a6418" stroke-width="2"/><path d="m100 99 2 5 5 .4-4 3.4 1.300 5-4.300-2.700-4.300 2.700 1.300-5-4-3.400 5-.4z" fill="#c9974c"/><path d="M50 118h100v52H50z" fill="#6b4a2f"/><path d="M46 118h108" stroke="#4b3220" stroke-width="6" stroke-linecap="round"/><ellipse cx="30" cy="132" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="30" cy="126" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="30" cy="120" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="30" cy="114" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="30" cy="108" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="30" cy="102" rx="15" ry="5" fill="#f2cf6e" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="132" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="126" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="120" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="114" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="108" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="102" rx="15" ry="5" fill="#d9a43a" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="96" rx="15" ry="5" fill="#e8bd55" stroke="#8a6418" stroke-width="1"/><ellipse cx="172" cy="90" rx="15" ry="5" fill="#f2cf6e" stroke="#8a6418" stroke-width="1"/>`,
-  'Trono': `<rect width="200" height="170" fill="#e9dfee"/><path d="M0 32h52c0 50-14 90-52 104zM200 32h-52c0 50 14 90 52 104z" fill="#8a2e3a"/><path d="M14 32c0 44-4 76-14 92M34 32c0 42-8 72-24 94M186 32c0 44 4 76 14 92M166 32c0 42 8 72 24 94" stroke="#6b2230" stroke-width="3" fill="none"/><path d="M0 170v-32h200v32z" fill="#c9bcdf"/><path d="M36 138h128v12H36zM22 150h156v20H22z" fill="#b5a6cf"/><path d="M70 126V66c0-30 60-30 60 0v60z" fill="#e0b44a"/><path d="M78 122V70c0-20 44-20 44 0v52z" fill="#b5404e"/><path d="M84 52 80 36l11 7 9-12 9 12 11-7-4 16z" fill="#f2cf6e" stroke="#8a6418" stroke-width="1.5"/><circle cx="100" cy="46" r="3" fill="#b5404e"/><g fill="#8a2e3a"><circle cx="90" cy="78" r="2"/><circle cx="110" cy="78" r="2"/><circle cx="100" cy="88" r="2"/></g><path d="M66 108h68v14H66z" fill="#cc5562"/><path d="M58 98h14v40H58zM128 98h14v40h-14z" fill="#c9974c"/><circle cx="65" cy="96" r="8" fill="#f2cf6e"/><circle cx="135" cy="96" r="8" fill="#f2cf6e"/>`,
+  'Cittadella': `${BG[1]}<path d="M0 170v-44h200v44z" fill="#a8c385"/><path d="M14 94h38v76h-38z" fill="#c8bfae"/><path d="M11 94h44v9h-44zM11.0 85h8.8v10h-8.8zM28.6 85h8.8v10h-8.8zM46.2 85h8.8v10h-8.8z" fill="#a49a8a"/><path d="M29.0 124c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M33.0 88V62" stroke="#7a5230" stroke-width="3"/><path d="M33.0 62l20 7-20 7z" fill="#b5482f"/><path d="M148 94h38v76h-38z" fill="#c8bfae"/><path d="M145 94h44v9h-44zM145.0 85h8.8v10h-8.8zM162.6 85h8.8v10h-8.8zM180.2 85h8.8v10h-8.8z" fill="#a49a8a"/><path d="M163.0 124c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M167.0 88V62" stroke="#7a5230" stroke-width="3"/><path d="M167.0 62l20 7-20 7z" fill="#b5482f"/><path d="M62 100h76v70H62z" fill="#b9b0a0"/><path d="M82 68h36v102h-36z" fill="#d6cebd"/><path d="M79 68h42v9h-42zM79.0 59h8.4v10h-8.4zM95.8 59h8.4v10h-8.4zM112.6 59h8.4v10h-8.4z" fill="#b0a695"/><path d="M96.0 98c0-7 8-7 8 0v12h-8z" fill="#4b4a48"/><path d="M100.0 62V36" stroke="#7a5230" stroke-width="3"/><path d="M100.0 36l20 7-20 7z" fill="#b5482f"/><path d="M59 96h10v10H59zM131 96h10v10h-10z" fill="#a49a8a"/>`,
+  'Zecca': `${BG.S}<path d="M138 40h16v40h-16z" fill="#8a4a34"/><path d="M135 38h22v6h-22z" fill="#6b3626"/><path d="M146 36c-7-7 6-10-1-18M156 34c-6-6 6-9 0-14" stroke="#a9a3b0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 80h130v90h-130z" fill="#b5694a"/><path d="M50 92h14M78 98h14M124 92h14M146 104h14M48 112h12M128 116h14" stroke="#9a5338" stroke-width="3"/><path d="M28 84 60 54h86l32 30z" fill="#5f6770"/><path d="M48 122v-17.0c0-16.9 26-16.9 26 0v17.0z" fill="#f6a23a"/><path d="M134 122v-17.0c0-16.9 26-16.9 26 0v17.0z" fill="#f6a23a"/><path d="M61 88v34M48 106h26M147 88v34M134 106h26" stroke="#4b3220" stroke-width="2.5"/><path d="M90 170v-57.0c0-19.5 30-19.5 30 0v57.0z" fill="#4b3220"/><path d="M105 62v8" stroke="#4b4a48" stroke-width="3"/><circle cx="105" cy="82" r="13" fill="#f2cf6e" stroke="#8a6418" stroke-width="2"/><circle cx="105" cy="82" r="8.1" fill="none" stroke="#c9974c" stroke-width="1.5"/>`,
+  'Palazzo reale': `${BG.S}<g transform="translate(14 22) scale(.86)"><path d="M0 128h200v42h-200z" fill="#a8c385"/><path d="M18 84h164v86h-164z" fill="#efe0c2"/><path d="M14 80h172v7h-172z" fill="#c9a24f"/><path d="M66 64h68v106h-68z" fill="#f6ead0"/><path d="M62 60h76v7h-76z" fill="#c9a24f"/><path d="M72 60c0-34 56-34 56 0z" fill="#3a6a8a"/><path d="M86 60c0-26 6-30 14-34 8 4 14 8 14 34" stroke="#2e566f" stroke-width="2" fill="none"/><path d="M90 32l-3-11 7 5 6-8 6 8 7-5-3 11z" fill="#f2cf6e" stroke="#8a6418" stroke-width="1.2"/><path d="M12 84 28 58l16 26zM156 84l16-26 16 26z" fill="#3a6a8a"/><path d="M28 58V42M172 58V42" stroke="#7a5230" stroke-width="2.5"/><path d="M28 42l14 5-14 5zM172 42l14 5-14 5z" fill="#b5404e"/><path d="M24 114v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M43 114v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M146 114v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M165 114v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M74 89v-12.0c0-6.5 10-6.5 10 0v12.0z" fill="#5a7a9a"/><path d="M116 89v-12.0c0-6.5 10-6.5 10 0v12.0z" fill="#5a7a9a"/><path d="M88 170v-74.0c0-15.6 24-15.6 24 0v74.0z" fill="#8a2e3a"/><path d="M100 78v92" stroke="#6b2230" stroke-width="2"/><path d="M24 142v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M43 142v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M146 142v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/><path d="M165 142v-14.5c0-7.2 11-7.2 11 0v14.5z" fill="#5a7a9a"/></g><path d="M0 160h200v10H0z" fill="#a8c385"/>`,
 };
 
 function figure([, skinI, hair, beard, hat, hatColor, cloth, apron, prop]) {
@@ -2621,7 +2655,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 23 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 24 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2701,7 +2735,7 @@ function deployPreview(index) {
   try { return deployBudget(state, [...selected], index).icons >= placeCost(state.board, index); } catch { return false; }
 }
 function renderBoard() {
-  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA'].includes(state.effect?.kind);
+  const cardEffect = ['ELIMINA', 'SCRUTA', 'SCARTA', 'SMONTA'].includes(state.effect?.kind);
   const targets = state.phase === 'effect' && !isLocked() && !cardEffect ? effectTargets(state) : [];
   const attackable = currentAttackTargets();
   const pickedFrom = state.effect?.from;
@@ -2843,6 +2877,7 @@ function renderActions() {
       SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
       SCARTA: `Scegli una carta da scartare: dalla mano (ne peschi un’altra) o dal mercato (si riempie). Ancora ${e.n - e.done}.`,
+      SMONTA: 'Scegli un permanente dell’avversario: va nei suoi scarti.',
       SCRUTA: 'Scegli la carta da prendere in mano; le altre tornano in cima al mazzo.',
     };
     summary.innerHTML = `<strong>${e.name}</strong> (${e.source}). ${prompts[e.kind] || ''}`;
@@ -2851,6 +2886,8 @@ function renderActions() {
       const p = player();
       const slot = (id, key, where) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(key)}" data-choice="${id}" data-zoom-key="${key}" title="${esc(CARDS[key].name)}">${cardFace(key)}</button><span class="choice-where">${where}</span></span>`;
       extra.innerHTML = `<div class="choice-row">${p.hand.map((item) => slot(item.id, item.key, 'mano')).join('')}${state.market.map((key, i) => slot(-(i + 1), key, 'mercato')).join('')}</div>`;
+    } else if (e.kind === 'SMONTA') {
+      extra.innerHTML = `<div class="choice-row">${state.players[1 - state.current].table.map((item) => `<span class="choice-slot"><button type="button" class="tcard choice-mini f${frameOf(item.key)}" data-choice="${item.id}" data-zoom-key="${item.key}" title="${esc(CARDS[item.key].name)}">${cardFace(item.key)}</button><span class="choice-where">a tavola</span></span>`).join('')}</div>`;
     } else if (['ELIMINA', 'SCRUTA'].includes(e.kind)) {
       const p = player();
       const pool = e.kind === 'SCRUTA' ? e.cards : [...p.hand, ...p.discard];
@@ -2889,6 +2926,7 @@ function permSummary(p) {
   if (draw) parts.push(`+${draw} ${draw === 1 ? 'carta' : 'carte'} a turno`);
   const oro = p.table.filter((c) => CARDS[c.key].effects.some((e) => e.startsWith('ORO'))).length;
   if (oro) parts.push(`+${oro} oro a turno`);
+  if (p.table.some((c) => CARDS[c.key].effects.some((e) => e.startsWith('ELIMINA')))) parts.push('elimina 1 carta a turno');
   const wins = tableWinCodes(p).map((c) => WIN_TEXT[c].toLowerCase());
   if (wins.length) parts.push(`vince anche con: ${wins.join(', ')}`);
   return parts.join(' · ');
@@ -3497,7 +3535,7 @@ function renderDeckData() {
     <h4>Carte per costo</h4>${table(['Costo', 'Carte diverse', 'Copie', 'Con icone', 'Speciali', 'Permanenti'], costs.map((k) => { const l = market.filter((c) => c.cost === k); return [k, l.length, sum(l), ...['icon', 'spec', 'perm'].map((t) => sum(l.filter((c) => kindOf(c) === t)) || '–')]; }), ['Totale', market.length, total, ...['icon', 'spec', 'perm'].map((t) => sum(of(t)))])}
     <h4>Icone</h4>${table(['Icona', 'Carte diverse', 'Copie', 'Icone in tutto'], icons.map(([n, l, f]) => [n, l.length, sum(l), sum(l, f)]))}
     <h4>Effetti con un numero</h4>${table(['Effetto', 'Carte diverse', 'Copie', 'Quantità in tutto'], numeric.map(([n, l, f, kind]) => [`${pic(kind)} ${n}`, l.length, sum(l), sum(l, f)]))}
-    <p>Quantità in tutto = copie × numero dell’effetto. Pesca e Oro comprendono Biblioteca e Tesoreria.</p>
+    <p>Quantità in tutto = copie × numero dell’effetto. Pesca, Oro ed Elimina comprendono gli edifici.</p>
     <h4>Effetti speciali</h4><table class="stats-table"><thead><tr><th>Carta</th><th>Effetto</th><th class="num">Costo</th><th class="num">Copie</th></tr></thead><tbody>${others.map((c) => `<tr><td>${c.name}</td><td>${c.text}</td><td class="num">${c.cost}</td><td class="num">${c.supply}</td></tr>`).join('')}</tbody></table>
   </div>`;
 }
@@ -3530,7 +3568,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.31 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.32 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
