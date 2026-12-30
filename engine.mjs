@@ -230,7 +230,7 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 24, mode, nextId: 1, secret: 0,
+    version: 25, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -307,9 +307,12 @@ export function deployBudget(state, ids, index) {
   if (cards.some((item) => !item)) throw new Error('Una carta selezionata non è nella mano.');
   if (cards.some((item) => !hasIcons(item.key) || isPermanent(item.key))) throw new Error('Per piazzare usa solo carte con icone terreno.');
   if (!terrain) {
-    // Lago: contano solo le icone Lago.
-    if (cards.some((item) => !CARDS[item.key].icons.L)) throw new Error('Sul lago si piazza solo con le icone Lago.');
-    return { cards, icons: cards.reduce((sum, item) => sum + CARDS[item.key].icons.L, 0), convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 } };
+    // Lago: icone Lago, più i Jolly (che da soli non bastano, come sui terreni).
+    if (cards.some((item) => !CARDS[item.key].icons.L && !CARDS[item.key].icons.J)) throw new Error('Sul lago si piazza solo con le icone Lago, più eventuali Jolly.');
+    const total = (icon) => cards.reduce((sum, item) => sum + (CARDS[item.key].icons[icon] || 0), 0);
+    if (!total('L')) throw new Error('Il Jolly da solo non basta: aggiungi una carta con l’icona Lago.');
+    const jollyUsed = state.t.jolly || 0;
+    return { cards, icons: total('L') + total('J') + jollyUsed, convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 }, jollyUsed };
   }
   const conv = state.t.conv;
   const usable = (key) => {
@@ -377,7 +380,7 @@ export function buildOptions(state) {
   if (state.phase !== 'build' || !b) return [];
   const height = state.board[b.cell].stack.length;
   const cost = placeCost(state.board, b.cell);
-  if (isLake(b.cell)) return [{ kind: 'place', label: height ? 'Copri il disco sul lago' : 'Piazza un disco sul lago', cost: `${cost} ${cost === 1 ? 'icona' : 'icone'} Lago`,
+  if (isLake(b.cell)) return [{ kind: 'place', label: height ? 'Copri il disco sul lago' : 'Piazza un disco sul lago', cost: `${cost} ${cost === 1 ? 'icona' : 'icone'}`,
     enabled: lakeOpenFor(state.board, b.cell, state.current) && b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
   return [{ kind: 'place', label: `Piazza il ${height + 1}° disco`, cost: `${cost} ${cost === 1 ? 'icona' : 'icone'}`,
     enabled: b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
@@ -477,11 +480,14 @@ export function effectTargets(state) {
     // Incendiario (mazzo v1.32): un permanente a tavola dell'avversario.
     case 'SMONTA': return rival(state).table.map((item) => item.id);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
-    case 'SPOSTA_OPP':
-      if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
-      return neighbors(e.from).filter((j) => !isLake(j));
+    // Spostamenti (v0.39): si può finire anche su un lago. Un lago già di chi possiede il disco non si rinforza.
+    case 'SPOSTA_OPP': {
+      const open = (j) => !isLake(j) || lakeOpenFor(board, j, 1 - p);
+      if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some(open)).map(({ i }) => i);
+      return neighbors(e.from).filter(open);
+    }
     case 'SPOSTA': {
-      const free = (j) => !isLake(j) && board[j].stack.length === 0;
+      const free = (j) => board[j].stack.length === 0;
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === p && neighbors(i).some(free)).map(({ i }) => i);
       return neighbors(e.from).filter(free);
     }

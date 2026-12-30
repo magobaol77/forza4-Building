@@ -44,7 +44,7 @@ test('plancia modulare, mazzi iniziali identici, mercato senza carte a 0 copie',
   assert.equal(STARTER_DECKS[0].reduce((sum, k) => sum + CARDS[k].coins, 0), 8);
   // Mazzo v1.28: le quattro carte Vittoria sono nel mercato, permanenti.
   const wins = E.MARKET_KEYS.filter((k) => CARDS[k].effects.some((e) => e.startsWith('WIN_')));
-  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadella 8', 'Palazzo reale 10', 'Torri di confine 7', 'Zecca 9']);
+  assert.deepEqual(wins.map((k) => `${CARDS[k].name} ${CARDS[k].cost}`).sort(), ['Cittadella 7', 'Palazzo reale 8', 'Torri di confine 6', 'Zecca 7']);
   assert.ok(wins.every((k) => CARDS[k].permanent));
 });
 
@@ -56,7 +56,7 @@ test('costo crescente e lago vietato al piazzamento normale', () => {
   assert.throws(() => buildAction(g, 'place'), /non è possibile/);
   finishBuild(g);
   const h = fresh();
-  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /icone Lago/);
+  assert.throws(() => deploy(h, give(h, keyWith((c) => c.icons.J === 2)), 2), /Jolly da solo/);
 });
 
 test('Pescatore: un disco sul lago e niente piazzamento; il lago occupato conta nelle file', () => {
@@ -433,4 +433,36 @@ test('Incendiario: un edificio avversario va negli scarti del proprietario; senz
   const h = fresh();
   playSpecial(h, give(h, keyFx('SMONTA'))[0]);
   assert.equal(h.phase, 'actions');
+});
+
+test('lago: Pescatore più Jolly copre il disco avversario; il Jolly da solo no', () => {
+  const pesc = keyWith((c) => c.icons.L === 1), jolly = keyWith((c) => c.icons.J === 1 && !c.icons.L);
+  const g = fresh();
+  put(g, 2, 1);
+  deploy(g, give(g, pesc, jolly), 2);
+  buildAction(g, 'place');
+  assert.deepEqual(g.board[2].stack, [1, 0]);
+  const h = fresh();
+  assert.throws(() => deploy(h, give(h, jolly), 2), /Jolly da solo/);
+  const k = fresh();
+  assert.throws(() => deploy(k, give(k, pesc, icon(1, 1)), 2), /icone Lago/);
+});
+
+test('Mulattiere ed Esattore spostano anche sul lago', () => {
+  const g = fresh();
+  put(g, 1, 0);
+  playSpecial(g, give(g, keyFx('SPOSTA'))[0]);
+  chooseTarget(g, 1);
+  assert.ok(effectTargets(g).includes(2));
+  chooseTarget(g, 2);
+  assert.deepEqual([g.board[1].stack, g.board[2].stack], [[], [0]]);
+  const h = fresh();
+  put(h, 13, 1); put(h, 12, 1);
+  playSpecial(h, give(h, keyFx('SPOSTA_OPP'))[0]);
+  chooseTarget(h, 13);
+  assert.ok(!effectTargets(h).includes(12)); // lago già dell'avversario
+  h.board[12].stack = [];
+  assert.ok(effectTargets(h).includes(12));
+  chooseTarget(h, 12);
+  assert.deepEqual(h.board[12].stack, [1]);
 });

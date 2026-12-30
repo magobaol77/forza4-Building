@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.32.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.33.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -7,14 +7,14 @@ export const MARKET_CARDS = {
    "1": 2
   },
   "swords": 0,
-  "coins": 0,
+  "coins": 1,
   "cost": 1,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.68
+  "value": 3.17
  },
  "m02": {
   "name": "Capraio",
@@ -349,7 +349,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 7,
+  "cost": 6,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
@@ -357,7 +357,7 @@ export const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli almeno 3 angoli.",
-  "value": 9.75
+  "value": 9
  },
  "m23": {
   "name": "Brigante",
@@ -657,7 +657,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_TOWERS"
@@ -665,7 +665,7 @@ export const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
-  "value": 11.25
+  "value": 10.5
  },
  "m42": {
   "name": "Zecca",
@@ -673,7 +673,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 9,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_GOLD"
@@ -681,7 +681,7 @@ export const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai almeno 10 ori.",
-  "value": 12.75
+  "value": 10.5
  },
  "m43": {
   "name": "Palazzo reale",
@@ -689,7 +689,7 @@ export const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 10,
+  "cost": 8,
   "supply": 1,
   "effects": [
    "WIN_TRIS"
@@ -697,7 +697,7 @@ export const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai un tris.",
-  "value": 14.25
+  "value": 12
  },
  "m44": {
   "name": "Convento",

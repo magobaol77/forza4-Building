@@ -82,7 +82,7 @@ export function planDeploy(state) {
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
       const ic = CARDS[item.key].icons;
-      if (!terrain) return ic.L;
+      if (!terrain) return ic.L || ic.J;
       return ic.J || ic[terrain] || [1, 2, 3, 4].some((t) => t !== terrain && state.t.conv[t] > 0 && ic[t]);
     });
     for (const cards of subsets(usable)) {

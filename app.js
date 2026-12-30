@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.32.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.33.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -8,14 +8,14 @@ const MARKET_CARDS = {
    "1": 2
   },
   "swords": 0,
-  "coins": 0,
+  "coins": 1,
   "cost": 1,
   "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 2.68
+  "value": 3.17
  },
  "m02": {
   "name": "Capraio",
@@ -350,7 +350,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 7,
+  "cost": 6,
   "supply": 1,
   "effects": [
    "WIN_CORNERS"
@@ -358,7 +358,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli almeno 3 angoli.",
-  "value": 9.75
+  "value": 9
  },
  "m23": {
   "name": "Brigante",
@@ -658,7 +658,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 8,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_TOWERS"
@@ -666,7 +666,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno controlli 3 territori con una pila di almeno 3 dischi.",
-  "value": 11.25
+  "value": 10.5
  },
  "m42": {
   "name": "Zecca",
@@ -674,7 +674,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 9,
+  "cost": 7,
   "supply": 1,
   "effects": [
    "WIN_GOLD"
@@ -682,7 +682,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai almeno 10 ori.",
-  "value": 12.75
+  "value": 10.5
  },
  "m43": {
   "name": "Palazzo reale",
@@ -690,7 +690,7 @@ const MARKET_CARDS = {
   "icons": {},
   "swords": 0,
   "coins": 0,
-  "cost": 10,
+  "cost": 8,
   "supply": 1,
   "effects": [
    "WIN_TRIS"
@@ -698,7 +698,7 @@ const MARKET_CARDS = {
   "permanent": true,
   "shields": 0,
   "text": "Permanente. Vinci se a fine turno hai un tris.",
-  "value": 14.25
+  "value": 12
  },
  "m44": {
   "name": "Convento",
@@ -1367,7 +1367,7 @@ const freshTurn = () => ({
 
 function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 24, mode, nextId: 1, secret: 0,
+    version: 25, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -1444,9 +1444,12 @@ function deployBudget(state, ids, index) {
   if (cards.some((item) => !item)) throw new Error('Una carta selezionata non è nella mano.');
   if (cards.some((item) => !hasIcons(item.key) || isPermanent(item.key))) throw new Error('Per piazzare usa solo carte con icone terreno.');
   if (!terrain) {
-    // Lago: contano solo le icone Lago.
-    if (cards.some((item) => !CARDS[item.key].icons.L)) throw new Error('Sul lago si piazza solo con le icone Lago.');
-    return { cards, icons: cards.reduce((sum, item) => sum + CARDS[item.key].icons.L, 0), convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 } };
+    // Lago: icone Lago, più i Jolly (che da soli non bastano, come sui terreni).
+    if (cards.some((item) => !CARDS[item.key].icons.L && !CARDS[item.key].icons.J)) throw new Error('Sul lago si piazza solo con le icone Lago, più eventuali Jolly.');
+    const total = (icon) => cards.reduce((sum, item) => sum + (CARDS[item.key].icons[icon] || 0), 0);
+    if (!total('L')) throw new Error('Il Jolly da solo non basta: aggiungi una carta con l’icona Lago.');
+    const jollyUsed = state.t.jolly || 0;
+    return { cards, icons: total('L') + total('J') + jollyUsed, convUsed: { 1: 0, 2: 0, 3: 0, 4: 0 }, jollyUsed };
   }
   const conv = state.t.conv;
   const usable = (key) => {
@@ -1514,7 +1517,7 @@ function buildOptions(state) {
   if (state.phase !== 'build' || !b) return [];
   const height = state.board[b.cell].stack.length;
   const cost = placeCost(state.board, b.cell);
-  if (isLake(b.cell)) return [{ kind: 'place', label: height ? 'Copri il disco sul lago' : 'Piazza un disco sul lago', cost: `${cost} ${cost === 1 ? 'icona' : 'icone'} Lago`,
+  if (isLake(b.cell)) return [{ kind: 'place', label: height ? 'Copri il disco sul lago' : 'Piazza un disco sul lago', cost: `${cost} ${cost === 1 ? 'icona' : 'icone'}`,
     enabled: lakeOpenFor(state.board, b.cell, state.current) && b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
   return [{ kind: 'place', label: `Piazza il ${height + 1}° disco`, cost: `${cost} ${cost === 1 ? 'icona' : 'icone'}`,
     enabled: b.icons >= cost && reserveLeft(state.board, state.current) > 0 }];
@@ -1614,11 +1617,14 @@ function effectTargets(state) {
     // Incendiario (mazzo v1.32): un permanente a tavola dell'avversario.
     case 'SMONTA': return rival(state).table.map((item) => item.id);
     case 'RINFORZA': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => !isLake(i) && topOf(cell) === p).map(({ i }) => i) : [];
-    case 'SPOSTA_OPP':
-      if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some((j) => !isLake(j))).map(({ i }) => i);
-      return neighbors(e.from).filter((j) => !isLake(j));
+    // Spostamenti (v0.39): si può finire anche su un lago. Un lago già di chi possiede il disco non si rinforza.
+    case 'SPOSTA_OPP': {
+      const open = (j) => !isLake(j) || lakeOpenFor(board, j, 1 - p);
+      if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === 1 - p && neighbors(i).some(open)).map(({ i }) => i);
+      return neighbors(e.from).filter(open);
+    }
     case 'SPOSTA': {
-      const free = (j) => !isLake(j) && board[j].stack.length === 0;
+      const free = (j) => board[j].stack.length === 0;
       if (e.from === undefined) return cells.filter(({ cell, i }) => topOf(cell) === p && neighbors(i).some(free)).map(({ i }) => i);
       return neighbors(e.from).filter(free);
     }
@@ -2019,7 +2025,7 @@ function planDeploy(state) {
     const terrain = terrainAt(index);
     const usable = hand.filter((item) => {
       const ic = CARDS[item.key].icons;
-      if (!terrain) return ic.L;
+      if (!terrain) return ic.L || ic.J;
       return ic.J || ic[terrain] || [1, 2, 3, 4].some((t) => t !== terrain && state.t.conv[t] > 0 && ic[t]);
     });
     for (const cards of subsets(usable)) {
@@ -2655,7 +2661,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 24 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 25 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2765,7 +2771,7 @@ function renderBoard() {
     const status = owner === null ? 'libero' : owner === NEUTRAL ? `Borgo libero, pila di ${cell.stack.length}` : `controllo di ${state.players[owner].name}, pila di ${cell.stack.length}`;
     return `<button type="button" class="${classes}" data-cell="${index}" aria-label="${coordOf(index)}, ${info.name}, ${status}">
       ${terrain ? '' : '<span class="terrain-num">≈</span>'}<span class="terrain-name">${info.name}</span>
-      ${terrain ? '' : '<span class="lake-jolly" title="Sul lago si piazza solo con le icone Lago">icone Lago</span>'}
+      ${terrain ? '' : '<span class="lake-jolly" title="Sul lago si piazza con le icone Lago, più eventuali Jolly">icone Lago</span>'}
       <span class="pieces">${stackMarkup(cell)}</span>
     </button>`;
   }).join('');
@@ -2855,7 +2861,7 @@ function renderActions() {
       ? '<button class="secondary-button" type="button" data-action="cancel-attack">Annulla l’attacco</button>'
       : `${special ? `<button class="primary-button" type="button" data-action="play-special">${isPermanent(special.key) ? 'Metti a tavola' : 'Gioca'} ${CARDS[special.key].name}</button>` : ''}${attackButton}
       <button class="secondary-button" type="button" data-action="to-purchase">Passa agli acquisti</button>
-      <span class="action-hint">Disco = tante icone quanti dischi nella pila dopo averlo messo (1°: 1, 2°: 2…). Lago: servono le icone Lago del Pescatore.</span>`;
+      <span class="action-hint">Disco = tante icone quanti dischi nella pila dopo averlo messo (1°: 1, 2°: 2…). Lago: serve il Pescatore, a cui puoi aggiungere Jolly.</span>`;
   } else if (state.phase === 'build') {
     const b = state.build;
     summary.innerHTML = `Territorio <strong>${coordOf(b.cell)}</strong> (${TERRAINS[terrainAt(b.cell)].name}): <strong>${b.icons}</strong> ${b.icons === 1 ? 'icona' : 'icone'} da spendere.`;
@@ -2866,7 +2872,7 @@ function renderActions() {
     const prompts = {
       LAGO: 'Scegli un lago libero dove mettere il tuo disco.',
       RINFORZA: `Scegli un territorio che controlli: ci metti ${e.n === 1 ? '1 disco' : `${e.n} dischi`} in cima.`,
-      SPOSTA_OPP: e.from === undefined ? 'Scegli una pila con un disco avversario in cima.' : 'Scegli il territorio vicino dove spostarlo (anche sopra altri dischi).',
+      SPOSTA_OPP: e.from === undefined ? 'Scegli una pila con un disco avversario in cima.' : 'Scegli il territorio vicino dove spostarlo (anche sopra altri dischi, o su un lago).',
       SCAMBIA: 'Scegli una pila di almeno 2 dischi: il disco in cima scende in seconda posizione.',
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
       ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
@@ -2874,7 +2880,7 @@ function renderActions() {
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
       BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
       BORGO_TOP: 'Scegli un territorio dell’avversario: metti un Borgo sopra il suo disco.',
-      SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi.',
+      SPOSTA: e.from === undefined ? 'Scegli una pila con un tuo disco in cima.' : 'Scegli un territorio adiacente senza dischi, anche un lago.',
       ELIMINA: `Scegli una carta della mano o degli scarti da togliere dal gioco (ancora ${e.n - e.done}).`,
       SCARTA: `Scegli una carta da scartare: dalla mano (ne peschi un’altra) o dal mercato (si riempie). Ancora ${e.n - e.done}.`,
       SMONTA: 'Scegli un permanente dell’avversario: va nei suoi scarti.',
@@ -3568,7 +3574,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.32 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.33 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });
