@@ -3,7 +3,7 @@ import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, te
   effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
   canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, NEUTRAL, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
-import { cardFace, frameOf, discSvg } from './card-face.mjs';
+import { cardFace, frameOf, discSvg, pic } from './card-face.mjs';
 import { gameRecord, summarize, toCSV, simulateGame, reasonLabel } from './stats.mjs';
 
 const storageKey = 'quattro-terre-prototipo-r17';
@@ -12,7 +12,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 21 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 22 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -137,7 +137,7 @@ function renderTurn() {
   $('#turnPanel').className = `turn-panel ${color === 0 ? 'ochre' : 'indigo'}`;
   const title = !won ? `Turno di ${p.name}${who(state.current)}` : `${state.players[state.winner].name}${who(state.winner)} ha vinto!`;
   const swords = state.t.permSwords && !won ? `<span class="sword-pill" title="Spade dei permanenti in questo turno">⚔ ${state.t.permSwords}</span>` : '';
-  const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">◉ ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">⬢ ${p.oro}</span>`;
+  const coins = `${swords}${['purchase', 'end'].includes(state.phase) || state.coins ? `<span class="coin-pill" title="Monete del turno">${pic('MONETA')} ${state.coins}</span>` : ''}<span class="coin-pill oro" title="Oro: si conserva">${pic('ORO')} ${p.oro}</span>`;
   $('#turnPanel').innerHTML = `<div class="turn-player"><span class="player-dot ${color === 1 ? 'indigo' : ''}"></span>${title}</div><div class="turn-step">${coins}Round ${state.turn} · ${PHASES[state.phase]}</div>`;
   const v = viewer();
   $('#deckInfo').textContent = `${isOnline() ? `Tu sei ${v.name} · ` : ''}${sameStarters() ? 'mazzo iniziale' : `mazzo iniziale ${v.deckSide + 1}`}`;
@@ -298,7 +298,7 @@ const AID_CODES = WIN_CODES.filter((code) => Object.values(CARDS).some((c) => c.
 function renderScore() {
   const attackable = currentAttackTargets();
   $('#score').innerHTML = state.players.map((p, index) => `<div class="score-item"><span class="player-dot ${index ? 'indigo' : ''}"></span><div><div><strong>${controlledCount(state.board, index)}</strong> territori · ${p.name}${who(index)}${sameStarters() ? '' : ` <span class="deck-tag">mazzo ${p.deckSide + 1}</span>`}</div>
-    <span>${discSvg(index, 'mini')} ${reserveLeft(state.board, index)}/${DISCS} dischi in riserva · ⬢ ${p.oro} oro</span>
+    <span>${discSvg(index, 'mini')} ${reserveLeft(state.board, index)}/${DISCS} dischi in riserva · ${pic('ORO')} ${p.oro} oro</span>
     ${p.table.length ? `<span>${p.table.length} ${p.table.length === 1 ? 'permanente' : 'permanenti'} a tavola</span>` : ''}</div></div>`).join('');
   renderTables(attackable);
   $('#aid').innerHTML = AID_CODES.map((code) => {
@@ -878,7 +878,7 @@ function renderDeckData() {
   const costs = [...new Set(market.map((c) => c.cost))].sort((a, b) => a - b);
   const amount = (c, kind) => c.effects.reduce((n, code) => { const m = code.match(/^([A-Z_]+?)(\d)$/); return n + (m && m[1] === kind ? Number(m[2]) : 0); }, 0);
   const numeric = [['Pesca', 'PESCA'], ['Oro', 'ORO'], ['Elimina', 'ELIMINA'], ['Scarta', 'SCARTA'], ['Sabota', 'SABOTA'], ['Sabota in cima', 'SABOTA_TOP']]
-    .map(([name, kind]) => [name, market.filter((c) => amount(c, kind)), (c) => amount(c, kind)]).filter(([, list]) => list.length);
+    .map(([name, kind]) => [name, market.filter((c) => amount(c, kind)), (c) => amount(c, kind), kind.replace('_TOP', '')]).filter(([, list]) => list.length);
   const isNumeric = (c) => c.effects.every((code) => /^(PESCA|ORO|ELIMINA|SCARTA|SABOTA|SABOTA_TOP)\d$/.test(code));
   const others = market.filter((c) => c.effects.length && !isNumeric(c)).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
   const icons = [1, 2, 3, 4, 'J', 'L'].map((t) => [t === 'L' ? 'Lago' : TERRAINS[t].name, market.filter((c) => c.icons[t]), (c) => c.icons[t]]);
@@ -887,7 +887,7 @@ function renderDeckData() {
     <p>Costo medio per copia: <b>${(sum(market, (c) => c.cost) / total).toFixed(2).replace('.', ',')}</b></p>
     <h4>Carte per costo</h4>${table(['Costo', 'Carte diverse', 'Copie', 'Con icone', 'Speciali', 'Permanenti'], costs.map((k) => { const l = market.filter((c) => c.cost === k); return [k, l.length, sum(l), ...['icon', 'spec', 'perm'].map((t) => sum(l.filter((c) => kindOf(c) === t)) || '–')]; }), ['Totale', market.length, total, ...['icon', 'spec', 'perm'].map((t) => sum(of(t)))])}
     <h4>Icone</h4>${table(['Icona', 'Carte diverse', 'Copie', 'Icone in tutto'], icons.map(([n, l, f]) => [n, l.length, sum(l), sum(l, f)]))}
-    <h4>Effetti con un numero</h4>${table(['Effetto', 'Carte diverse', 'Copie', 'Quantità in tutto'], numeric.map(([n, l, f]) => [n, l.length, sum(l), sum(l, f)]))}
+    <h4>Effetti con un numero</h4>${table(['Effetto', 'Carte diverse', 'Copie', 'Quantità in tutto'], numeric.map(([n, l, f, kind]) => [`${pic(kind)} ${n}`, l.length, sum(l), sum(l, f)]))}
     <p>Quantità in tutto = copie × numero dell’effetto. Pesca e Oro comprendono Biblioteca e Tesoreria.</p>
     <h4>Effetti speciali</h4><table class="stats-table"><thead><tr><th>Carta</th><th>Effetto</th><th class="num">Costo</th><th class="num">Copie</th></tr></thead><tbody>${others.map((c) => `<tr><td>${c.name}</td><td>${c.text}</td><td class="num">${c.cost}</td><td class="num">${c.supply}</td></tr>`).join('')}</tbody></table>
   </div>`;
@@ -921,7 +921,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.29 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.30 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

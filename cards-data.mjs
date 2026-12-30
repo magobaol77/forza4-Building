@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.29.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.30.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -7,14 +7,14 @@ export const MARKET_CARDS = {
    "1": 2
   },
   "swords": 0,
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
+  "coins": 0,
+  "cost": 1,
+  "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
   "text": "",
-  "value": 3.67
+  "value": 2.68
  },
  "m02": {
   "name": "Capraio",
@@ -26,7 +26,7 @@ export const MARKET_CARDS = {
   "swords": 0,
   "coins": 1,
   "cost": 1,
-  "supply": 1,
+  "supply": 2,
   "effects": [],
   "permanent": false,
   "shields": 0,
@@ -282,16 +282,16 @@ export const MARKET_CARDS = {
   "type": "Speciale",
   "icons": {},
   "swords": 0,
-  "coins": 2,
-  "cost": 2,
-  "supply": 1,
+  "coins": 1,
+  "cost": 1,
+  "supply": 2,
   "effects": [
    "SCRUTA"
   ],
   "permanent": false,
   "shields": 0,
   "text": "Guarda le prime 3 carte del tuo mazzo: mettine 1 in mano, le altre tornano in cima.",
-  "value": 3.33
+  "value": 1.83
  },
  "m19": {
   "name": "Cambiavalute",
