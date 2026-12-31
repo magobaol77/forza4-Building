@@ -1,4 +1,4 @@
-// Generato da sync_cards.py a partire da Mazzo di prova v1.33.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.34.xlsx.
 export const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -486,7 +486,7 @@ export const MARKET_CARDS = {
   ],
   "permanent": false,
   "shields": 0,
-  "text": "rimuovi 1 disco in cima a 1 pila",
+  "text": "Rimuovi 1 disco in cima a 1 pila (anche un Borgo)",
   "value": 8.02
  },
  "m31": {

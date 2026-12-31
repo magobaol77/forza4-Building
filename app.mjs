@@ -3,7 +3,7 @@ import { TERRAINS, CARDS, DISCS, REFRESH_COST, WIN_CODES, WIN_TEXT, WIN_LONG, te
   effectTargets, chooseTarget, skipEffect, toPurchase, buy, canBuy, refreshMarket, finishPurchase, endTurn, pendingWin,
   canAttack, attack, attackBudget, attackTargets, swordsOf, isPermanent, isPlayable, tableWinCodes, ownedWinCodes, N, NEUTRAL, STARTER_DECKS, MARKET_KEYS, JUNK_KEY } from './engine.mjs';
 import { playAutomaTurn } from './ai.mjs';
-import { cardFace, frameOf, discSvg, pic } from './card-face.mjs';
+import { cardFace, frameOf, discSvg, pileSvg, pic } from './card-face.mjs';
 import { gameRecord, summarize, toCSV, simulateGame, reasonLabel } from './stats.mjs';
 
 const storageKey = 'quattro-terre-prototipo-r17';
@@ -12,7 +12,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 25 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 26 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -82,9 +82,7 @@ const currentAttackTargets = () => (attackMode && !isLocked() ? attackTargets(st
 // ---------- Plancia
 function stackMarkup(cell) {
   if (!cell.stack.length) return '';
-  const shown = cell.stack.slice(-5);
-  const hidden = cell.stack.length - shown.length;
-  return `<span class="pile">${shown.map((p, i) => discSvg(p, i === shown.length - 1 ? 'top' : '')).join('')}</span>${cell.stack.length > 1 || hidden ? `<b class="pile-count">${cell.stack.length}</b>` : ''}`;
+  return `${pileSvg(cell.stack)}${cell.stack.length > 1 ? `<b class="pile-count">${cell.stack.length}</b>` : ''}`;
 }
 function deployPreview(index) {
   if (attackMode || isLocked() || !canDeploy(state) || !selected.size) return false;
@@ -226,7 +224,7 @@ function renderActions() {
       SPOSTA_OPP: e.from === undefined ? 'Scegli una pila con un disco avversario in cima.' : 'Scegli il territorio vicino dove spostarlo (anche sopra altri dischi, o su un lago).',
       SCAMBIA: 'Scegli una pila di almeno 2 dischi: il disco in cima scende in seconda posizione.',
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
-      ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
+      ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila, anche un Borgo.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
       BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
@@ -925,7 +923,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.33 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.34 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

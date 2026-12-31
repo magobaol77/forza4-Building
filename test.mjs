@@ -466,3 +466,23 @@ test('Mulattiere ed Esattore spostano anche sul lago', () => {
   chooseTarget(h, 12);
   assert.deepEqual(h.board[12].stack, [1]);
 });
+
+test('Sobillatore: toglie anche un Borgo; il Predone no', () => {
+  const g = fresh();
+  g.board.forEach((cell) => { cell.stack = []; });
+  g.board[0].stack = [E.NEUTRAL];
+  g.board[6].stack = [1, E.NEUTRAL];
+  playSpecial(g, give(g, keyFx('ABBATTI'))[0]);
+  assert.deepEqual(effectTargets(g).sort((a, b) => a - b), [0, 6]);
+  chooseTarget(g, 6);
+  assert.deepEqual(g.board[6].stack, [1]);
+  assert.match(JSON.stringify(g.log[0]), /rimuove il Borgo/);
+  playSpecial(g, give(g, keyFx('ABBATTI'))[0]);
+  chooseTarget(g, 0);
+  assert.deepEqual(g.board[0].stack, []);
+  const h = fresh();
+  h.board.forEach((cell) => { cell.stack = []; });
+  h.board[0].stack = [E.NEUTRAL]; put(h, 7, 1);
+  playSpecial(h, give(h, keyFx('ABBATTI_SOLO'))[0]);
+  assert.deepEqual(effectTargets(h), [7]);
+});

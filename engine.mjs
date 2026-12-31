@@ -230,7 +230,7 @@ const freshTurn = () => ({
 
 export function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 25, mode, nextId: 1, secret: 0,
+    version: 26, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -466,10 +466,11 @@ export function effectTargets(state) {
     // Scarta: una carta della mano (id) oppure una carta del mercato (-1, -2, … per posizione).
     case 'SCARTA': return [...player.hand.map((item) => item.id), ...state.market.map((key, i) => -(i + 1))];
     case 'LAGO': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => isLake(i) && !cell.stack.length).map(({ i }) => i) : [];
-    // Il Borgo (disco neutro) non si muove: niente scambi, ribaltamenti o abbattimenti che lo spostano.
+    // Il Borgo (disco neutro) non si muove: niente scambi o ribaltamenti. Lo toglie solo il Sobillatore.
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
     case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
-    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Sobillatore: qualsiasi disco in cima, anche un Borgo (mazzo v1.34).
+    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0).map(({ i }) => i);
     // Predone: solo un disco solitario (territorio con un solo disco, non un Borgo).
     case 'ABBATTI_SOLO': return cells.filter(({ cell }) => cell.stack.length === 1 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
@@ -641,7 +642,7 @@ export function chooseTarget(state, target) {
       break;
     case 'ABBATTI': case 'ABBATTI_SOLO': {
       const owner = board[target].stack.pop();
-      log(state, `${player.name} rimuove il disco di ${state.players[owner].name} in cima a ${coordOf(target)}.`);
+      log(state, `${player.name} rimuove ${owner === NEUTRAL ? 'il Borgo' : `il disco di ${state.players[owner].name}`} in cima a ${coordOf(target)}.`);
       break;
     }
     case 'SPOSTA':

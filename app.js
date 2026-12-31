@@ -1,5 +1,5 @@
 // Generato da build.mjs: non modificare a mano.
-// Generato da sync_cards.py a partire da Mazzo di prova v1.33.xlsx.
+// Generato da sync_cards.py a partire da Mazzo di prova v1.34.xlsx.
 const MARKET_CARDS = {
  "m01": {
   "name": "Spaccapietre",
@@ -487,7 +487,7 @@ const MARKET_CARDS = {
   ],
   "permanent": false,
   "shields": 0,
-  "text": "rimuovi 1 disco in cima a 1 pila",
+  "text": "Rimuovi 1 disco in cima a 1 pila (anche un Borgo)",
   "value": 8.02
  },
  "m31": {
@@ -1367,7 +1367,7 @@ const freshTurn = () => ({
 
 function newGame(random = Math.random, mode = 'hotseat', grid = null, size = 5, { borghi = DEFAULT_BORGHI } = {}) {
   const state = {
-    version: 25, mode, nextId: 1, secret: 0,
+    version: 26, mode, nextId: 1, secret: 0,
     grid: grid ? [...grid] : shuffle(BOARD_SIZES[size] || TILES, random),
     board: Array.from({ length: grid ? grid.length : (BOARD_SIZES[size] || TILES).length }, emptyCell),
     market: [], marketDeck: [], marketDiscard: [],
@@ -1603,10 +1603,11 @@ function effectTargets(state) {
     // Scarta: una carta della mano (id) oppure una carta del mercato (-1, -2, … per posizione).
     case 'SCARTA': return [...player.hand.map((item) => item.id), ...state.market.map((key, i) => -(i + 1))];
     case 'LAGO': return reserveLeft(board, p) > 0 ? cells.filter(({ cell, i }) => isLake(i) && !cell.stack.length).map(({ i }) => i) : [];
-    // Il Borgo (disco neutro) non si muove: niente scambi, ribaltamenti o abbattimenti che lo spostano.
+    // Il Borgo (disco neutro) non si muove: niente scambi o ribaltamenti. Lo toglie solo il Sobillatore.
     case 'SCAMBIA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.slice(-2).includes(NEUTRAL)).map(({ i }) => i);
     case 'RIBALTA': return cells.filter(({ cell }) => cell.stack.length >= 2 && !cell.stack.includes(NEUTRAL)).map(({ i }) => i);
-    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
+    // Sobillatore: qualsiasi disco in cima, anche un Borgo (mazzo v1.34).
+    case 'ABBATTI': return cells.filter(({ cell }) => cell.stack.length > 0).map(({ i }) => i);
     // Predone: solo un disco solitario (territorio con un solo disco, non un Borgo).
     case 'ABBATTI_SOLO': return cells.filter(({ cell }) => cell.stack.length === 1 && topOf(cell) !== NEUTRAL).map(({ i }) => i);
     // Borghi dalle carte: su un territorio vuoto, oppure sopra un disco dell'avversario. Mai sui laghi.
@@ -1778,7 +1779,7 @@ function chooseTarget(state, target) {
       break;
     case 'ABBATTI': case 'ABBATTI_SOLO': {
       const owner = board[target].stack.pop();
-      log(state, `${player.name} rimuove il disco di ${state.players[owner].name} in cima a ${coordOf(target)}.`);
+      log(state, `${player.name} rimuove ${owner === NEUTRAL ? 'il Borgo' : `il disco di ${state.players[owner].name}`} in cima a ${coordOf(target)}.`);
       break;
     }
     case 'SPOSTA':
@@ -2546,6 +2547,19 @@ function discSvg(p, extra = '') {
   return `<svg class="disc ${cls} ${extra}" viewBox="0 0 32 14" role="img" aria-label="${label}"><ellipse cx="16" cy="9" rx="15" ry="4.6" class="side"/><rect x="1" y="5" width="30" height="4" class="side"/><ellipse cx="16" cy="5" rx="15" ry="4.4" class="face"/></svg>`;
 }
 
+/** Pila intera in un solo disegno (v0.40): di ogni disco si vede tutto il bordo, dal fondo (sotto) alla cima (sopra). */
+function pileSvg(stack) {
+  const step = Math.min(14, 54 / stack.length); // spessore: si assottiglia solo nelle pile alte
+  const height = 18 + step * stack.length;
+  const discs = stack.map((p, i) => {
+    const cls = p === 0 ? 'ochre' : p === 1 ? 'indigo' : 'neutral';
+    const top = (height - 9 - step * (i + 1)).toFixed(1);
+    return `<g class="${cls}"><path class="side" d="M2 ${top}v${step.toFixed(1)}a30 8 0 0 0 60 0v-${step.toFixed(1)}z"/><ellipse class="face" cx="32" cy="${top}" rx="30" ry="8"/></g>`;
+  }).join('');
+  const names = stack.map((p) => (p === 0 ? 'ocra' : p === 1 ? 'indaco' : 'Borgo')).join(', ');
+  return `<svg class="pile-svg" viewBox="0 0 64 ${height.toFixed(1)}" role="img" aria-label="Pila dal basso: ${names}">${discs}</svg>`;
+}
+
 // ---------- Pedine (usate dal print & play delle versioni precedenti)
 const SHAPES = {
   col: 'M12 1.5a3.3 3.3 0 0 1 3.3 3.3c0 1-.4 1.9-1.1 2.5 2.9.4 6 1.6 6.9 2.7.7.8.2 1.8-.8 1.8h-3.4l3 8.2c.3.9-.3 1.8-1.2 1.8h-3.6L12 17l-3.1 4.8H5.3c-.9 0-1.5-.9-1.2-1.8l3-8.2H3.7c-1 0-1.5-1-.8-1.8.9-1.1 4-2.3 6.9-2.7-.7-.6-1.1-1.5-1.1-2.5A3.3 3.3 0 0 1 12 1.5z',
@@ -2661,7 +2675,7 @@ let state;
 let hasSavedGame = false;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (saved?.version === 25 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
+  if (saved?.version === 26 && saved.grid && saved.board?.length === saved.grid.length) { state = useBoard(saved); hasSavedGame = true; }
 } catch { /* Mostriamo la scelta della modalità. */ }
 if (!state) state = newGame();
 const selected = new Set();
@@ -2731,9 +2745,7 @@ const currentAttackTargets = () => (attackMode && !isLocked() ? attackTargets(st
 // ---------- Plancia
 function stackMarkup(cell) {
   if (!cell.stack.length) return '';
-  const shown = cell.stack.slice(-5);
-  const hidden = cell.stack.length - shown.length;
-  return `<span class="pile">${shown.map((p, i) => discSvg(p, i === shown.length - 1 ? 'top' : '')).join('')}</span>${cell.stack.length > 1 || hidden ? `<b class="pile-count">${cell.stack.length}</b>` : ''}`;
+  return `${pileSvg(cell.stack)}${cell.stack.length > 1 ? `<b class="pile-count">${cell.stack.length}</b>` : ''}`;
 }
 function deployPreview(index) {
   if (attackMode || isLocked() || !canDeploy(state) || !selected.size) return false;
@@ -2875,7 +2887,7 @@ function renderActions() {
       SPOSTA_OPP: e.from === undefined ? 'Scegli una pila con un disco avversario in cima.' : 'Scegli il territorio vicino dove spostarlo (anche sopra altri dischi, o su un lago).',
       SCAMBIA: 'Scegli una pila di almeno 2 dischi: il disco in cima scende in seconda posizione.',
       RIBALTA: 'Scegli una pila di almeno 2 dischi da ribaltare.',
-      ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila.',
+      ABBATTI: 'Scegli un territorio: rimuovi il disco in cima alla pila, anche un Borgo.',
       BORGO: 'Scegli un territorio vuoto (non un lago): ci metti un Borgo.',
       ABBATTI_SOLO: 'Scegli un territorio con un solo disco: lo rimuovi.',
       BORGO_ANY: 'Scegli un territorio (non un lago): ci metti un Borgo, anche sopra un disco.',
@@ -3574,7 +3586,7 @@ $('#pnpButton').addEventListener('click', () => {
 });
 $('#pnpPrint').addEventListener('click', () => {
   const pages = pnpPages($('#pnpBacks').checked);
-  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.33 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
+  $('#printArea').innerHTML = pages.map((page, i) => `<section class="pnp-page"><header>Quattro Terre · regole 1.3 · mazzo v1.34 — ${page.label}<span>${i + 1}/${pages.length}</span></header><div class="pnp-sheet">${page.cards.join('')}</div></section>`).join('');
   document.body.classList.add('printing');
   setTimeout(() => window.print(), 50);
 });

@@ -92,6 +92,19 @@ export function discSvg(p, extra = '') {
   return `<svg class="disc ${cls} ${extra}" viewBox="0 0 32 14" role="img" aria-label="${label}"><ellipse cx="16" cy="9" rx="15" ry="4.6" class="side"/><rect x="1" y="5" width="30" height="4" class="side"/><ellipse cx="16" cy="5" rx="15" ry="4.4" class="face"/></svg>`;
 }
 
+/** Pila intera in un solo disegno (v0.40): di ogni disco si vede tutto il bordo, dal fondo (sotto) alla cima (sopra). */
+export function pileSvg(stack) {
+  const step = Math.min(14, 54 / stack.length); // spessore: si assottiglia solo nelle pile alte
+  const height = 18 + step * stack.length;
+  const discs = stack.map((p, i) => {
+    const cls = p === 0 ? 'ochre' : p === 1 ? 'indigo' : 'neutral';
+    const top = (height - 9 - step * (i + 1)).toFixed(1);
+    return `<g class="${cls}"><path class="side" d="M2 ${top}v${step.toFixed(1)}a30 8 0 0 0 60 0v-${step.toFixed(1)}z"/><ellipse class="face" cx="32" cy="${top}" rx="30" ry="8"/></g>`;
+  }).join('');
+  const names = stack.map((p) => (p === 0 ? 'ocra' : p === 1 ? 'indaco' : 'Borgo')).join(', ');
+  return `<svg class="pile-svg" viewBox="0 0 64 ${height.toFixed(1)}" role="img" aria-label="Pila dal basso: ${names}">${discs}</svg>`;
+}
+
 // ---------- Pedine (usate dal print & play delle versioni precedenti)
 const SHAPES = {
   col: 'M12 1.5a3.3 3.3 0 0 1 3.3 3.3c0 1-.4 1.9-1.1 2.5 2.9.4 6 1.6 6.9 2.7.7.8.2 1.8-.8 1.8h-3.4l3 8.2c.3.9-.3 1.8-1.2 1.8h-3.6L12 17l-3.1 4.8H5.3c-.9 0-1.5-.9-1.2-1.8l3-8.2H3.7c-1 0-1.5-1-.8-1.8.9-1.1 4-2.3 6.9-2.7-.7-.6-1.1-1.5-1.1-2.5A3.3 3.3 0 0 1 12 1.5z',
